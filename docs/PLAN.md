@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Autoaanvragen als opvallende hoofdknop — 28 november 2026
+
+- [x] Autoaanvragen krijgt een gevulde oranje achtergrond, donker opschrift, auto-icoon en schaduw. Op mobiel beslaat de knop de volle menubreedte; de actieve pagina krijgt een extra rand. De bestaande menuvolgorde en eindgroep met portaalwissel/Uitloggen blijven behouden.
+- [x] Chrome en WebKit controleren zes breedtes (320 t/m 1698 pixels) met vier portaal-/rolvarianten: kleur, icoon, actieve pagina, aanraakhoogte, naast elkaar staande eindknoppen en geen horizontale overflow. De tijdelijke proefroutes met fictieve inhoud zijn verwijderd.
+- Docker-DB- en volledige ketentests zijn overgeslagen omdat de Docker-engine niet beschikbaar is. Alleen de knopweergave is gewijzigd.
+
 ## Autoaanvragen als start na beheerlogin — 28 november 2026
 
 - [x] Algemeen inloggen en een login met terugkeerpad /beheer of /dealer (ook de publieke inlogknop) sturen staff direct naar /beheer/aanvragen. De bestaande veilige interne redirectcontrole blijft actief; specifieke interne dossierlinks blijven behouden. De oude MFA-route gebruikt dezelfde standaardbestemming.

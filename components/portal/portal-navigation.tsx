@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CarFront } from "lucide-react";
 
 import { signOut } from "@/app/auth/actions";
 
-type NavigationItem = { href: string; label: string; exact?: boolean; activePrefix?: string };
+type NavigationItem = { href: string; label: string; exact?: boolean; activePrefix?: string; primary?: boolean };
 
 const adminItems: NavigationItem[] = [
-  { href: "/beheer/aanvragen", label: "Autoaanvragen" },
+  { href: "/beheer/aanvragen", label: "Autoaanvragen", primary: true },
   { href: "/beheer", label: "Bedrijven", exact: true },
   { href: "/beheer/veilingen", label: "Lopende veilingen" },
   { href: "/beheer/kosten", label: "Kosten & facturen" },
@@ -30,7 +31,9 @@ export function PortalNavigation({ area, canSwitchPortal }: { area: "beheer" | "
   return <nav aria-label={area === "beheer" ? "Beheernavigatie" : "Dealernavigatie"} className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:w-auto lg:flex-1 lg:justify-end">
     {items.map((item) => {
       const active = pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`)) || Boolean(item.activePrefix && pathname.startsWith(item.activePrefix));
-      return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`${base} ${active ? "border-[#a64b00] bg-[#a64b00] text-white hover:bg-[#8b3f00] active:bg-[#703200]" : outline}`}>
+      const colors = item.primary ? "border-[#c45b00] bg-[#f7941e] text-[#111111] shadow-md hover:bg-[#ffad45] active:bg-[#ee8500]" : active ? "border-[#a64b00] bg-[#a64b00] text-white hover:bg-[#8b3f00] active:bg-[#703200]" : outline;
+      return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`${base} ${colors} ${item.primary ? "col-span-2 gap-2 py-3" : ""} ${item.primary && active ? "ring-2 ring-[#f7941e]/40 ring-offset-2" : ""}`}>
+        {item.primary && <CarFront className="size-5 shrink-0" aria-hidden="true" />}
         {item.label}
       </Link>;
     })}

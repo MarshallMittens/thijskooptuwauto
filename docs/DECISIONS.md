@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Prominente knop voor Autoaanvragen — 28 november 2026
+
+Autoaanvragen is de eerste menuoptie en de startpagina na beheerlogin. Op verzoek wordt die optie ook visueel de hoofdknop: oranje gevuld met donker opschrift en een auto-icoon. Op mobiel gebruikt zij de volle breedte. aria-current blijft de daadwerkelijke actieve pagina aangeven; Autoaanvragen krijgt bij selectie tevens een extra rand. Dit wijzigt geen bestemmingen, loginlogica of rechten.
+
 ## Autoaanvragen als startpagina voor beheer — 28 november 2026
 
 De gebruiker wil na inloggen direct Autoaanvragen openen. De gedeelde standaardbestemming voor staff wordt daarom /beheer/aanvragen. Omdat de rolcontrole bij een verlopen sessie het algemene terugkeerpad /beheer meegeeft, zet de inlogactie dat pad en de algemene /dealer-inloglink op de publieke website (met of zonder afsluitende slash) om naar de nieuwe startpagina. Specifieke interne bestemmingen blijven behouden, zodat een geopende dossierlink bruikbaar blijft. Een beheerder kan na inloggen via de portaalwissel naar het dealeraanbod. Bedrijven blijft bereikbaar via de menuknop.
