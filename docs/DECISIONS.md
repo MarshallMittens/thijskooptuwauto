@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Kentekenweergave verkleinen — 28 november 2026
+
+De gebruiker vraagt het nummerbord 20 procent kleiner. Daarom krijgt de gedeelde LicensePlate-component een CSS-zoom van 0.8. Zo verkleinen letters, plaat, EU-strook, rand en benodigde indelingsruimte in dezelfde verhouding, met behoud van de bestaande responsive opmaak en het verbod op regelafbreking. Browserproeven controleren de werkelijke afmetingen en tekstpassing. De afzonderlijke kentekeninvoer op de publieke startpagina gebruikt deze weergavecomponent niet.
+
 ## Verkocht is een expliciete beheerhandeling — 28 november 2026
 
 De gebruiker vervangt het overzicht met dealerweergaven door een verkoopstatus. Verkocht wordt daarom gebaseerd op sold_at en sold_by, met de bestaande aanvraagstatus closed. Een gewone afsluiting wordt nooit automatisch als verkoop uitgelegd. Alleen de adminrol kan de verkoop vastleggen; de interface vraagt één bevestiging zonder toelichtingsplicht. De markering is definitief, terwijl archiveren mogelijk blijft. Publicatie en bieden stoppen transactioneel; eerder aanbod, foto's, biedingen en audit blijven bewaard.

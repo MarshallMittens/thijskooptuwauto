@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Kentekenplaat 20 procent kleiner — 28 november 2026
+
+- [x] De gedeelde kentekenweergave in aanvragenoverzicht, archief en autodossier wordt op 80 procent weergegeven. Plaat, letters, blauwe strook en rand verkleinen samen; de ruimte in de indeling verkleint mee.
+- [x] Chrome en WebKit tonen op 320, 375, 768 en 1280 pixels alle proefkentekens op één regel zonder afkappen of horizontale overflow. De hoogte is circa 44,8 pixels tegenover 56 pixels voorheen. De tijdelijke proefpagina is verwijderd.
+- Alleen presentatie is gewijzigd. Databasecontroles zijn overgeslagen: Docker is niet beschikbaar en er is geen databasewijziging.
+
 ## Verkocht in beheer — 28 november 2026
 
 - [x] Het blok Welke dealers hebben gekeken? is uit het autodossier verwijderd; de bestaande registraties worden niet vernietigd.
