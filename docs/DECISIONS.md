@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Toelichting bij archiveren optioneel — 28 november 2026
+
+De gebruiker wil in de archiveringsbevestiging kunnen doorgaan zonder een commentaar in te vullen. Deze expliciete keuze vervangt de eerdere verplichte reden in de interface. De bevestiging zelf blijft bestaan. Lege invoer wordt server-side omgezet naar de herkenbare auditnotitie Gearchiveerd zonder toelichting.; dit is geen verzonnen inhoudelijke reden. Korte ingevulde notities blijven behouden met een prefix Toelichting. Het tellen van korte notities gebruikt Unicode-codepunten, passend bij PostgreSQL char_length. Zo blijven de bestaande databasefunctie en haar grens van 10–500 tekens bruikbaar zonder een migratie of het verliezen van actor-/tijdregistratie.
+
 ## Kentekenweergave in smalle tabellen — 28 november 2026
 
 De screenshot toont geen ontbrekende kentekendata maar afgebroken tekst: het smalle inline-flex-element liet regelafbreking bij de streepjes toe en overflow-hidden verborg de bovenste en onderste regels. De component krijgt daarom w-max, shrink-0 en whitespace-nowrap op plaat/tekst. De bestaande tabelwrapper kan horizontaal scrollen in plaats van de kentekenplaat samen te drukken. Responsieve letters en een smallere blauwe strook houden de plaat passend in kleine portaalschermen; het bestaande kentekenfont en de hoogte van 56 pixels blijven behouden. De gedeelde component herstelt zowel het aanvragenoverzicht als het dossier.

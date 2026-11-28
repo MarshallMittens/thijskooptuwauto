@@ -25,9 +25,9 @@ export function ArchiveApplicationButton({ applicationId, registration, classNam
           setOpen(false); setReason(""); router.refresh();
         } catch { setError("Archiveren is niet gelukt. Probeer het opnieuw."); }
       }); }} className="space-y-4">
-        <label className="block text-sm font-bold">Reden voor archiveren<Textarea value={reason} onChange={(event) => setReason(event.target.value)} minLength={10} maxLength={500} required disabled={pending} className="mt-2" /></label>
+        <label className="block text-sm font-bold">Reden voor archiveren (optioneel)<Textarea value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} disabled={pending} className="mt-2" /></label>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        <DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>Annuleren</Button><Button type="submit" variant="destructive" disabled={pending || reason.trim().length < 10}>{pending && <LoaderCircle className="size-4 animate-spin" />}Archiveren</Button></DialogFooter>
+        <DialogFooter><Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>Annuleren</Button><Button type="submit" variant="destructive" disabled={pending}>{pending && <LoaderCircle className="size-4 animate-spin" />}Archiveren</Button></DialogFooter>
       </form>
     </DialogContent>
   </Dialog>;

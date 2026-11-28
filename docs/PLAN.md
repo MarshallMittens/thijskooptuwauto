@@ -1,5 +1,14 @@
 # Bouwplan en voortgang
 
+## Archiveren zonder verplichte toelichting — 28 november 2026
+
+- [x] Op expliciet verzoek is Reden voor archiveren optioneel. Het veld heeft geen minimumlengte meer en de bevestigingsknop is ook met een leeg vak actief; alleen een lopend verzoek schakelt de knop tijdelijk uit.
+- [x] De server vult bij een lege/ontbrekende toelichting de audittekst Gearchiveerd zonder toelichting. in. Een korte echte notitie krijgt het label Toelichting, zodat ook die voldoet aan de bestaande databasegrens. De maximale invoerlengte blijft 500 tekens.
+- [x] Twaalf nieuwe tests dekken lege/ontbrekende invoer, korte/Unicode-notities, maxima, ongeldige gegevens, afwijzen zonder adminrol en behoud van de lopende-afhandelingblokkade. De volledige lokale unit-suite (96 tests), lint, TypeScript, productiebuild en zeven publieke browsertests slagen.
+- [x] In Chrome en WebKit met iPhone-emulatie zijn lege en korte notities verzonden via een onderschepte testaanvraag; annuleren verzendt niets. Geen echte auto is daarbij gearchiveerd. De tijdelijke lokale testpagina is verwijderd.
+- [x] Een alleen-lezen controle op het gekoppelde project bevestigt de bestaande grens van 10–500 tekens, de admincontrole en afwezige execute-toegang voor anon. De standaardnotitie is 32 tekens. Er is geen databasefunctie, grant of RLS gewijzigd.
+- SQL-tests en de aangepaste geïsoleerde archief-E2E zijn niet uitgevoerd: Docker is niet beschikbaar. De bestaande E2E-proef verwacht voortaan ook archivering zonder toelichting en controleert de standaardnotitie. Online publicatie wordt afzonderlijk gecontroleerd.
+
 ## Kenteken niet meer afsnijden — 28 november 2026
 
 - [x] De gemelde weergave is lokaal met dezelfde LicensePlate-component en een smalle tabel nagebootst: het kenteken brak bij de streepjes over drie regels en werd door de vaste hoogte afgeknipt.

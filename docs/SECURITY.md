@@ -1,5 +1,11 @@
 # Beveiligingsmodel
 
+## Optionele archiveringsnotitie — 28 november 2026
+
+archiveApplicationAction roept requireAdminRole nog steeds aan vóór invoerverwerking en vóór iedere databaseaanroep. De actie valideert de aanvraag-UUID en een optionele tekst van maximaal 500 tekens. Alleen de server maakt de neutrale auditnotitie bij leegte of voorziet een korte echte notitie van het label Toelichting. De bestaande admin_archive_application-RPC, transactielocks, RLS, grants, audit en beschermingen voor afspraken/koopafhandeling/geschillen zijn niet aangepast. De interface kan dus zonder getypte toelichting bevestigen, terwijl de audit expliciet vastlegt dat geen toelichting is gegeven.
+
+Nieuwe negatieve serveractietests weigeren onbevoegde aanroepers en ongeldige invoer zonder RPC, en behouden afwijzing bij actieve afhandeling. Browserproeven onderscheppen de verzendaanvraag en archiveren geen werkelijke dossiers. Een alleen-lezen databasecontrole bevestigt de bestaande randvoorwaarden; de lokale SQL-/DB-E2E-suite is wegens de ontbrekende Docker-engine niet opnieuw uitgevoerd.
+
 ## Alleen de kentekenlayout aanpassen — 28 november 2026
 
 De wijziging aan LicensePlate verandert uitsluitend weergaveklassen. Registratienormalisatie, maximumlengte, gegevensqueries, sessies, rollen en toegang tot voertuig- of verkopersgegevens blijven ongewijzigd. De layoutcontrole gebruikt alleen fictieve kentekens en een tijdelijke lokale route; deze route is vóór build/publicatie verwijderd.

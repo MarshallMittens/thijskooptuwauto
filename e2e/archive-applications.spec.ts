@@ -58,11 +58,10 @@ test("lokaal: beheer archiveert via thumbnail en overzicht; dealer kan dit niet"
     await expect(activeRow.getByRole("button", { name: "AR11AA archiveren" })).toHaveCount(2);
     await activeRow.getByRole("button", { name: "AR11AA archiveren" }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Archiveren", exact: true })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Archiveren", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Annuleren", exact: true }).click();
     await expect(activeRow).toBeVisible();
     await activeRow.getByRole("button", { name: "AR11AA archiveren" }).first().click();
-    await page.getByLabel("Reden voor archiveren").fill("Fictieve actieve veiling uit het aanbod halen.");
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(activeRow).toHaveCount(0);
     const closedRow = page.getByRole("row").filter({ hasText: "ARCHIEF AR22AA" });
@@ -76,10 +75,11 @@ test("lokaal: beheer archiveert via thumbnail en overzicht; dealer kan dit niet"
     await expect(page.getByRole("button", { name: /archiveren/ })).toHaveCount(0);
     await dealerPage.reload();
     await expect(dealerPage.getByText("Geen voertuigen gevonden met deze filters.")).toBeVisible();
-    const { data, error } = await admin.from("applications").select("id,archived_at").in("id", applications);
+    const { data, error } = await admin.from("applications").select("id,archived_at,archive_reason").in("id", applications);
     if (error) throw error;
     expect(data).toHaveLength(2);
     expect(data?.every(item => item.archived_at)).toBe(true);
+    expect(data?.find(item => item.id === applications[0])?.archive_reason).toBe("Gearchiveerd zonder toelichting.");
   } finally {
     await staffContext.close();
     await dealerContext.close();
