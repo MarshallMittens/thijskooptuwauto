@@ -1,5 +1,11 @@
 # Beveiligingsmodel
 
+## Aanvraagrubrieken op basis van afgeschermde leesgegevens — 28 november 2026
+
+loadAdminApplicationWorkflow vereist requireAdmin vóór een client of query wordt aangemaakt. Alleen de IDs uit het afgeschermde aanvragenoverzicht worden gebruikt voor bulkreads van listings, bid_rounds en deal_cases. De bestaande sessie, SELECT-grants en RLS blijven verantwoordelijk voor toegang; service_role wordt niet gebruikt. De pagina ontvangt uitsluitend de benodigde status-/tijdmetadata en een bodaanwezigheidsvlag. Er worden geen biederidentiteiten of nieuwe verkopersvelden opgevraagd.
+
+Mislukte of ongeldige leesresultaten worden niet omgezet in verzonnen categorieën. Nieuwe negatieve unitcontroles bewijzen dat onbevoegde aanroepers geen query uitvoeren en lees-/schemafouten geen deels ingedeeld overzicht leveren. De indeling schrijft geen statussen en wijzigt geen RLS, rollen, grants of security-definerfuncties. Bestaande negatieve databasecontroles zijn in PGlite uitgevoerd en live schemastructuur/toegangsinstellingen zijn alleen-lezen gecontroleerd.
+
 ## Responsieve dealerweergaven — 28 november 2026
 
 De gewijzigde dealercomponenten gebruiken dezelfde bestaande, op de server gevalideerde RPC-uitkomsten. requireDealer, de beperkte listing-ID-opvraag voor admins en getAdminBidderNames blijven ongewijzigd. Alleen een servermatig bepaalde admin krijgt de bestaande archief-ID-map en biedernamen; de normale biedhistorie houdt Jouw bedrijf/Andere garage als labels. Formuliernamen, validatie, idempotentiesleutels en serveracties voor bieden/afspraken blijven behouden. Er zijn geen RLS-, grants-, rollen- of security-definerwijzigingen. De breedteproeven gebruiken uitsluitend fictieve gegevens en verzenden geen muterende applicatie-POSTs; de tijdelijke publieke proefroute wordt niet gepubliceerd.

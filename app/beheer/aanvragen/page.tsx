@@ -5,6 +5,8 @@ import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { loadAdminApplicationWorkflow } from "@/lib/applications/admin-overview";
+import { emptyApplicationWorkflow, getApplicationOverviewStage } from "@/lib/applications/overview";
 
 const itemSchema = z.object({
   id: z.string().uuid(), reference: z.string(), status: z.string(), submittedAt: z.string().nullable(),
@@ -18,9 +20,11 @@ export default async function ApplicationsAdminPage({ searchParams }: { searchPa
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_admin_applications");
   const parsed = z.array(itemSchema).safeParse(data);
-  const items = parsed.success ? await Promise.all(parsed.data.filter(item => Boolean(item.archivedAt) === archived).map(async item => {
+  const applications = parsed.success ? parsed.data.filter(item => Boolean(item.archivedAt) === archived) : [];
+  const workflow = !error && parsed.success ? await loadAdminApplicationWorkflow(applications.map(item => item.id)) : null;
+  const items = workflow?.ok ? await Promise.all(applications.map(async item => {
     const { data: signed } = item.photoPath ? await supabase.storage.from("vehicle-photos").createSignedUrl(item.photoPath, 300) : { data: null };
-    return { ...item, photoUrl: signed?.signedUrl ?? null };
+    return { ...item, photoUrl: signed?.signedUrl ?? null, overviewStage: getApplicationOverviewStage(item, workflow.byApplication.get(item.id) ?? emptyApplicationWorkflow, workflow.observedAt) };
   })) : [];
 
   return <main className="portal-page"><section className="portal-panel applications-panel">
@@ -31,8 +35,7 @@ export default async function ApplicationsAdminPage({ searchParams }: { searchPa
       <p className="mt-3 text-slate-600">Verkopersgegevens en interne notities zijn uitsluitend hier zichtbaar.</p>
       <Link href={archived ? "/beheer/aanvragen" : "/beheer/aanvragen?archief=1"} className="mt-3 inline-block font-bold text-[#a64b00] underline">{archived ? "Terug naar overzicht" : "Bekijk archief"}</Link>
     </div>
-    {error || !parsed.success ? <p className="mt-8 rounded-xl bg-red-50 p-4 text-red-800">Aanvragen konden niet veilig worden geladen.</p>
-      : items.length ? <ApplicationOverviewList items={items} archived={archived} canArchive={context.staffRole === "admin"} />
-      : <p className="mt-8 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">{archived ? "Het archief is leeg." : "Er zijn geen autoaanvragen in dit overzicht."}</p>}
+    {error || !parsed.success || !workflow?.ok ? <p className="mt-8 rounded-xl bg-red-50 p-4 text-red-800">Aanvragen konden niet veilig worden geladen.</p>
+      : <ApplicationOverviewList items={items} archived={archived} canArchive={context.staffRole === "admin"} />}
   </section></main>;
 }

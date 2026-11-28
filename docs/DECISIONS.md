@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Aanvragen als kaarten onder vier rubrieken — 28 november 2026
+
+De gebruiker wil twee kolommen en de koppen Nieuw binnen, In de veiling, Verkocht en Niet verkocht. Elke rubriek krijgt daarom een teller en een raster met twee kaarten op brede schermen, zonder velden te verbergen. De bestaande kentekenmaat, bekijkknop, losse archiveeractie en herstartmogelijkheid blijven onderdeel van de kaart.
+
+De aanvraagstatus Gereed is geen bewijs van een actieve veiling. Daarom wordt bestaande publicatie-/ronde-/verkoopmetadata in bulk opgehaald met de gewone staff-sessie. De nieuwste publicatie en ronde bepalen het beeld. Een voltooide koop of expliciete verkoopmarkering is verkocht; een winnaarreservering of hoog bod is dat niet. De gebruiker heeft expliciet gekozen om afgelopen rondes met biedingen onder In de veiling te houden met In afhandeling, tot een verkoopbesluit is vastgelegd. Deze indeling is alleen een weergave en wijzigt geen bedrijfsstatussen.
+
 ## Dealergegevens passen binnen de schermbreedte — 28 november 2026
 
 De gebruiker wil dezelfde passende weergave als in beheer. Daarom verdwijnen de vaste filterbreedtes en horizontale biedingentabellen uit het dealerportaal. Flexibele kaarten en gelabelde rijen houden alle velden leesbaar, ook bij lange namen en grote bedragen. Dezelfde beperkte paneelvulling geldt voor aanbod, eigen biedingen, voertuigdetail en gewonnen dossiers. Native datumvelden krijgen kolommen met een minimum van nul; biedbedrag en verzendknop mogen onder elkaar staan. De schermindeling wijzigt geen biedregels of gegevensrechten.

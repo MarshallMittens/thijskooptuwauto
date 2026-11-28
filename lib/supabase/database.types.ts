@@ -9,6 +9,8 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      bid_rounds: { Row: { id: string; listing_id: string; status: "scheduled" | "active" | "closed" | "cancelled"; starts_at: string; ends_at: string; created_at: string; highest_bid_id: string | null; outcome_status: "pending" | "closed_no_bids" | "closed_with_winner" | "disputed" }; Insert: never; Update: never; Relationships: [] };
+      deal_cases: { Row: { id: string; application_id: string; status: "not_started" | "discussing" | "agreement_pending" | "agreed" | "completed" | "not_sold" | "withdrawn"; completed_at: string | null }; Insert: never; Update: never; Relationships: [] };
       listings: { Row: { id: string; application_id: string; vehicle_revision_id: string; status: "draft" | "published" | "withdrawn"; published_at: string | null; withdrawn_at: string | null; created_at: string }; Insert: never; Update: never; Relationships: [] };
       bids: {
         Row: {

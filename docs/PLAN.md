@@ -1,5 +1,14 @@
 # Bouwplan en voortgang
 
+## Twee kolommen en vier aanvraagrubrieken — 28 november 2026
+
+- [x] Autoaanvragen en archief tonen de vaste rubrieken Nieuw binnen, In de veiling, Verkocht en Niet verkocht, elk met een teller. De kaarten staan vanaf 1024 pixels in twee kolommen en op smallere schermen in één kolom. Foto/kenteken, gegevens en onderste actieknoppen hebben een vaste opbouw. Lege rubrieken blijven herkenbaar zichtbaar.
+- [x] De indeling gebruikt bestaande publicaties, de laatste biedronde en de koopafhandeling. Gereed zonder publicatie is Nieuw binnen; een actieve/geplande ronde is In de veiling; een expliciete verkoopmarkering of voltooide koop is Verkocht. Afgesloten/ingetrokken aanvragen, expliciet niet verkochte afhandelingen en afgelopen rondes zonder bod vallen onder Niet verkocht. De gebruiker heeft bevestigd dat afgelopen rondes met biedingen onder In de veiling blijven met het label In afhandeling totdat de verkoop is beslist.
+- [x] De aanvullende gegevens worden in bulk alleen op de server gelezen, na requireAdmin en met de bestaande sessie/RLS. Bij een lees-/schemafout wordt geen vermoedelijke indeling getoond. Er worden geen aanvraag- of veilingstatussen geschreven en er is geen migratie nodig.
+- [x] Zestien nieuwe unitcontroles toetsen de groepsindeling, de sluitingstijd, expliciete verkoop, nieuwe voertuigversies, ontbrekende leesrechten en ongeldige metadata. De 72 bestaande pgTAP-controles voor password-only toegang en RLS slagen in geïsoleerde PGlite/PostgreSQL; de bestaande live kolommen/grants/RLS zijn alleen-lezen gecontroleerd.
+- [x] Twintig Chrome-/WebKit-layoutproeven op 320–1920 pixels bevestigen vier correcte rubrieken, twee kaarten naast elkaar vanaf 1024 pixels, passende velden/knoppen en geen horizontale overflow. Ook archief, operatorweergave en lege rubrieken zijn gecontroleerd. De tijdelijke proefroute is verwijderd; er zijn geen echte aanvragen gewijzigd.
+- De reguliere Docker-DB-/volledige E2E-proeven zijn overgeslagen omdat Docker niet beschikbaar is. PGlite gebruikt gereconstrueerde Supabase Auth/Storage-basisschema's en vervangt geen servicetest van die diensten.
+
 ## Dealerportaal zonder horizontaal scrollen — 28 november 2026
 
 - [x] Het aanbod gebruikt flexibele filters en kaarten met afbreekbare titels en bedragen. De vaste filterkolommen zijn verwijderd. Mijn biedingen en de zichtbare biedhistorie gebruiken gelabelde rijen die zich aan de schermbreedte aanpassen.
