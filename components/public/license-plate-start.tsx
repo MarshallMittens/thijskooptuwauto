@@ -45,7 +45,7 @@ export function LicensePlateStart() {
             </svg>
             <span className="text-[0.8rem] font-black leading-none tracking-[-0.04em]">NL</span>
           </span>
-          <Input id="license-plate" value={formatRegistration(registration)} onChange={(event) => { setRegistration(normalizeRegistration(event.target.value)); setError(""); }} placeholder="12-AB-34" maxLength={10} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-describedby="plate-message" aria-invalid={Boolean(error)} className="license-plate-text h-full min-w-0 rounded-none border-0 bg-transparent px-1 text-center uppercase text-[#080808] shadow-none placeholder:text-black/35 focus-visible:ring-0 sm:px-3" />
+          <Input id="license-plate" value={formatRegistration(registration)} onChange={(event) => { setRegistration(normalizeRegistration(event.target.value).slice(0, 6)); setError(""); }} placeholder="12-AB-34" maxLength={8} autoComplete="off" autoCapitalize="characters" spellCheck={false} aria-describedby="plate-message" aria-invalid={Boolean(error)} className="license-plate-text h-full min-w-0 rounded-none border-0 bg-transparent px-1 text-center uppercase text-[#080808] shadow-none placeholder:text-black/35 focus-visible:ring-0 sm:px-3" />
         </div>
         <button type="submit" className="license-plate-submit group flex h-[4.5rem] w-full shrink-0 items-center justify-between gap-2 px-4 text-left sm:w-auto">
           <span>Start je aanvraag</span>

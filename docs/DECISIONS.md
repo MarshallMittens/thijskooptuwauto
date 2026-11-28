@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Kentekeninvoer begrenzen — 28 november 2026
+
+De gebruiker vraagt een maximum bij het invullen van het kenteken. Beide openbare kentekenvelden accepteren maximaal zes alfanumerieke tekens, met maximaal acht zichtbare tekens inclusief opmaakstreepjes. De begrenzing geldt voor typen, plakken en tijdelijk opgeslagen wizardinvoer. Bestaande servernormalisatie, schema's en opgeslagen kentekens worden niet gewijzigd door deze interfaceaanpassing.
+
 ## Automatische Vercel Production-publicatie — 28 november 2026
 
 De eigenaar heeft na de eerdere Preview-beperking expliciet toestemming gegeven om Vercel Production in te richten met de bestaande Supabase-database, zonder betaald abonnement. De negen bestaande configuratievariabelen zijn via een extra scope beschikbaar voor Production; geheime waarden zijn niet uitgelezen of vervangen. `PRODUCTION_DEPLOYMENT_APPROVED=true` geldt uitsluitend voor Production; Preview behoudt zijn eerdere instelling. Dit is technische publicatietoestemming en wijzigt geen veilingbeleid, tarieven, juridische goedkeuring of mailconfiguratie. Er is geen aparte productiedatabase aangemaakt. `vercel.json` legt functieregio `fra1` ook voor automatische GitHub-builds vast. Een geslaagde Production-build en gekoppelde projectdomeinen moeten voortaan de handmatige Preview-aliasstappen vervangen.

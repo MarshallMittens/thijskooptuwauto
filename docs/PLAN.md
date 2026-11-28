@@ -1,5 +1,10 @@
 # Bouwplan en voortgang
 
+## Maximale kentekeninvoer — 28 november 2026
+
+- [x] Homepage en aanmeldformulier begrenzen de invoer op zes letters/cijfers, met ruimte voor twee opmaakstreepjes. Ook plakken en herstellen van tijdelijk bewaarde formuliergegevens blijven begrensd.
+- [x] Lint, TypeScript, 69 unit-tests en build slagen. Een gerichte browsercontrole bevestigt plakken, extra typen en kentekenopmaak in beide invoervelden. SQL-tests zijn niet herhaald: alleen frontendinvoer verandert; API-validatie en database blijven gelijk.
+
 ## Herstel automatische publicatie — 28 november 2026
 
 - [x] De echte foutlogs bevestigen ontbrekende Production-variabelen en ontbrekende technische publicatievrijgave; dezelfde code bouwde als Preview wel succesvol.
