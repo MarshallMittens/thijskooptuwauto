@@ -20,6 +20,10 @@ export const applicationStatusLabels: Record<ApplicationStatus, string> = {
   closed: "Gesloten",
 };
 
+export function getApplicationStatusLabel(status: string, soldAt: string | null = null): string {
+  return soldAt ? "Verkocht" : applicationStatusLabels[status as ApplicationStatus] ?? status;
+}
+
 const transitions: Record<ApplicationStatus, readonly ApplicationStatus[]> = {
   draft: [],
   submitted: ["in_review", "needs_information", "withdrawn"],

@@ -1,5 +1,11 @@
 # Beveiligingsmodel
 
+## Verkoopmarkering in beheer — 28 november 2026
+
+markApplicationSoldAction voert requireAdminRole uit vóór invoercontrole en databasecontact. De server vereist een UUID en confirmed=true. De RPC controleert opnieuw een geauthenticeerde sessie en private.is_staff met uitsluitend de adminrol, inclusief accountblokkade. RLS en bestaande grants voor voertuig- en verkopersgegevens blijven intact. Datum en actor komen uit de database; herhaalde bevestiging wijzigt de oorspronkelijke registratie niet.
+
+De transactie vergrendelt aanvraag, biedrondes, reserveringen en bestaande vervolgdossiers. Zij blokkeert archief/concept, lopende afhandeling, ontbrekend tweezijdig koopakkoord en geschillen; intrekken, stopzetten, audit en eventuele afronding gebeuren samen. Triggers blokkeren het wissen van de verkoopstatus, heropenen, publicatie, nieuwe biedrondes en nieuwe afspraak-/koopdossiers. Pending/failed aanbodmeldingen worden geannuleerd; geen nieuwe berichtverzending wordt geactiveerd. De 54 nieuwe negatieve/positieve pgTAP-controles en de bestaande 508 controles slagen lokaal in PGlite met gereconstrueerde Supabase-rollen en Auth/Storage-basisschema's. De Dockerstack is niet beschikbaar; er zijn geen productiedossiers gebruikt of gewijzigd voor tests.
+
 ## Optionele archiveringsnotitie — 28 november 2026
 
 archiveApplicationAction roept requireAdminRole nog steeds aan vóór invoerverwerking en vóór iedere databaseaanroep. De actie valideert de aanvraag-UUID en een optionele tekst van maximaal 500 tekens. Alleen de server maakt de neutrale auditnotitie bij leegte of voorziet een korte echte notitie van het label Toelichting. De bestaande admin_archive_application-RPC, transactielocks, RLS, grants, audit en beschermingen voor afspraken/koopafhandeling/geschillen zijn niet aangepast. De interface kan dus zonder getypte toelichting bevestigen, terwijl de audit expliciet vastlegt dat geen toelichting is gegeven.

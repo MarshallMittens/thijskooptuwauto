@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Verkocht is een expliciete beheerhandeling — 28 november 2026
+
+De gebruiker vervangt het overzicht met dealerweergaven door een verkoopstatus. Verkocht wordt daarom gebaseerd op sold_at en sold_by, met de bestaande aanvraagstatus closed. Een gewone afsluiting wordt nooit automatisch als verkoop uitgelegd. Alleen de adminrol kan de verkoop vastleggen; de interface vraagt één bevestiging zonder toelichtingsplicht. De markering is definitief, terwijl archiveren mogelijk blijft. Publicatie en bieden stoppen transactioneel; eerder aanbod, foto's, biedingen en audit blijven bewaard.
+
+De knop geeft geen akkoord namens koper of verkoper. Een bestaande online afhandeling mag alleen vanuit agreed naar completed met een passend door beide partijen bevestigd koopakkoord. De bestaande factuurtrigger gebruikt de eerder vastgelegde tarieven en maakt geen dubbele conceptfacturen. Een handmatig vastgelegde verkoop zonder online kooproute schept geen fictief contract of factuur. Lopende afhandeling en geschillen blijven beschermd. De eerdere kijkregistraties blijven historisch opgeslagen; alleen de weergave en bijbehorende aanvraagquery in het dossier zijn verwijderd.
+
 ## Toelichting bij archiveren optioneel — 28 november 2026
 
 De gebruiker wil in de archiveringsbevestiging kunnen doorgaan zonder een commentaar in te vullen. Deze expliciete keuze vervangt de eerdere verplichte reden in de interface. De bevestiging zelf blijft bestaan. Lege invoer wordt server-side omgezet naar de herkenbare auditnotitie Gearchiveerd zonder toelichting.; dit is geen verzonnen inhoudelijke reden. Korte ingevulde notities blijven behouden met een prefix Toelichting. Het tellen van korte notities gebruikt Unicode-codepunten, passend bij PostgreSQL char_length. Zo blijven de bestaande databasefunctie en haar grens van 10–500 tekens bruikbaar zonder een migratie of het verliezen van actor-/tijdregistratie.

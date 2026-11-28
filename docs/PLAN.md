@@ -1,5 +1,14 @@
 # Bouwplan en voortgang
 
+## Verkocht in beheer — 28 november 2026
+
+- [x] Het blok Welke dealers hebben gekeken? is uit het autodossier verwijderd; de bestaande registraties worden niet vernietigd.
+- [x] Beheer kan een aanvraag met Als verkocht markeren en een expliciete bevestiging afronden. Het overzicht en dossier tonen Verkocht, ook na archivering. Gewoon Gesloten blijft een afzonderlijke uitkomst.
+- [x] Alleen actieve admins mogen de verkoopstatus opslaan. Datum en actor worden vastgelegd; de actieve biedronde stopt en het aanbod wordt ingetrokken. Herpublicatie, herstart en nieuwe vervolgtrajecten zijn ook in de database geblokkeerd. Historie blijft bewaard.
+- [x] Lopende afspraken, ontbrekende koopakkoorden en geschillen kunnen niet met deze knop worden overgeslagen. Een al door beide partijen bevestigde online koop wordt afgerond met de bestaande tarievenmomentopname en conceptfactuurtrigger. Een losse administratieve verkoop maakt geen fictieve koopovereenkomst of nieuwe factuur.
+- [x] 562 pgTAP-controles slagen in een geïsoleerde PGlite/PostgreSQL-database met alle 33 releasemigraties, inclusief 54 nieuwe verkoopcontroles. De Supabase Auth/Storage-basistabellen en standaardrollen zijn lokaal nagebootst; dit vervangt geen test van de Auth- of Storage-dienst. Docker en de reguliere Supabase-DB/E2E-stack zijn niet beschikbaar.
+- [x] De knop is in Chrome en WebKit met iPhone-/iPad-emulatie getest op bevestigen, annuleren, aanraakhoogte, foutafhandeling en schermbreedte. Er zijn geen werkelijke auto's verkocht tijdens tests. De bestaande openbare browserproeven slagen; één proef is na een ontwikkelserver-herlaadactie opnieuw afzonderlijk uitgevoerd.
+
 ## Duidelijke knop voor aanvraag bekijken — 28 november 2026
 
 - [x] Elk item in het aanvragenoverzicht en archief heeft onder de klikbare kentekenplaat een oranje Bekijk aanvraag-knop met oogicoon. Beide links openen hetzelfde bestaande dossier. De knop is minimaal 44 pixels hoog en heeft een toegankelijk label met het kenteken.

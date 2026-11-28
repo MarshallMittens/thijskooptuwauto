@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PortalHeader } from "@/components/portal/portal-header";
-import { ListingViewers } from "@/components/admin/listing-viewers";
+import { MarkApplicationSoldButton } from "@/components/admin/mark-application-sold-button";
+import { getApplicationStatusLabel } from "@/lib/domain/application-status";
 import { LicensePlate } from "@/components/public/license-plate";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -23,7 +24,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
 
 const detailSchema = z.object({
-  id: z.string().uuid(), reference: z.string(), status: z.string(), submittedAt: z.string().nullable(), archivedAt: z.string().nullable(),
+  id: z.string().uuid(), reference: z.string(), status: z.string(), submittedAt: z.string().nullable(), archivedAt: z.string().nullable(), soldAt: z.string().nullable(),
   seller: z.object({ fullName: z.string(), email: z.string(), phone: z.string(), postalCode: z.string(), desiredSaleDate: z.string().nullable() }),
   vehicle: z.object({ registration: z.string(), make: z.string().nullable(), model: z.string().nullable(), variant: z.string().nullable(), year: z.number().nullable(), fuelType: z.string().nullable(), color: z.string().nullable(), rdwFetchedAt: z.string().nullable() }),
   condition: z.object({ mileageKm: z.number().nullable(), damageDescription: z.string().nullable(), technicalIssues: z.string().nullable(), maintenanceDescription: z.string().nullable(), keyCount: z.number().nullable(), remarks: z.string().nullable() }),
@@ -71,7 +72,7 @@ const phaseFourSchema = z.object({
 });
 
 export default async function ApplicationDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  const context = await requireAdmin();
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
   const supabase = await createClient();
@@ -111,14 +112,13 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
   return <main className="portal-page"><section className="portal-panel max-w-6xl">
     <PortalHeader area="beheer" />
     <Button asChild variant="outline"><Link href="/beheer/aanvragen">← Alle aanvragen</Link></Button>
-    <ListingViewers applicationId={application.id} />
     <div className="mt-5"><Button asChild><a href="#autogegevens-aanpassen">Autogegevens aanpassen</a></Button><p className="mt-2 text-sm text-slate-600">Pas de kilometerstand, sleutels, schade, techniek, onderhoud en opmerkingen van deze aanmelding aan.</p></div>
-    <div className="mt-6 flex flex-wrap justify-between gap-4"><div><h1 className="mt-2"><LicensePlate registration={application.vehicle.registration} /></h1><p className="mt-2 text-slate-600">{application.vehicle.make} {application.vehicle.model} {application.vehicle.variant}</p></div><div className="rounded-xl bg-slate-100 px-4 py-3 font-bold">Status: {application.status}</div></div>
+    <div className="mt-6 flex flex-wrap justify-between gap-4"><div><h1 className="mt-2"><LicensePlate registration={application.vehicle.registration} /></h1><p className="mt-2 text-slate-600">{application.vehicle.make} {application.vehicle.model} {application.vehicle.variant}</p></div><div className={`rounded-xl px-4 py-3 font-bold ${application.soldAt ? "bg-emerald-100 text-emerald-900" : "bg-slate-100"}`}>Status: {getApplicationStatusLabel(application.status, application.soldAt)}</div></div>
     <div className="mt-8 grid gap-6 lg:grid-cols-2"><Panel title="Verkoper"><Data label="Naam" value={application.seller.fullName} /><Data label="E-mail" value={application.seller.email} /><Data label="Telefoon" value={application.seller.phone} /><Data label="Postcode" value={application.seller.postalCode} /><Data label="Gewenste datum" value={application.seller.desiredSaleDate} /></Panel><Panel title="Voertuig en staat"><Data label="Bouwjaar" value={application.vehicle.year} /><Data label="Brandstof" value={application.vehicle.fuelType} /><Data label="Kleur" value={application.vehicle.color} /><Data label="Kilometerstand" value={application.condition.mileageKm === null ? null : `${application.condition.mileageKm} km`} /><Data label="Sleutels" value={application.condition.keyCount} /><Data label="Schade" value={application.condition.damageDescription} /><Data label="Techniek" value={application.condition.technicalIssues} /><Data label="Onderhoud" value={application.condition.maintenanceDescription} /><Data label="Opmerkingen" value={application.condition.remarks} /></Panel></div>
-    {!application.archivedAt && ["submitted", "in_review", "needs_information", "ready"].includes(application.status) && market.listingStatus !== "published" && <ApproveApplicationButton applicationId={application.id} />}
+    {!application.archivedAt && !application.soldAt && ["submitted", "in_review", "needs_information", "ready"].includes(application.status) && market.listingStatus !== "published" && <ApproveApplicationButton applicationId={application.id} />}
     <section className="mt-8"><h2 className="text-2xl font-black">Foto’s controleren</h2><p className="mt-2 text-sm text-slate-600">Controleer expliciet op gezichten, documenten, kentekenbewijzen, adressen en andere persoonsgegevens voordat een foto wordt goedgekeurd.</p><div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{photos.map((photo, index) => <article key={photo.id} data-testid={`application-photo-${photo.id}`} className="relative overflow-hidden rounded-xl border border-slate-200"><RemovePhotoButton applicationId={application.id} photoId={photo.id} number={index + 1} />{photo.signedUrl ? <Image src={photo.signedUrl} alt="Voertuigfoto ter controle" width={800} height={600} unoptimized className="aspect-[4/3] w-full object-cover" /> : <div className="grid aspect-[4/3] place-items-center bg-slate-100 text-sm text-slate-500">Foto niet beschikbaar</div>}<div className="p-4"><p className="font-bold">{photo.reviewStatus}</p><form action={reviewPhoto} className="mt-3 flex gap-2"><input type="hidden" name="applicationId" value={application.id} /><input type="hidden" name="photoId" value={photo.id} /><Button size="sm" name="status" value="approved">Goedkeuren</Button><Button size="sm" variant="destructive" name="status" value="rejected">Afwijzen</Button></form></div></article>)}</div></section>
-    <div className="mt-8 grid gap-6 lg:grid-cols-2"><Panel title="Status wijzigen"><ApplicationStatusControls applicationId={application.id} status={application.status} /></Panel><Panel title="Interne notitie"><form action={addInternalNote}><input type="hidden" name="applicationId" value={application.id} /><Textarea name="body" required maxLength={2000} aria-label="Interne notitie" /><Button className="mt-3" size="sm">Notitie opslaan</Button></form><div className="mt-5 space-y-3">{application.notes.map((note) => <article key={note.id} className="rounded-lg bg-slate-50 p-3"><p className="whitespace-pre-wrap text-sm">{note.body}</p><p className="mt-2 text-xs text-slate-500">{note.author} · {formatAmsterdamDateTime(note.createdAt)}</p></article>)}</div></Panel></div>
-    <div className="mt-8"><MarketControls applicationId={application.id} market={market} /></div>
+    <div className="mt-8 grid gap-6 lg:grid-cols-2"><Panel title="Status wijzigen">{application.soldAt ? <p className="font-semibold text-emerald-900">Deze auto is verkocht en staat niet meer in het aanbod.</p> : <><ApplicationStatusControls applicationId={application.id} status={application.status} />{!application.archivedAt && application.status !== "draft" && context.staffRole === "admin" && <div className="mt-4 border-t border-slate-200 pt-4"><MarkApplicationSoldButton applicationId={application.id} registration={application.vehicle.registration} /></div>}</>}</Panel><Panel title="Interne notitie"><form action={addInternalNote}><input type="hidden" name="applicationId" value={application.id} /><Textarea name="body" required maxLength={2000} aria-label="Interne notitie" /><Button className="mt-3" size="sm">Notitie opslaan</Button></form><div className="mt-5 space-y-3">{application.notes.map((note) => <article key={note.id} className="rounded-lg bg-slate-50 p-3"><p className="whitespace-pre-wrap text-sm">{note.body}</p><p className="mt-2 text-xs text-slate-500">{note.author} · {formatAmsterdamDateTime(note.createdAt)}</p></article>)}</div></Panel></div>
+    {!application.soldAt && <div className="mt-8"><MarketControls applicationId={application.id} market={market} /></div>}
     <PhaseFourSummary state={parsedPhaseFour.data} />
     <ComplaintAdminPanel complaints={complaints} />
     <PhaseFourControls applicationId={application.id} caseState={caseState} condition={application.condition} />
