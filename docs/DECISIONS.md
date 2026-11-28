@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Grote fotokaarten en kleine dealerkentekens — 28 november 2026
+
+Op verzoek volgen de beheerkaarten de aangeleverde dealerkaart: een grote foto bovenaan en de gegevens eronder, met de acties onderaan. De rubrieken en bestaande responsive kolommen blijven behouden. De archiveeractie blijft buiten de beheerfoto, conform het eerdere verzoek om het kruisje daar te verwijderen.
+
+Het gedeelde LicensePlate-component krijgt een optionele kleine maat voor de dealer-aanbodkaarten (75% van de bestaande weergave). De standaardmaat en het lokale kentekenlettertype blijven behouden. Dit betreft uitsluitend de weergave; gegevensselectie, statusindeling en rolcontroles veranderen niet.
+
 ## Drie kolommen op brede schermen — 28 november 2026
 
 De gebruiker vervangt de eerdere voorkeur voor twee door drie kaarten naast elkaar. Het bestaande raster krijgt daarom vanaf 1280 pixels een derde kolom. Kleinere breedtes gebruiken twee of één kolom om de eerdere eis van leesbaarheid zonder horizontaal scrollen te behouden. De vier rubrieken en hun statusindeling blijven de bestaande implementatie gebruiken.

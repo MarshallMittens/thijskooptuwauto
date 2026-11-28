@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Kaartindeling met grote foto's en compacte dealerkentekens — 28 november 2026
+
+- [x] De aanvraagkaarten hebben een foto over de volledige bovenkant, met kenteken/status, voertuig, verkoper, fotoaantal en ontvangstdatum eronder. Bekijk-, herstart- en archiveeracties staan onderaan; de afbeelding heeft geen archiveerkruisje. De vier rubrieken en drie kolommen op brede schermen blijven behouden.
+- [x] De aanbodkaarten in het dealerportaal gebruiken een kleine gele kentekenplaat met hetzelfde lettertype, EU-vak en kentekenformaat. De standaardmaat elders blijft behouden.
+- [x] Zestien lokale Chrome-/WebKit-proeven op 320 t/m 1920 pixels toetsen fotomaat, kolommen, kentekens, gegevens en acties zonder horizontale overflow. Alleen fictieve gegevens zijn gebruikt; de tijdelijke proefroute is verwijderd.
+- Docker is niet beschikbaar; Docker-DB- en volledige ketentests zijn daarom overgeslagen. Er zijn geen database- of toegangsregels gewijzigd.
+
 ## Drie aanvraagkaarten naast elkaar — 28 november 2026
 
 - [x] Op verzoek staan de kaarten per rubriek vanaf 1280 pixels in drie kolommen. Tussen 1024 en 1279 pixels blijven twee kolommen beschikbaar; op smallere schermen één.

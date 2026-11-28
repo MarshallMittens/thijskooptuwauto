@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArchiveApplicationButton } from "@/components/admin/archive-application-button";
+import { LicensePlate } from "@/components/public/license-plate";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatEuroCents } from "@/lib/bids/amount";
@@ -33,7 +34,8 @@ export function DealerListingGrid({ listings, archiveApplicationIds }: { listing
       {archiveApplicationIds?.get(listing.id) && <ArchiveApplicationButton applicationId={archiveApplicationIds.get(listing.id)!} registration={listing.vehicle.registration} className="absolute right-3 top-3 z-10" />}
       {listing.photoUrl ? <Image src={listing.photoUrl} alt={`${listing.vehicle.make ?? "Auto"} ${listing.vehicle.model ?? ""}`} width={900} height={600} unoptimized className="aspect-[3/2] w-full rounded-t-2xl object-cover" /> : <div className="grid aspect-[3/2] place-items-center rounded-t-2xl bg-slate-100 text-sm text-slate-500">Geen goedgekeurde foto</div>}
       <div className="min-w-0 p-5">
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1 basis-36"><p className="font-mono text-sm font-bold text-[#a64b00]">{listing.vehicle.registration}</p><h2 className="mt-1 text-xl font-black">{listing.vehicle.make} {listing.vehicle.model}</h2></div><span className="max-w-full rounded-xl bg-slate-100 px-3 py-1 text-xs font-bold">{labels[listing.round.status]}</span></div>
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3"><LicensePlate registration={listing.vehicle.registration} size="small" /><span className="max-w-full rounded-xl bg-slate-100 px-3 py-1 text-xs font-bold">{labels[listing.round.status]}</span></div>
+        <h2 className="mt-2 text-xl font-black">{listing.vehicle.make} {listing.vehicle.model}</h2>
         <dl className="mt-4 grid min-w-0 grid-cols-1 gap-3 text-sm min-[400px]:grid-cols-2">
           <Field label="Bouwjaar">{listing.vehicle.year ?? "—"}</Field>
           <Field label="Kilometerstand">{listing.condition.mileageKm?.toLocaleString("nl-NL") ?? "—"} km</Field>
