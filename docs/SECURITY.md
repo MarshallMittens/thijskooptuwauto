@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Alleen de kentekenlayout aanpassen — 28 november 2026
+
+De wijziging aan LicensePlate verandert uitsluitend weergaveklassen. Registratienormalisatie, maximumlengte, gegevensqueries, sessies, rollen en toegang tot voertuig- of verkopersgegevens blijven ongewijzigd. De layoutcontrole gebruikt alleen fictieve kentekens en een tijdelijke lokale route; deze route is vóór build/publicatie verwijderd.
+
 ## Datumveld verwijderen zonder autorisatiewijziging — 28 november 2026
 
 De verwijderde gewenste verkoopdatum is uitsluitend een UI- en dataminimalisatieaanpassing. Sessies, rollen, RLS, servervalidatie en biedtermijnen veranderen niet. De bestaande serveractie voor aanvullingen behoudt haar validatie en bevoegde RPC; een historisch bestaande datum wordt ongewijzigd meegestuurd. Nieuwe openbare aanvragen laten het optionele veld weg en gebruiken de bestaande lege serverdefault. Er is geen gegevensverwijdering of nieuwe databasefunctie nodig.

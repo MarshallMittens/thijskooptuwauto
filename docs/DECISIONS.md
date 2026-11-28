@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Kentekenweergave in smalle tabellen — 28 november 2026
+
+De screenshot toont geen ontbrekende kentekendata maar afgebroken tekst: het smalle inline-flex-element liet regelafbreking bij de streepjes toe en overflow-hidden verborg de bovenste en onderste regels. De component krijgt daarom w-max, shrink-0 en whitespace-nowrap op plaat/tekst. De bestaande tabelwrapper kan horizontaal scrollen in plaats van de kentekenplaat samen te drukken. Responsieve letters en een smallere blauwe strook houden de plaat passend in kleine portaalschermen; het bestaande kentekenfont en de hoogte van 56 pixels blijven behouden. De gedeelde component herstelt zowel het aanvragenoverzicht als het dossier.
+
 ## Verkoopdatum uit formulier — 28 november 2026
 
 De gebruiker wil geen gewenste verkoopdatum opgeven omdat de biedronde 24 uur duurt. Daarom verdwijnt de datumkiezer uit de openbare contactstap en het formulier voor latere aanvullingen. De termijn wordt niet afgeleid van een particuliere datum; de bestaande veilinglogica bepaalt de vaste biedduur. Het optionele legacy-API-veld blijft compatibel met oudere formulieren en historische data worden niet verwijderd. Bij een aanvulling blijft een bestaande waarde behouden in plaats van die door het verwijderen van het zichtbare veld leeg te maken. Het technische privacyregister vraagt voor nieuwe aanvragen geen gewenste datum meer op.

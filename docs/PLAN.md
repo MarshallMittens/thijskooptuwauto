@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Kenteken niet meer afsnijden — 28 november 2026
+
+- [x] De gemelde weergave is lokaal met dezelfde LicensePlate-component en een smalle tabel nagebootst: het kenteken brak bij de streepjes over drie regels en werd door de vaste hoogte afgeknipt.
+- [x] De gedeelde plaat en tekst krijgen intrinsieke breedte, niet-krimpende flexitems en nowrap. De tekst past op kleine schermen mee met de viewport; op grotere schermen is de lettergrootte begrensd op 36 pixels voor voldoende verticale ruimte binnen de bestaande plaathoogte.
+- [x] Chrome en WebKit controleren fictieve kentekens op 320, 375, 390, 768 en 1280 pixels: steeds één regel, geen tekstoverflow en voldoende breedte in een portaal. Ook de bestaande zeven publieke browsertests slagen. De tijdelijke lokale demonstratieroute is verwijderd en wordt niet gepubliceerd.
+- De kentekeninhoud, streepjesopmaak, het kentekenlettertype en de 24-uurs veilingregels blijven gelijk. Lint, TypeScript, de lokale unit-suite en productiebuild slagen. Publicatie wordt afzonderlijk gecontroleerd; SQL-tests zijn overgeslagen omdat Docker niet beschikbaar is en er geen databasewijziging is.
+
 ## Geen gewenste verkoopdatum vragen — 28 november 2026
 
 - [x] Het optionele datumveld en de bijbehorende invoerstate zijn uit de openbare contactstap verwijderd. De vier contactvelden blijven verplicht en de bevestigingsstap blijft bereikbaar.
