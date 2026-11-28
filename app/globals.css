@@ -168,9 +168,9 @@ input {
   padding: clamp(1.5rem, 4vw, 3rem);
 }
 
-.portal-panel.applications-panel,
-.portal-panel.dealer-panel {
+.portal-workspace .portal-panel {
   max-width: 100rem;
+  min-width: 0;
   padding: clamp(1rem, 2vw, 2rem);
 }
 

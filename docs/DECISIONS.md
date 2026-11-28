@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Eén breedte voor beide portaalomgevingen — 28 november 2026
+
+Dealer en beheer krijgen dezelfde werkruimteomhulling in hun bestaande Next-layouts. Een gezamenlijke CSS-regel geeft de panelen maximaal 100rem breedte en gelijke binnenmarges, zodat het scherm niet smaller wordt bij het wisselen naar Bedrijven of een detailpagina. De oude uitzonderingsregel voor alleen Autoaanvragen en de dealerpanelen is daarmee overbodig. De regel geldt binnen de twee portalen; publieke verkopersdossiers en auth-kaarten behouden hun bestaande maten. Rolcontroles en gegevensopvragen veranderen niet.
+
 ## Prominente knop voor Autoaanvragen — 28 november 2026
 
 Autoaanvragen is de eerste menuoptie en de startpagina na beheerlogin. Op verzoek wordt die optie ook visueel de hoofdknop: oranje gevuld met donker opschrift en een auto-icoon. Op mobiel gebruikt zij de volle breedte. aria-current blijft de daadwerkelijke actieve pagina aangeven; Autoaanvragen krijgt bij selectie tevens een extra rand. Dit wijzigt geen bestemmingen, loginlogica of rechten.

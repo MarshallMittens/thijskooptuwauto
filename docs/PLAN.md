@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Gelijke breedte voor dealer en beheer — 28 november 2026
+
+- [x] Beide portaallayouts gebruiken dezelfde werkruimteklasse. Alle portal-panel-pagina's daarin hebben een maximale breedte van 100rem (1600 pixels) en dezelfde responsive binnenmarges. Ook Bedrijven, beheer-detailpagina's en overige portaalpagina's volgen nu de breedte van Autoaanvragen en het dealeraanbod.
+- [x] Zestien Chrome-/WebKit-proeven op 320 t/m 1920 pixels vergelijken zeven pagina-/klassevarianten: gelijke breedte, horizontale positie, binnenmarges en kopuitlijning, drie aanvraagkaarten op brede schermen en geen horizontale pagina-overflow. Publieke dossierpanelen en inlogkaarten behouden hun bestaande maten. De tijdelijke proefroute met fictieve inhoud is verwijderd.
+- Docker-DB- en volledige ketentests zijn overgeslagen omdat de Docker-engine niet beschikbaar is. De wijziging betreft uitsluitend de CSS en layoutomhulling.
+
 ## Autoaanvragen als opvallende hoofdknop — 28 november 2026
 
 - [x] Autoaanvragen krijgt een gevulde oranje achtergrond, donker opschrift, auto-icoon en schaduw. Op mobiel beslaat de knop de volle menubreedte; de actieve pagina krijgt een extra rand. De bestaande menuvolgorde en eindgroep met portaalwissel/Uitloggen blijven behouden.
