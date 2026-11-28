@@ -40,14 +40,14 @@ export default async function WonCasesPage({ searchParams }: { searchParams: Pro
     } : null,
   })));
 
-  return <main className="portal-page"><section className="portal-panel max-w-6xl">
+  return <main className="portal-page"><section className="portal-panel dealer-panel">
     <DealerHeader />
-    <div className="mt-8"><p className="eyebrow">Na de biedronde</p><h1 className="mt-3 text-4xl font-black tracking-[-0.05em]">Gewonnen dossiers</h1><p className="mt-3 max-w-3xl text-slate-600">Een winnaarreservering is nog geen koop. Plan eerst samen een afspraak, registreer de inspectie en laat beide partijen exact hetzelfde koopconcept bevestigen.</p></div>
+    <div className="mt-8"><p className="eyebrow">Na de biedronde</p><h1 className="mt-3 text-3xl font-black sm:text-4xl tracking-[-0.05em]">Gewonnen dossiers</h1><p className="mt-3 max-w-3xl text-slate-600">Een winnaarreservering is nog geen koop. Plan eerst samen een afspraak, registreer de inspectie en laat beide partijen exact hetzelfde koopconcept bevestigen.</p></div>
     {params.bericht && <p className="mt-6 rounded-xl bg-emerald-50 p-4 font-semibold text-emerald-900">{params.bericht}</p>}
     {error || !parsed.success ? <p className="mt-8 rounded-xl bg-red-50 p-4 text-red-900">De gewonnen dossiers konden niet veilig worden geladen.</p> : null}
     {!error && parsed.success && !withPhotos.length ? <p className="mt-8 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-600">Er zijn nog geen gewonnen biedrondes voor jouw bedrijf.</p> : null}
-    <div className="mt-8 space-y-8">{withPhotos.map((item) => <article key={item.reservationId} className="rounded-2xl border border-slate-200 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="font-mono font-bold text-[#a64b00]">{item.vehicle.registration}</p><h2 className="mt-2 text-2xl font-black">{item.vehicle.make} {item.vehicle.model}</h2><p className="mt-2 text-slate-600">{[item.vehicle.variant, item.vehicle.year].filter(Boolean).join(" · ")}</p></div><div className="rounded-xl bg-emerald-50 px-4 py-3"><p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Bevroren winnend bod</p><p className="mt-1 text-xl font-black text-emerald-950">{formatEuroCents(item.amountCents)}</p></div></div>
+    <div className="mt-8 space-y-8">{withPhotos.map((item) => <article key={item.reservationId} className="min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="font-mono font-bold text-[#a64b00]">{item.vehicle.registration}</p><h2 className="mt-2 text-2xl font-black">{item.vehicle.make} {item.vehicle.model}</h2><p className="mt-2 text-slate-600">{[item.vehicle.variant, item.vehicle.year].filter(Boolean).join(" · ")}</p></div><div className="min-w-0 max-w-full rounded-xl bg-emerald-50 px-4 py-3"><p className="text-xs font-bold uppercase tracking-wide text-emerald-800">Bevroren winnend bod</p><p className="mt-1 text-xl font-black text-emerald-950">{formatEuroCents(item.amountCents)}</p></div></div>
       <div className="mt-6 grid gap-4 md:grid-cols-3"><Data label="Gereserveerd" value={formatAmsterdamDateTime(item.reservedAt)} /><Data label="Afspraak" value={item.appointment?.status ?? "Nog niet voorgesteld"} /><Data label="Koopconcept" value={item.agreement?.status ?? "Nog niet aangemaakt"} /></div>
       {item.appointment?.proposal && <section className="mt-6 rounded-xl bg-slate-50 p-4"><h3 className="font-black">Voorgestelde momenten</h3><ul className="mt-2 space-y-1 text-sm">{item.appointment.proposal.slots.map((slot) => <li key={slot}>{formatAmsterdamDateTime(slot)}</li>)}</ul>{item.appointment.sellerNote && <p className="mt-3 text-sm"><strong>Reactie verkoper:</strong> {item.appointment.sellerNote}</p>}</section>}
       {item.sellerContact && <section className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4"><h3 className="font-black">Contact na bevestigde afspraak</h3><p className="mt-2 text-sm">{item.sellerContact.fullName} · <a className="underline" href={`tel:${item.sellerContact.phone}`}>{item.sellerContact.phone}</a> · <a className="underline" href={`mailto:${item.sellerContact.email}`}>{item.sellerContact.email}</a> · {item.sellerContact.postalCode}</p></section>}
@@ -60,5 +60,5 @@ export default async function WonCasesPage({ searchParams }: { searchParams: Pro
 }
 
 function Data({ label, value }: { label: string; value: string | null }) {
-  return <div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt><dd className="mt-1">{value ?? "—"}</dd></div>;
+  return <div className="min-w-0"><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt><dd className="mt-1">{value ?? "—"}</dd></div>;
 }

@@ -40,10 +40,10 @@ export function BidForm({ listingId, roundId, highestBidCents, nextMinimumBidCen
       </div>
       <div className="mt-4 max-w-sm">
         <Label htmlFor="bid-amount">{automatic ? "Geheim maximumbod in euro’s" : "Bedrag in euro’s"}</Label>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-2">
           <span className="grid h-12 place-items-center rounded-l-md border border-r-0 border-slate-300 bg-white px-4 font-bold">€</span>
           <Input id="bid-amount" value={amount} onChange={(event) => setAmount(event.target.value)} type="number" inputMode="decimal" min={(nextMinimumBidCents / 100).toFixed(2)} step="0.01" placeholder={(nextMinimumBidCents / 100).toFixed(2)} required className="h-12 rounded-l-none bg-white" />
-          <Button type="submit" disabled={pending} className="h-12">{pending && <LoaderCircle className="animate-spin" />}{automatic ? "Maximum instellen" : "Bod opslaan"}</Button>
+          <Button type="submit" disabled={pending} className="col-span-2 h-auto min-h-12 whitespace-normal sm:col-span-1">{pending && <LoaderCircle className="animate-spin" />}{automatic ? "Maximum instellen" : "Bod opslaan"}</Button>
         </div>
       </div>
       {result && <p className={`mt-4 rounded-lg p-3 text-sm font-semibold ${result.ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`} role="status">{result.message}</p>}

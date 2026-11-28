@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Dealergegevens passen binnen de schermbreedte — 28 november 2026
+
+De gebruiker wil dezelfde passende weergave als in beheer. Daarom verdwijnen de vaste filterbreedtes en horizontale biedingentabellen uit het dealerportaal. Flexibele kaarten en gelabelde rijen houden alle velden leesbaar, ook bij lange namen en grote bedragen. Dezelfde beperkte paneelvulling geldt voor aanbod, eigen biedingen, voertuigdetail en gewonnen dossiers. Native datumvelden krijgen kolommen met een minimum van nul; biedbedrag en verzendknop mogen onder elkaar staan. De schermindeling wijzigt geen biedregels of gegevensrechten.
+
 ## Aanvragenoverzicht past op schermbreedte — 28 november 2026
 
 De gebruiker wil alle aanvraaggegevens en acties kunnen zien zonder horizontaal te schuiven. De vaste minimumtabelbreedte, brede kolomvulling en niet-afbreekbare actietekst maakten dat onmogelijk op staande schermen. Daarom groepeert een semantische lijst de gegevens per auto in responsieve rijen. Elk gegevensveld houdt een zichtbaar label; er worden geen kolommen of gegevens verborgen om het passend te maken. Foto/voertuig, gegevens en acties staan naast elkaar als de breedte dat toelaat en schuiven op kleinere schermen onder elkaar. De paneelruimte wordt uitsluitend voor deze overzichtspagina aangepast; de afgesproken kentekenmaat blijft gelijk.

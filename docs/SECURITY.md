@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Responsieve dealerweergaven — 28 november 2026
+
+De gewijzigde dealercomponenten gebruiken dezelfde bestaande, op de server gevalideerde RPC-uitkomsten. requireDealer, de beperkte listing-ID-opvraag voor admins en getAdminBidderNames blijven ongewijzigd. Alleen een servermatig bepaalde admin krijgt de bestaande archief-ID-map en biedernamen; de normale biedhistorie houdt Jouw bedrijf/Andere garage als labels. Formuliernamen, validatie, idempotentiesleutels en serveracties voor bieden/afspraken blijven behouden. Er zijn geen RLS-, grants-, rollen- of security-definerwijzigingen. De breedteproeven gebruiken uitsluitend fictieve gegevens en verzenden geen muterende applicatie-POSTs; de tijdelijke publieke proefroute wordt niet gepubliceerd.
+
 ## Gezamenlijke fotogoedkeuring — 28 november 2026
 
 De individuele reviewPhoto-serveractie is verwijderd samen met de losse fotoformulieren. Akkoord en aanbieden blijft uitsluitend de bestaande met requireAdmin beveiligde approval-action aanroepen. De bestaande transactionele databasefunctie behoudt haar sessie-/staff-controles, vereiste basisgegevens, minimaal één bruikbare foto en audit. Kruisjes gebruiken de bestaande afgeschermde verwijderactie en beschermen de laatste gepubliceerde foto. Er zijn geen RLS-, grant- of security-definerwijzigingen. Bestaande negatieve en positieve databasecontroles zijn lokaal in PGlite uitgevoerd; de echte Supabase Auth/Storage-diensten en volledige Docker-E2E-route zijn in deze ronde niet gestart.

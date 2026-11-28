@@ -1,5 +1,13 @@
 # Bouwplan en voortgang
 
+## Dealerportaal zonder horizontaal scrollen — 28 november 2026
+
+- [x] Het aanbod gebruikt flexibele filters en kaarten met afbreekbare titels en bedragen. De vaste filterkolommen zijn verwijderd. Mijn biedingen en de zichtbare biedhistorie gebruiken gelabelde rijen die zich aan de schermbreedte aanpassen.
+- [x] De dealerpanelen benutten de beschikbare breedte met minder binnenruimte. Het biedbedrag en de opslaanknop komen op een smal scherm op afzonderlijke regels. Datumvelden en akkoordknoppen in Gewonnen dossiers hebben passende kolommen en afbreekbare knoppen.
+- [x] Alle bestaande gegevens, links, GET-filterparameters, minimum-/maximumbedragen, biedacties en autorisatie blijven behouden. De servercontrole voor namen van andere bieders is niet gewijzigd; gewone dealers zien de bestaande anonieme labels.
+- [x] 64 Chrome-/WebKit-layoutproeven op 320, 375, 768, 1024, 1197, 1280, 1440 en 1920 pixels bevestigen passende filters, aanbod, eigen biedingen, biedhistorie en vervolgformulieren. Lange woorden, grote proefbedragen, automatische biedinvoer, linkbestemmingen en filters zijn gecontroleerd zonder muterende applicatie-POSTs. Ook gewone/administratieve naamweergave is visueel gecontroleerd met fictieve gegevens. De tijdelijke voorbeeldroute is verwijderd.
+- Alleen de presentatie is gewijzigd. De reguliere Docker-DB-/volledige E2E-proeven zijn overgeslagen omdat Docker niet beschikbaar is; de rol- en gegevensfuncties zijn niet gewijzigd.
+
 ## Aanvragenoverzicht zonder horizontaal scrollen — 28 november 2026
 
 - [x] De brede tabel met acht vaste kolommen is vervangen door flexibele, gelabelde rijen in ApplicationOverviewList. Foto, kenteken, merk/model, verkoper, status, fototelling, ontvangstmoment en alle beschikbare acties blijven zichtbaar. Op kleinere schermen staan de onderdelen onder elkaar.
