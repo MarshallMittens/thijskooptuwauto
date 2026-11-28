@@ -49,7 +49,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
         <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Kenteken</p>
         <p className="mt-2 text-3xl font-black">{registration}</p>
         <p className="mt-5 leading-7 text-slate-600">
-          Je hoeft niets meer te bevestigen. Thijs bekijkt je aanmelding en neemt persoonlijk contact met je op zodra er
+          Je hoeft niets meer te bevestigen. We bekijken je aanmelding en nemen persoonlijk contact met je op zodra er
           nieuws is over je auto.
         </p>
         <div className="mt-6 flex flex-wrap gap-4">

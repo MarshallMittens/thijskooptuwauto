@@ -1,5 +1,10 @@
 # Bouwplan en voortgang
 
+## Bedankt-tekst zonder persoonsnaam — 28 november 2026
+
+- [x] Op verzoek is de begeleidende tekst op de bedankpagina algemeen gemaakt: We bekijken je aanmelding en nemen persoonlijk contact met je op zodra er nieuws is over je auto. De mededeling dat geen extra bevestiging nodig is blijft staan.
+- Alleen deze tekst is gewijzigd; aanvraagopslag, e-mailverzending en toegang blijven gelijk. Databasecontroles zijn overgeslagen omdat Docker niet beschikbaar is en er geen databasewijziging is.
+
 ## Archiveren zonder verplichte toelichting — 28 november 2026
 
 - [x] Op expliciet verzoek is Reden voor archiveren optioneel. Het veld heeft geen minimumlengte meer en de bevestigingsknop is ook met een leeg vak actief; alleen een lopend verzoek schakelt de knop tijdelijk uit.
