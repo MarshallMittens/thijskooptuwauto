@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Duidelijke knop voor aanvraag bekijken — 28 november 2026
+
+- [x] Elk item in het aanvragenoverzicht en archief heeft onder de klikbare kentekenplaat een oranje Bekijk aanvraag-knop met oogicoon. Beide links openen hetzelfde bestaande dossier. De knop is minimaal 44 pixels hoog en heeft een toegankelijk label met het kenteken.
+- [x] Chrome en WebKit met iPhone-emulatie bevestigen zichtbaarheid, dezelfde bestemming, aanraakhoogte, geen extra horizontale overflow en de bestaande inlogbeveiliging. De tijdelijke lokale weergave is verwijderd. Lint, TypeScript, de lokale unit-suite en productiebuild slagen.
+- Er zijn geen gegevensqueries, rollen, acties of databasefuncties gewijzigd. SQL-tests zijn overgeslagen: Docker is niet beschikbaar. Online publicatie wordt afzonderlijk gecontroleerd.
+
 ## Bedankt-tekst zonder persoonsnaam — 28 november 2026
 
 - [x] Op verzoek is de begeleidende tekst op de bedankpagina algemeen gemaakt: We bekijken je aanmelding en nemen persoonlijk contact met je op zodra er nieuws is over je auto. De mededeling dat geen extra bevestiging nodig is blijft staan.
