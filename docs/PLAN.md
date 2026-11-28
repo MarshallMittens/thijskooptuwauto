@@ -1,5 +1,14 @@
 # Bouwplan en voortgang
 
+## Aangeleverde foto-illustraties — 28 november 2026
+
+- [x] De vijf aangeleverde transparante PNG-illustraties zijn ongewijzigd opgenomen bij linksvoor, rechtsachter, interieur, dashboard en tellers. De bestaande optionele schadetegel blijft beschikbaar.
+- [x] Next.js optimaliseert de afbeeldingen; vaste afmetingen houden de fototegels stabiel. Het plusje, hoverkleur, camera-/bestandskeuze, voorbeeld, vervangen en verwijderen blijven behouden.
+- [x] Een verborgen generiek bestandsveld is vervangen door een native veld met uitsluitend sr-only-stijl. Het veld maakte de mobiele fotostap 40 pixels te breed; op 390 pixels is er nu geen horizontale overflow.
+- [x] Lint, TypeScript, 75 unit-tests, productiebuild en zeven publieke browsertests slagen. Een gerichte browsercontrole bevestigt alle vijf afbeeldingen, hoverkleur, voorbeeld, vervangen en verwijderen, zonder mobiele overflow.
+- SQL-tests zijn overgeslagen: Docker is niet beschikbaar en deze wijziging raakt geen database of autorisatie. Online publicatie wordt afzonderlijk gecontroleerd.
+
+
 ## Maximale kentekeninvoer — 28 november 2026
 
 - [x] Homepage en aanmeldformulier begrenzen de invoer op zes letters/cijfers, met ruimte voor twee opmaakstreepjes. Ook plakken en herstellen van tijdelijk bewaarde formuliergegevens blijven begrensd.

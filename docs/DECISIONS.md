@@ -1,5 +1,10 @@
 # Ontwerpkeuzes en open punten
 
+## Bestaande illustraties bij fotohoeken — 28 november 2026
+
+De gebruiker levert vijf definitieve illustraties aan. Deze worden exact als aangeleverde transparante PNG-bestanden opgeslagen onder public/photo-angles en met Next Image in de bestaande fototegels getoond. Er worden geen nieuwe illustraties gegenereerd. De volgorde en hoek-N-bestandskoppeling blijven gelijk, zodat de foto bij dezelfde tegel blijft verschijnen. De bestanden hebben transparante ruimte rondom de tekening; een vast gecentreerd beeldvlak toont de tekeningen zonder de bronbestanden te bewerken. De bestaande schadetegel en alle uploadacties blijven behouden.
+
+
 ## Kentekeninvoer begrenzen — 28 november 2026
 
 De gebruiker vraagt een maximum bij het invullen van het kenteken. Beide openbare kentekenvelden accepteren maximaal zes alfanumerieke tekens, met maximaal acht zichtbare tekens inclusief opmaakstreepjes. De begrenzing geldt voor typen, plakken en tijdelijk opgeslagen wizardinvoer. Bestaande servernormalisatie, schema's en opgeslagen kentekens worden niet gewijzigd door deze interfaceaanpassing.
