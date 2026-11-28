@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Schade-icoon van dichtbij — 28 november 2026
+
+- [x] Een zesde transparante illustratie toont een ingezoomd zijpaneel en wielkast met drie duidelijke krassen, passend bij de vijf bestaande donkerblauwe lijntekeningen. De krassen blijven zichtbaar naast de plusknop.
+- [x] De optionele schadetegel gebruikt dezelfde Next Image-weergave als de overige fotohoeken. In Chrome en WebKit met iPhone-emulatie zijn laden, plus/hover, camera-invoer, fotovoorbeeld, verwijderen en herstel van het pictogram gecontroleerd; geen horizontale overflow.
+- [x] Lint, TypeScript, 84 lokale unit-tests en productiebuild slagen. Er zijn geen extra unit-tests voor de statische illustratie geschreven. SQL-tests zijn overgeslagen: Docker is niet beschikbaar en de database verandert niet.
+- Asset, toolkeuze en volledige prompt staan in [PHOTO-ILLUSTRATIONS.md](PHOTO-ILLUSTRATIONS.md). Online publicatie wordt afzonderlijk gecontroleerd.
+
 ## Camerafoto verschijnt na maken op iPhone/iPad — 28 november 2026
 
 - [x] De gebruiker verduidelijkt dat de camera wel opent maar de foto daarna niet verschijnt. De correctie richt zich op verwerking en voorbeeld, zonder de camera-permissies te verruimen.

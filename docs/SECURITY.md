@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Statische schade-illustratie — 28 november 2026
+
+Het nieuwe schadepictogram is een gegenereerde instructietekening in de openbare assets. Alleen bestaande openbare illustraties dienden als stijlreferentie; er zijn geen klantfoto's of voertuiggegevens naar de beeldgenerator verstuurd. Werkelijke autofoto's worden niet met AI aangepast. Deze assetwijziging verandert geen uploadvalidatie, camera-/microfoonpolicy, opslagmachtiging, autorisatie of database.
+
 ## Lokale verwerking van Apple-camerafoto's — 28 november 2026
 
 Camera- en galerijbestanden worden bij selectie lokaal ingelezen en als JPEG gehercodeerd vóór voorbeeld en upload. Originelen boven 40 MB worden vóór lezen geweigerd; een uitgaand bestand blijft maximaal 10 MB en maximaal 2400 pixels per zijde. Leeg of onbekend MIME mag alleen met een bekende foto-extensie worden afgeleid; expliciet ongeschikte MIME blijft geweigerd en geslaagde beelddecodering is vereist. Extensie en browserbewerking zijn geen serververtrouwen: de bestaande servercontrole op inhoud, hercodering, private Storage en uploadmachtiging blijft leidend. De lokale canvas-hercodering draagt originele EXIF/GPS-metadata niet over.

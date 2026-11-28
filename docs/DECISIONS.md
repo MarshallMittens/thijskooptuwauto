@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Detailpictogram voor schade — 28 november 2026
+
+De gebruiker wil bij Schade van dichtbij een ingezoomd autodeel met een kras in dezelfde stijl. Daarom vervangt een transparante donkerblauwe PNG het eerdere kleine volledige auto-icoon. De nieuwe illustratie is gemaakt met de ingebouwde image_gen-tool, met de bestaande twee autotekeningen als stijlreferenties. Drie krassen staan rechts van het midden zodat de bestaande plusknop ze niet bedekt. De hoekindex, optionele status en uploadwerking blijven gelijk. Asset en gebruikte prompt zijn vastgelegd in [PHOTO-ILLUSTRATIONS.md](PHOTO-ILLUSTRATIONS.md).
+
 ## Apple-camera: verwerken vóór voorbeeld en reset — 28 november 2026
 
 De gebruiker bevestigt dat de camera op iPhone/iPad wel opent, maar de teruggegeven foto niet verschijnt. Daarom wordt de native capture behouden en om JPEG gevraagd. De eerdere algemene image/*-keuze kon Apple-originelen teruggeven die niet overal als voorbeeld worden gedecodeerd; [Safari 17 voegde HEIC-decodering toe](https://webkit.org/blog/14445/webkit-features-in-safari-17-0/). Het bestandsveld wordt pas gewist nadat de tijdelijke fotobytes zijn ingelezen en het voorbeeldbestand is gemaakt. De verwerking gebruikt de native afbeeldingsdecoder en maakt meteen een compacte JPEG, zodat voorbeeld en latere upload hetzelfde bestand gebruiken.
