@@ -96,13 +96,10 @@ test.describe("lokale acceptatieroute met gescheiden identiteiten", () => {
       await expect(applicationLink).toBeVisible();
       await applicationLink.click();
       await expect(administrator.getByRole("heading", { name: registration })).toBeVisible();
-      await administrator.getByRole("button", { name: "Goedkeuren" }).click();
-      await administrator.getByRole("button", { name: "In controle" }).click();
-      await administrator.getByRole("button", { name: "Gereed" }).click();
-      await expect(administrator.getByText("Status: ready")).toBeVisible();
-      administrator.once("dialog", (dialog) => dialog.accept());
-      await administrator.getByRole("button", { name: "Publiceren en 24 uur openen" }).click();
-      await expect(administrator.getByRole("status")).toContainText("biedronde is nu geopend");
+      await expect(administrator.getByTestId(/^application-photo-/).getByRole("button", { name: /Goedkeuren|Afwijzen/ })).toHaveCount(0);
+      await administrator.getByRole("button", { name: "Akkoord en aanbieden", exact: true }).click();
+      await expect(administrator.getByRole("button", { name: "Akkoord en aanbieden", exact: true })).toHaveCount(0);
+      await expect(administrator.getByText("Status: active", { exact: true })).toBeVisible();
 
       await placeBid(dealerOne, registration, "10000");
       await placeBid(dealerTwo, registration, "10050");

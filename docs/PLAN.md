@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Eén akkoord en kruisjes bij foto's — 28 november 2026
+
+- [x] De afzonderlijke Goedkeuren-/Afwijzen-knoppen en de ongebruikte reviewPhoto-serveractie zijn verwijderd. De fotogalerij toont per foto alleen een verwijderkruisje. Eerder afgewezen foto's houden een herkenbaar label en blijven uitgesloten van aanbod.
+- [x] Eén knop Akkoord en aanbieden gebruikt de bestaande transactionele aanvraag-/fotogoedkeuring en opent de veiling voor 24 uur. De toelichting en verwijzingen naar de knop zijn bijgewerkt. De bestaande bescherming van de laatste gepubliceerde foto blijft gelden.
+- [x] Chrome en WebKit met iPhone-/iPad-emulatie bevestigen één akkoordknop, precies één kruisje per foto, geen losse goedkeuracties, aanraakhoogte, foutafhandeling en passende schermbreedte. De tijdelijke proefpagina is verwijderd. Er zijn geen werkelijke foto's verwijderd of aanvragen gepubliceerd tijdens tests.
+- [x] De bestaande 47 pgTAP-controles voor gezamenlijk goedkeuren en fotoverwijdering slagen in geïsoleerde PGlite/PostgreSQL met nagebootste Supabase-basisschema's en rollen. De lokale Docker-DB-/volledige goedkeur-E2E-stack is niet beschikbaar; de bijbehorende E2E-selectors zijn bijgewerkt maar die volledige route is niet opnieuw uitgevoerd.
+
 ## Kentekenplaat 20 procent kleiner — 28 november 2026
 
 - [x] De gedeelde kentekenweergave in aanvragenoverzicht, archief en autodossier wordt op 80 procent weergegeven. Plaat, letters, blauwe strook en rand verkleinen samen; de ruimte in de indeling verkleint mee.

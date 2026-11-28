@@ -36,7 +36,7 @@ export async function removeApplicationPhotoAction(input: unknown) {
   const client = await createClient();
   const { error } = await client.rpc("admin_remove_application_photo", { p_application_id: parsed.data.applicationId, p_photo_id: parsed.data.photoId });
   if (error) return { ok: false, message: error.message.includes("last_published_photo_required")
-    ? "Dit is de laatste goedgekeurde foto van een aangeboden auto. Haal de auto eerst uit het aanbod of keur een andere foto goed."
+    ? "Dit is de laatste goedgekeurde foto van een aangeboden auto. Haal de auto eerst uit het aanbod voordat je deze verwijdert."
     : "De foto kon niet worden verwijderd." };
   refreshApplication(parsed.data.applicationId);
   return { ok: true, message: "De foto is uit de aanvraag verwijderd." };

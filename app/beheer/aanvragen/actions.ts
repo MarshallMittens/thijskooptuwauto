@@ -8,7 +8,6 @@ import { createClient } from "@/lib/supabase/server";
 
 const idSchema = z.string().uuid();
 const statusSchema = z.enum(["in_review", "needs_information", "ready", "withdrawn", "closed"]);
-const photoStatusSchema = z.enum(["approved", "rejected"]);
 
 const statusUpdateSchema = z.object({
   applicationId: idSchema,
@@ -43,16 +42,5 @@ export async function addInternalNote(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_add_internal_note", { p_application_id: applicationId, p_body: body });
   if (error) throw new Error("De interne notitie kon niet veilig worden opgeslagen.");
-  revalidatePath(`/beheer/aanvragen/${applicationId}`);
-}
-
-export async function reviewPhoto(formData: FormData) {
-  await requireAdmin();
-  const applicationId = idSchema.parse(formData.get("applicationId"));
-  const photoId = idSchema.parse(formData.get("photoId"));
-  const status = photoStatusSchema.parse(formData.get("status"));
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_set_photo_review", { p_photo_id: photoId, p_status: status });
-  if (error) throw new Error("De fotocontrole kon niet veilig worden opgeslagen.");
   revalidatePath(`/beheer/aanvragen/${applicationId}`);
 }

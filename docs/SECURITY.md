@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Gezamenlijke fotogoedkeuring — 28 november 2026
+
+De individuele reviewPhoto-serveractie is verwijderd samen met de losse fotoformulieren. Akkoord en aanbieden blijft uitsluitend de bestaande met requireAdmin beveiligde approval-action aanroepen. De bestaande transactionele databasefunctie behoudt haar sessie-/staff-controles, vereiste basisgegevens, minimaal één bruikbare foto en audit. Kruisjes gebruiken de bestaande afgeschermde verwijderactie en beschermen de laatste gepubliceerde foto. Er zijn geen RLS-, grant- of security-definerwijzigingen. Bestaande negatieve en positieve databasecontroles zijn lokaal in PGlite uitgevoerd; de echte Supabase Auth/Storage-diensten en volledige Docker-E2E-route zijn in deze ronde niet gestart.
+
 ## Verkoopmarkering in beheer — 28 november 2026
 
 markApplicationSoldAction voert requireAdminRole uit vóór invoercontrole en databasecontact. De server vereist een UUID en confirmed=true. De RPC controleert opnieuw een geauthenticeerde sessie en private.is_staff met uitsluitend de adminrol, inclusief accountblokkade. RLS en bestaande grants voor voertuig- en verkopersgegevens blijven intact. Datum en actor komen uit de database; herhaalde bevestiging wijzigt de oorspronkelijke registratie niet.

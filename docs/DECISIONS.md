@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Eén akkoord voor de aanvraag en foto's — 28 november 2026
+
+De gebruiker wil geen afzonderlijke fotogoedkeuring. Het autodossier toont daarom één Akkoord en aanbieden-knop en bij elke afbeelding uitsluitend het verwijderkruisje. De bestaande admin_approve_and_publish_application-RPC keurt alle overgebleven pending foto's in dezelfde transactie goed en publiceert de aanvraag. Er is geen nieuwe individuele akkoordstap of databasefunctie nodig. De oude losse fotoformulieren en hun ongebruikte serveractie zijn verwijderd. Historisch afgewezen foto's blijven herkenbaar en worden niet stilzwijgend opnieuw goedgekeurd.
+
 ## Kentekenweergave verkleinen — 28 november 2026
 
 De gebruiker vraagt het nummerbord 20 procent kleiner. Daarom krijgt de gedeelde LicensePlate-component een CSS-zoom van 0.8. Zo verkleinen letters, plaat, EU-strook, rand en benodigde indelingsruimte in dezelfde verhouding, met behoud van de bestaande responsive opmaak en het verbod op regelafbreking. Browserproeven controleren de werkelijke afmetingen en tekstpassing. De afzonderlijke kentekeninvoer op de publieke startpagina gebruikt deze weergavecomponent niet.
