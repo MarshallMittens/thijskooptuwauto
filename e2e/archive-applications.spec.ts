@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { expect, test } from "@playwright/test";
 import { signIn } from "./helpers/local-acceptance";
 
-test("lokaal: beheer archiveert via thumbnail en overzicht; dealer kan dit niet", async ({ browser }) => {
+test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ browser }) => {
   test.skip(process.env.E2E_ARCHIVE !== "true", "Alleen uitvoeren in de aparte lokale archiveringstestomgeving.");
   test.setTimeout(120_000);
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -55,17 +55,18 @@ test("lokaal: beheer archiveert via thumbnail en overzicht; dealer kan dit niet"
     await expect(dealerPage.getByRole("button", { name: /archiveren/ })).toHaveCount(0);
     await signIn(page, staff.email, password, "/beheer/aanvragen");
     const activeRow = page.getByRole("row").filter({ hasText: "ARCHIEF AR11AA" });
-    await expect(activeRow.getByRole("button", { name: "AR11AA archiveren" })).toHaveCount(2);
-    await activeRow.getByRole("button", { name: "AR11AA archiveren" }).first().click();
+    await expect(activeRow.getByRole("cell").first().getByRole("button")).toHaveCount(0);
+    await expect(activeRow.getByRole("button", { name: "AR11AA archiveren" })).toHaveCount(1);
+    await activeRow.getByRole("button", { name: "AR11AA archiveren" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("button", { name: "Archiveren", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: "Annuleren", exact: true }).click();
     await expect(activeRow).toBeVisible();
-    await activeRow.getByRole("button", { name: "AR11AA archiveren" }).first().click();
+    await activeRow.getByRole("button", { name: "AR11AA archiveren" }).click();
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(activeRow).toHaveCount(0);
     const closedRow = page.getByRole("row").filter({ hasText: "ARCHIEF AR22AA" });
-    await closedRow.getByRole("button", { name: "AR22AA archiveren" }).last().click();
+    await closedRow.getByRole("button", { name: "AR22AA archiveren" }).click();
     await page.getByLabel("Reden voor archiveren").fill("Fictieve afgeronde veiling archiveren.");
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(closedRow).toHaveCount(0);

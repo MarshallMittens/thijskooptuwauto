@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Archiveerkruisje uit overzichtsfoto — 28 november 2026
+
+- [x] Het dubbele archiveerkruisje op de kleine foto in Autoaanvragen is verwijderd. Alleen de bestaande archiveerknop in de rechter actiekolom blijft staan. De afzonderlijke fotoverwijdering binnen het autodossier blijft bestaan.
+- [x] De bestaande archief-E2E-proef verwacht nu geen knop in de fotocel en precies één archiveerknop per actieve rij.
+- Geen database- of autorisatiewijzigingen. Docker-DB- en volledige archief-E2E-controles zijn overgeslagen omdat Docker niet beschikbaar is.
+
 ## Eén akkoord en kruisjes bij foto's — 28 november 2026
 
 - [x] De afzonderlijke Goedkeuren-/Afwijzen-knoppen en de ongebruikte reviewPhoto-serveractie zijn verwijderd. De fotogalerij toont per foto alleen een verwijderkruisje. Eerder afgewezen foto's houden een herkenbaar label en blijven uitgesloten van aanbod.

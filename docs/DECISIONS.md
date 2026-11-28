@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Eén archiveerknop in het aanvragenoverzicht — 28 november 2026
+
+De gebruiker wil het kruisje uit de kleine afbeelding in het aanvragenoverzicht verwijderen. Alleen de dubbele ArchiveApplicationButton in de fotocel wordt weggehaald. De archiveeractie rechts in de rij blijft beschikbaar met dezelfde admincontrole en bevestiging. Fotoverwijdering in het autodossier is een afzonderlijke actie en blijft daar zichtbaar.
+
 ## Eén akkoord voor de aanvraag en foto's — 28 november 2026
 
 De gebruiker wil geen afzonderlijke fotogoedkeuring. Het autodossier toont daarom één Akkoord en aanbieden-knop en bij elke afbeelding uitsluitend het verwijderkruisje. De bestaande admin_approve_and_publish_application-RPC keurt alle overgebleven pending foto's in dezelfde transactie goed en publiceert de aanvraag. Er is geen nieuwe individuele akkoordstap of databasefunctie nodig. De oude losse fotoformulieren en hun ongebruikte serveractie zijn verwijderd. Historisch afgewezen foto's blijven herkenbaar en worden niet stilzwijgend opnieuw goedgekeurd.
