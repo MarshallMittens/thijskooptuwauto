@@ -6,7 +6,7 @@ Dit document is een technische inventarisatie en geen juridisch advies. Grondsla
 
 | Categorie | Voorlopig doel | Ontvangers/verwerkers | Dealer zichtbaar |
 |---|---|---|---:|
-| Naam, e-mail, telefoon, postcode en gewenste verkoopdatum | Aanvraag beoordelen, contact en afhandeling | Supabase; Vercel tijdens serververwerking; Resend voor noodzakelijke e-mail | Nee |
+| Naam, e-mail, telefoon en postcode | Aanvraag beoordelen, contact en afhandeling | Supabase; Vercel tijdens serververwerking; Resend voor noodzakelijke e-mail | Nee |
 | Kenteken en voertuiggegevens | Voertuig identificeren, controleren en aanbieden | Supabase, Vercel en RDW Open Data | Ja, na gecontroleerde publicatie |
 | Staat, schade, onderhoud en opmerkingen | Beoordeling en besloten aanbod | Supabase en Vercel | Ja, als onderdeel van de gepubliceerde revisie |
 | Voertuigfoto’s | Beoordeling en presentatie | Private Supabase Storage en Vercel | Alleen goedgekeurde foto’s via tijdelijke toegang |
@@ -23,6 +23,7 @@ Dit document is een technische inventarisatie en geen juridisch advies. Grondsla
 - Auditregels kopiëren geen volledige contactnotities.
 - Foto’s blijven privé en vereisen expliciete controle op zichtbare persoonsgegevens.
 - Marketingtoestemming maakt geen deel uit van de autoaanmelding en is niet geïmplementeerd.
+- Sinds 28 november 2026 wordt geen gewenste verkoopdatum meer gevraagd. Een eventuele datum uit een oudere aanvraag blijft als historische dossierinformatie behouden; de vaste biedduur wordt er niet door bepaald.
 
 ## Verwijdering en bewaring
 

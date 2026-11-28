@@ -38,7 +38,7 @@ export function ApplicationUpdateForm({
       <TextField label="Technische gebreken" name="technicalIssues" defaultValue={condition.technicalIssues ?? ""} />
       <TextField label="Onderhoud" name="maintenanceDescription" defaultValue={condition.maintenanceDescription ?? ""} />
       <TextField label="Opmerkingen" name="remarks" defaultValue={condition.remarks ?? ""} />
-      <Field label="Gewenste verkoopdatum" name="desiredSaleDate" type="date" defaultValue={desiredSaleDate ?? ""} />
+      <input type="hidden" name="desiredSaleDate" value={desiredSaleDate ?? ""} />
       <div className="sm:col-span-2">
         <Button disabled={pending}>{pending ? "Opslaan…" : "Aanvulling versturen"}</Button>
         {state.message ? <p className={`mt-3 rounded-lg p-3 text-sm font-semibold ${state.ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`} role={state.ok ? "status" : "alert"}>{state.message}</p> : null}

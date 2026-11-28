@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Verkoopdatum uit formulier — 28 november 2026
+
+De gebruiker wil geen gewenste verkoopdatum opgeven omdat de biedronde 24 uur duurt. Daarom verdwijnt de datumkiezer uit de openbare contactstap en het formulier voor latere aanvullingen. De termijn wordt niet afgeleid van een particuliere datum; de bestaande veilinglogica bepaalt de vaste biedduur. Het optionele legacy-API-veld blijft compatibel met oudere formulieren en historische data worden niet verwijderd. Bij een aanvulling blijft een bestaande waarde behouden in plaats van die door het verwijderen van het zichtbare veld leeg te maken. Het technische privacyregister vraagt voor nieuwe aanvragen geen gewenste datum meer op.
+
 ## Detailpictogram voor schade — 28 november 2026
 
 De gebruiker wil bij Schade van dichtbij een ingezoomd autodeel met een kras in dezelfde stijl. Daarom vervangt een transparante donkerblauwe PNG het eerdere kleine volledige auto-icoon. De nieuwe illustratie is gemaakt met de ingebouwde image_gen-tool, met de bestaande twee autotekeningen als stijlreferenties. Drie krassen staan rechts van het midden zodat de bestaande plusknop ze niet bedekt. De hoekindex, optionele status en uploadwerking blijven gelijk. Asset en gebruikte prompt zijn vastgelegd in [PHOTO-ILLUSTRATIONS.md](PHOTO-ILLUSTRATIONS.md).

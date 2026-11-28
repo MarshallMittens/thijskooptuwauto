@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Datumveld verwijderen zonder autorisatiewijziging — 28 november 2026
+
+De verwijderde gewenste verkoopdatum is uitsluitend een UI- en dataminimalisatieaanpassing. Sessies, rollen, RLS, servervalidatie en biedtermijnen veranderen niet. De bestaande serveractie voor aanvullingen behoudt haar validatie en bevoegde RPC; een historisch bestaande datum wordt ongewijzigd meegestuurd. Nieuwe openbare aanvragen laten het optionele veld weg en gebruiken de bestaande lege serverdefault. Er is geen gegevensverwijdering of nieuwe databasefunctie nodig.
+
 ## Statische schade-illustratie — 28 november 2026
 
 Het nieuwe schadepictogram is een gegenereerde instructietekening in de openbare assets. Alleen bestaande openbare illustraties dienden als stijlreferentie; er zijn geen klantfoto's of voertuiggegevens naar de beeldgenerator verstuurd. Werkelijke autofoto's worden niet met AI aangepast. Deze assetwijziging verandert geen uploadvalidatie, camera-/microfoonpolicy, opslagmachtiging, autorisatie of database.

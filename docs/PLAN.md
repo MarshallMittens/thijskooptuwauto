@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Geen gewenste verkoopdatum vragen — 28 november 2026
+
+- [x] Het optionele datumveld en de bijbehorende invoerstate zijn uit de openbare contactstap verwijderd. De vier contactvelden blijven verplicht en de bevestigingsstap blijft bereikbaar.
+- [x] Ook het formulier voor verkopersaanvullingen vraagt geen datum meer. Een eventuele bestaande historische datum gaat via het bestaande verborgen veld ongewijzigd mee, zodat deze UI-aanpassing geen oudere gegevens wist.
+- [x] Lint, TypeScript, de volledige lokale unit-suite, productiebuild en zeven bestaande publieke browsertests slagen. Gerichte Chrome- en WebKit-controles bevestigen de vier contactvelden, ontbreken van een datumkiezer en doorgang naar bevestigen zonder verzending.
+- De vaste biedduur van 24 uur, API-compatibiliteit en database blijven gelijk. SQL-tests zijn overgeslagen omdat Docker niet beschikbaar is en er geen schema-/RPC-wijziging is. Online publicatie wordt afzonderlijk gecontroleerd.
+
 ## Schade-icoon van dichtbij — 28 november 2026
 
 - [x] Een zesde transparante illustratie toont een ingezoomd zijpaneel en wielkast met drie duidelijke krassen, passend bij de vijf bestaande donkerblauwe lijntekeningen. De krassen blijven zichtbaar naast de plusknop.
