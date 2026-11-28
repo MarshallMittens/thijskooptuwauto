@@ -1,5 +1,7 @@
 # Eerste Vercel Preview
 
+**Wijziging 28 november 2026:** dit blijft het draaiboek voor een aparte Preview. De bestaande website heeft inmiddels expliciete toestemming voor automatische Vercel Production-publicatie met de bestaande database. De actuele inrichting en controles staan in `DEPLOYMENT.md`; `main` wordt automatisch als Production gebouwd. `PRODUCTION_DEPLOYMENT_APPROVED=false` hieronder geldt voor Preview, terwijl Production apart true heeft. Schakel geen oude betaalroute in. De bestaande acceptatiealias is nu een extra projectdomein van dezelfde website en bewijst geen gescheiden testdatabase.
+
 Dit draaiboek richt uitsluitend een afgeschermde acceptatieomgeving met fictieve gegevens in. Het is geen productievrijgave. Maak of koppel geen externe resource zonder toestemming van de eigenaar.
 
 ## Veiligheidsgrenzen

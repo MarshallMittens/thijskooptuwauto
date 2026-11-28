@@ -5,7 +5,7 @@
 - [x] De echte foutlogs bevestigen ontbrekende Production-variabelen en ontbrekende technische publicatievrijgave; dezelfde code bouwde als Preview wel succesvol.
 - [x] Eigenaar heeft Production expliciet toegestaan. De negen bestaande Preview-instellingen hebben aanvullend scope Production gekregen; Production heeft de technische vrijgaveschakelaar. Bestaande database, geheimen en Preview blijven behouden. Geen betaald abonnement gestart.
 - [x] `vercel.json` legt `fra1` vast voor automatische deployments.
-- [ ] Nieuwe GitHub-push als Production-build volgen tot READY, domeinen als projectdomeinen koppelen en publieke werking controleren. Bewijs volgt in `docs/DEPLOYMENT.md`.
+- [x] GitHub-push `34afbf4` bouwt automatisch als Production met status READY (`dpl_GkTzzTTXzR7m7WET4Md9N7zXyUx1`), source git en regio fra1. Alle drie bestaande adressen zijn geverifieerde projectdomeinen en verwijzen naar deze versie. Zeven online browserproeven, HTTPS-health en gastredirects slagen. Bewijs staat in `docs/DEPLOYMENT.md`.
 - Mailbezorging blijft afhankelijk van Resend-DNS en API-key; deze hostingcorrectie activeert geen mailworker, betaalfunctie of commerciële beleidsinstelling.
 
 ## Rechteruitlijning hoofdmenu — 27 november 2026

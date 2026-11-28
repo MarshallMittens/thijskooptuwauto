@@ -1,5 +1,19 @@
 # Publicatie, migraties en herstel
 
+## Actuele Production-inrichting — 28 november 2026
+
+De eigenaar heeft expliciet toestemming gegeven voor Vercel Production met de bestaande Supabase-database en zonder nieuw betaald abonnement. De eerdere beperking tot Preview is voor deze technische publicatie vervangen. De foutmails kwamen van GitHub-pushes naar `main`: Vercel bouwde Production terwijl alle benodigde configuratie uitsluitend scope Preview had. Negen bestaande variabelen hebben nu aanvullend scope Production; de geheime waarden zijn niet uitgelezen of gewijzigd. `PRODUCTION_DEPLOYMENT_APPROVED=true` is apart voor Production ingesteld. De validatiefunctie is ongewijzigd; Preview behoudt zijn vorige instellingen. Mailworker, Resend en betaalsimulator zijn niet geactiveerd.
+
+De echte automatische GitHub-deployment van commit `34afbf42f8ad877afc059babe5014d19f3140ccb` is succesvol: `dpl_GkTzzTTXzR7m7WET4Md9N7zXyUx1`, `source: git`, `target: production`, status `READY`, https://thijskooptuwauto-dytg9fvoj-jeroenderaef-6403.vercel.app. De functies draaien in `fra1`, nu permanent vastgelegd in `vercel.json`. Het teamplan is opnieuw gecontroleerd en blijft Hobby.
+
+`thijskooptuwauto.nl`, `www.thijskooptuwauto.nl` en `thijskooptuwauto-acceptatie.vercel.app` zijn als geverifieerde projectdomeinen zonder branchbeperking geregistreerd en verwijzen naar de geslaagde Production-deployment. Ze volgen voortaan automatisch geslaagde Production-updates vanaf `main`. De oude instructie om na iedere wijziging handmatig Preview-aliases te verplaatsen geldt niet meer voor deze drie adressen. De acceptatiealias is hiermee een extra naam voor dezelfde website en database, geen afgescheiden acceptatieomgeving.
+
+Controle: lint, TypeScript, 69 unit-tests, build en repositorycontrole slagen. De zeven publieke browserproeven op `www` slagen online in 20,8 seconden. Health geeft HTTP 200 en de gastredirect van beheer naar inloggen geeft HTTP 307 op alle drie adressen. Alle aliasdoelen zijn ook via de Vercel-API gecontroleerd. Er is geen aanvraag ingediend of mail verstuurd. SQL-tests zijn niet herhaald omdat uitsluitend hostingconfiguratie en documentatie wijzigen; de 508 eerder geslaagde databasecontroles zijn geen nieuwe run. Ingelogde verkoop- en mailflows zijn niet opnieuw getest.
+
+Nieuwe werkwijze: controleer de wijzigingen, commit en push naar `main`, volg de automatisch aangemaakte Production-deployment tot `READY`, verifieer dat de commit overeenkomt en controleer de domeinen plus passende browserproeven. Gebruik geen handmatige Preview-publicatie als vervanging voor een mislukte Production-build. Bestaande historische ERROR-deployments en oude foutmails blijven als historie bestaan; ze worden niet verwijderd of verborgen.
+
+Dit is geen nieuwe database-inrichting of goedkeuring van commercieel beleid: bestaande testpolicies en open voorwaarden blijven ongewijzigd. De Resend-domeinverificatie, API-key en werkende mailbezorging blijven een afzonderlijke configuratiestap. De onderstaande Preview-releasebeschrijvingen zijn historie.
+
 ## Actuele testrelease — 27 november 2026
 
 Codeversie `72c8e81934b9c58ca51eb4997c0f755ef203a548` lijnt het openbare hoofdmenu en de actieknoppen rechts uit op staande schermen. Preview `dpl_2CGwm1o5UQUEqeQXaYppB9R1pbrT` is `READY`: https://thijskooptuwauto-kwzzfauzx-jeroenderaef-6403.vercel.app. De deployment-API bevestigt de exacte codecommit en Preview-doel; functieregio blijft `fra1`. Acceptatiealias, hoofddomein en www verwijzen naar deze versie. Bij een volgende release alle drie directe aliases bijwerken.

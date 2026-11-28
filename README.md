@@ -101,7 +101,7 @@ npm run build
 
 `npm run test:e2e:acceptance` is de schrijvende lokale acceptatieproef. Start eerst de actuele applicatie en Supabase inclusief Mailpit. De proef maakt unieke `example.test`-accounts en fictieve dossiers, gebruikt echte lokale MFA en de Mailpit-link en doorloopt aanmelding, twee dealerregistraties, goedkeuring, publicatie, twee biedingen, winnaar, afspraak, inspectie, dubbele bevestiging en klacht. Om 24 uur veilig te simuleren wijzigt het script uitsluitend de unieke testronde rechtstreeks in de lokale Docker-container `supabase_db_thijskooptuauto`. Voer dit commando daarom nooit tegen productie uit. De herkenbare testrecords blijven lokaal als proefbewijs staan totdat je bewust `npm run db:reset` uitvoert; die reset wist alle lokale gegevens.
 
-`npm run test:e2e:preview` voert uitsluitend de niet-schrijvende rookproeven tegen een externe HTTPS-preview uit. Stel daarvoor lokaal `E2E_BASE_URL` in op de Vercel Preview-URL. Het script weigert localhost en onbeveiligde HTTP-URL's. Zie `docs/VERCEL_PREVIEW.md`.
+`npm run test:e2e:preview` voert uitsluitend de niet-schrijvende rookproeven tegen een externe HTTPS-site uit. Stel daarvoor lokaal `E2E_BASE_URL` in op de te controleren Vercel Preview- of Production-URL. Het script weigert localhost en onbeveiligde HTTP-URL's. Sinds de expliciete toestemming van 28 november 2026 publiceert een push naar `main` de bestaande website automatisch als Vercel Production; de projectdomeinen volgen geslaagde builds. Zie `docs/DEPLOYMENT.md` voor de actuele inrichting en `docs/VERCEL_PREVIEW.md` voor afzonderlijke Preview-omgevingen.
 
 ## Lokale beheerder maken
 
