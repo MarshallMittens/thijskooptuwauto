@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Volgorde portaalmenu — 28 november 2026
+
+- [x] Beheer toont eerst Autoaanvragen, daarna Bedrijven, Lopende veilingen en Kosten & facturen. De link Meldingen & controles is uit het menu verwijderd. De portaalwissel staat naast Uitloggen, ook op mobiel; de server bepaalt nog steeds wie de wissel mag zien.
+- [x] Chrome en WebKit controleren zes schermbreedtes (320 t/m 1698 pixels), elk met beheer/dealer en met/zonder portaalwissel: juiste volgorde, werkende linkdoelen, naast elkaar staande eindknoppen, aanraakhoogte en geen horizontale overflow. De tijdelijke proefroute is verwijderd.
+- Docker-DB- en volledige ketentests zijn overgeslagen omdat de Docker-engine niet beschikbaar is. De wijziging raakt alleen navigatie, geen toegangsregels of databasefuncties.
+
 ## Kaartindeling met grote foto's en compacte dealerkentekens — 28 november 2026
 
 - [x] De aanvraagkaarten hebben een foto over de volledige bovenkant, met kenteken/status, voertuig, verkoper, fotoaantal en ontvangstdatum eronder. Bekijk-, herstart- en archiveeracties staan onderaan; de afbeelding heeft geen archiveerkruisje. De vier rubrieken en drie kolommen op brede schermen blijven behouden.

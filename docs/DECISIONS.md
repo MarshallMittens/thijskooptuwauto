@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Volgorde en eindknoppen in het portaalmenu — 28 november 2026
+
+Op verzoek begint het beheermenu met Autoaanvragen en Bedrijven. Meldingen & controles vervalt als menulink. Portaalwissel en Uitloggen staan als laatste samen in een groep, zodat zij ook bij een omgeslagen menu naast elkaar blijven. Dezelfde eindgroep wordt gebruikt in het dealerportaal. Alleen de navigatie is aangepast; de bestaande servercontroles en achterliggende pagina's blijven behouden.
+
 ## Grote fotokaarten en kleine dealerkentekens — 28 november 2026
 
 Op verzoek volgen de beheerkaarten de aangeleverde dealerkaart: een grote foto bovenaan en de gegevens eronder, met de acties onderaan. De rubrieken en bestaande responsive kolommen blijven behouden. De archiveeractie blijft buiten de beheerfoto, conform het eerdere verzoek om het kruisje daar te verwijderen.
