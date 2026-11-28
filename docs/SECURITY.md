@@ -1,5 +1,11 @@
 # Beveiligingsmodel
 
+## Lokale verwerking van Apple-camerafoto's — 28 november 2026
+
+Camera- en galerijbestanden worden bij selectie lokaal ingelezen en als JPEG gehercodeerd vóór voorbeeld en upload. Originelen boven 40 MB worden vóór lezen geweigerd; een uitgaand bestand blijft maximaal 10 MB en maximaal 2400 pixels per zijde. Leeg of onbekend MIME mag alleen met een bekende foto-extensie worden afgeleid; expliciet ongeschikte MIME blijft geweigerd en geslaagde beelddecodering is vereist. Extensie en browserbewerking zijn geen serververtrouwen: de bestaande servercontrole op inhoud, hercodering, private Storage en uploadmachtiging blijft leidend. De lokale canvas-hercodering draagt originele EXIF/GPS-metadata niet over.
+
+Er wordt bij selectie of voorbeeld niets naar een nieuwe dienst verstuurd. De input blijft intact tot verwerking klaar is; tijdelijke object-URL's, laadhandlers, timers en canvassen worden vrijgegeven. Nieuwe selectie/navigatie is tijdens verwerking geblokkeerd; falen bewaart de eerder gekozen foto. Native opname blijft door een expliciete tik geïnitieerd; er is geen getUserMedia, microfoonaanvraag of wijziging aan camera-/microfoonpolicy. Tests gebruiken uitsluitend fictieve foto's. WebKit met apparaat-emulatie vervangt geen fysieke iOS-camera-test.
+
 ## Openbare foto-illustraties — 28 november 2026
 
 De vijf door de gebruiker aangeleverde instructie-illustraties zijn openbare statische assets. Ze zijn gescheiden van de werkelijke autofoto's in private Storage. Deze wijziging verandert geen uploadmachtiging, validatie, Storage-beleid, databasefunctie of toegangscontrole. Alleen het verborgen bestandsveld in de fotostap gebruikt voortaan een native input om de ongewenste volledige schermbreedte van de generieke inputstijl te voorkomen; selectie en verwerking blijven gelijk.

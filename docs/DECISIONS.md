@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Apple-camera: verwerken vóór voorbeeld en reset — 28 november 2026
+
+De gebruiker bevestigt dat de camera op iPhone/iPad wel opent, maar de teruggegeven foto niet verschijnt. Daarom wordt de native capture behouden en om JPEG gevraagd. De eerdere algemene image/*-keuze kon Apple-originelen teruggeven die niet overal als voorbeeld worden gedecodeerd; [Safari 17 voegde HEIC-decodering toe](https://webkit.org/blog/14445/webkit-features-in-safari-17-0/). Het bestandsveld wordt pas gewist nadat de tijdelijke fotobytes zijn ingelezen en het voorbeeldbestand is gemaakt. De verwerking gebruikt de native afbeeldingsdecoder en maakt meteen een compacte JPEG, zodat voorbeeld en latere upload hetzelfde bestand gebruiken.
+
+Ook foto's buiten de hoekvakken krijgen een thumbnail. Fouten staan direct bij de fotostap en behouden een vorige geldige foto. Een lokale bronlimiet van 40 MB vangt grotere camera-originelen op, terwijl de bestaande uploadlimiet van 10 MB en servercontrole behouden blijven. Er wordt geen live camerastream toegevoegd. [WebKit bevestigt](https://bugs.webkit.org/show_bug.cgi?id=226223) dat native file-capture apart werkt van getUserMedia-permissies; de bestaande Permissions-Policy wordt daarom niet zonder noodzaak aangepast.
+
 ## Bestaande illustraties bij fotohoeken — 28 november 2026
 
 De gebruiker levert vijf definitieve illustraties aan. Deze worden exact als aangeleverde transparante PNG-bestanden opgeslagen onder public/photo-angles en met Next Image in de bestaande fototegels getoond. Er worden geen nieuwe illustraties gegenereerd. De volgorde en hoek-N-bestandskoppeling blijven gelijk, zodat de foto bij dezelfde tegel blijft verschijnen. De bestanden hebben transparante ruimte rondom de tekening; een vast gecentreerd beeldvlak toont de tekeningen zonder de bronbestanden te bewerken. De bestaande schadetegel en alle uploadacties blijven behouden.

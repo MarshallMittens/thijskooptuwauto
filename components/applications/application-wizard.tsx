@@ -7,17 +7,18 @@ import { Camera, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle
 
 import { Button } from "@/components/ui/button";
 import { PhotoAnglePicker } from "@/components/applications/photo-angle-picker";
+import { PhotoPreview } from "@/components/applications/photo-preview";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { ACCEPTED_PHOTO_TYPES, applicationPayloadSchema, formatRegistration, MAX_PHOTO_BYTES, MAX_PHOTOS, normalizeRegistration, sellerPayloadSchema } from "@/lib/applications/schema";
+import { applicationPayloadSchema, formatRegistration, MAX_PHOTOS, normalizeRegistration, sellerPayloadSchema } from "@/lib/applications/schema";
 import { createClient } from "@/lib/supabase/browser";
+import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } from "@/lib/uploads/browser-image";
 
 const STORAGE_KEY = "thijskooptuauto.application.v1";
 const IDEMPOTENCY_KEY = "thijskooptuauto.application.idempotency.v1";
 const stepLabels = ["Kenteken", "Voertuig", "Staat", "Foto’s", "Contact", "Bevestigen"];
-const CAMERA_PHOTO_TYPES = new Set<string>([...ACCEPTED_PHOTO_TYPES, "image/heic", "image/heif"]);
 
 type VehicleState = { registration: string; make: string; model: string; variant: string; year: string; fuelType: string; color: string; vehicleType: string };
 type ConditionState = { mileageKm: string; damageDescription: string; damageNotes: string; technicalIssues: string; technicalNotes: string; maintenanceDescription: string; maintenanceNotes: string; keyCount: string; exteriorRating: string; interiorRating: string; interiorNotes: string; smokeOrPets: string; maintenanceRecords: string; vatStatus: string; privatelyDriven: string; transport: string; options: string[]; remarks: string };
@@ -35,46 +36,6 @@ function getIdempotencyKey() {
   return created;
 }
 
-async function normalizePhotoInBrowser(file: File) {
-  if (!CAMERA_PHOTO_TYPES.has(file.type.toLowerCase()) || file.size > MAX_PHOTO_BYTES) {
-    throw new Error("Kies een JPEG-, PNG-, WebP- of HEIC-foto van maximaal 10 MB.");
-  }
-  let bitmap: ImageBitmap | HTMLImageElement;
-  let objectUrl: string | undefined;
-  try {
-    try {
-      bitmap = await createImageBitmap(file);
-    } catch {
-      objectUrl = URL.createObjectURL(file);
-      const image = new window.Image();
-      const loaded = new Promise<HTMLImageElement>((resolve, reject) => {
-        image.onload = () => resolve(image);
-        image.onerror = () => reject(new Error("image_decode_failed"));
-      });
-      image.src = objectUrl;
-      bitmap = await loaded;
-    }
-  } catch {
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-    throw new Error("Deze foto kon niet worden geopend. Maak de foto opnieuw of kies een JPEG-, PNG- of WebP-bestand.");
-  }
-  const scale = Math.min(1, 2400 / bitmap.width, 2400 / bitmap.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const context = canvas.getContext("2d");
-  try {
-    if (!context) throw new Error("De foto kon niet worden verwerkt.");
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  } finally {
-    if ("close" in bitmap) bitmap.close();
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-  }
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
-  if (!blob || blob.size > MAX_PHOTO_BYTES) throw new Error("De verwerkte foto is te groot.");
-  return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.jpg`, { type: "image/jpeg" });
-}
-
 export function ApplicationWizard({ initialRegistration, autoLookup = false }: { initialRegistration: string; autoLookup?: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState(autoLookup ? 2 : 1);
@@ -86,9 +47,17 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(autoLookup);
   const [submitStatus, setSubmitStatus] = useState("");
+  const [photoPreparation, setPhotoPreparation] = useState("");
   const [website, setWebsite] = useState("");
   const [idempotencyKey] = useState(getIdempotencyKey);
   const autoLookupStarted = useRef(false);
+  const photoSelectionBusy = useRef(false);
+  const photoFeedback = useRef<HTMLDivElement>(null);
+  const preparingPhotos = photoPreparation !== "";
+
+  useEffect(() => {
+    if (step === 4 && error) photoFeedback.current?.scrollIntoView({ block: "center" });
+  }, [error, step]);
 
   useEffect(() => {
     if (autoLookup) {
@@ -169,19 +138,38 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     move(Math.min(6, step + 1));
   }
 
-  function selectPhotos(event: ChangeEvent<HTMLInputElement>, append = false) {
-    const chosen = Array.from(event.target.files ?? []);
-    const selected = append ? [...photos, ...chosen] : chosen;
-    if (selected.length > MAX_PHOTOS) { setError(`Selecteer maximaal ${MAX_PHOTOS} foto’s.`); event.target.value = ""; return; }
-    const invalid = selected.find((file) => !CAMERA_PHOTO_TYPES.has(file.type.toLowerCase()) || file.size > MAX_PHOTO_BYTES);
-    if (invalid) { setError(`${invalid.name} is geen geschikte foto van maximaal 10 MB.`); event.target.value = ""; return; }
-    setPhotos(selected); setError(""); persist(4);
-    event.target.value = "";
+  async function addPhotos(chosen: File[], prefix?: string) {
+    if (!chosen.length || photoSelectionBusy.current) return;
+    const retained = prefix ? photos.filter((photo) => !photo.name.startsWith(prefix)) : photos;
+    if (retained.length + chosen.length > MAX_PHOTOS) { setError(`Selecteer maximaal ${MAX_PHOTOS} foto’s.`); return; }
+    photoSelectionBusy.current = true;
+    setError("");
+    try {
+      const prepared: File[] = [];
+      for (const [index, file] of chosen.entries()) {
+        setPhotoPreparation(`Foto ${index + 1} van ${chosen.length} verwerken…`);
+        const normalized = await normalizePhotoInBrowser(file);
+        prepared.push(prefix ? new File([normalized], `${prefix}${normalized.name}`, { type: normalized.type, lastModified: normalized.lastModified }) : normalized);
+      }
+      setPhotos((current) => [...(prefix ? current.filter((photo) => !photo.name.startsWith(prefix)) : current), ...prepared]);
+      persist(4);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "De foto kon niet worden verwerkt. Kies de foto opnieuw.");
+    } finally {
+      photoSelectionBusy.current = false;
+      setPhotoPreparation("");
+    }
+  }
+
+  async function selectPhotos(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const chosen = Array.from(input.files ?? []);
+    try { await addPhotos(chosen); } finally { input.value = ""; }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step !== 6 || busy) return;
+    if (step !== 6 || busy || preparingPhotos) return;
     setBusy(true); setError("");
     try {
       const payloadResult = applicationPayloadSchema.safeParse({
@@ -200,9 +188,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         throw new Error(payloadResult.error.issues[0]?.message ?? "Controleer de ingevulde gegevens.");
       }
 
-      setSubmitStatus("Foto’s veilig voorbereiden…");
-      const normalizedPhotos = [];
-      for (const photo of photos) normalizedPhotos.push(await normalizePhotoInBrowser(photo));
+      const normalizedPhotos = photos;
 
       setSubmitStatus("Privé-upload voorbereiden…");
       const draftResponse = await fetch("/api/applications/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey, photoCount: normalizedPhotos.length, website }) });
@@ -304,20 +290,19 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
           <h3 id="step-4" className="text-xl font-bold">Laat je auto duidelijk zien</h3>
           <p className="mt-2 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen aangesloten garages je auto beter beoordelen. Maak bij voorkeur de onderstaande beelden en voeg aparte detailfoto’s toe van schade. We gebruiken geen AI om schade of ontbrekende delen in foto’s aan te vullen.</p>
           <p className="mt-4 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]">Wees zo zorgvuldig mogelijk om misverstanden te voorkomen. Controleer je gegevens en voeg duidelijke foto’s toe die de huidige staat van je auto laten zien.</p>
-          <PhotoAnglePicker photos={photos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => {
-            if (!CAMERA_PHOTO_TYPES.has(file.type.toLowerCase()) || file.size > MAX_PHOTO_BYTES) { setError("Kies een geschikte foto van maximaal 10 MB."); return; }
-            const selected = [...photos.filter((photo) => !photo.name.startsWith(prefix)), file];
-            if (selected.length > MAX_PHOTOS) { setError(`Selecteer maximaal ${MAX_PHOTOS} foto’s.`); return; }
-            setPhotos(selected); setError(""); persist(4);
-          }} />
+          <div ref={photoFeedback} aria-live="polite">
+            {photoPreparation && <p className="mt-4 flex items-center gap-2 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]" role="status"><LoaderCircle className="size-4 animate-spin" />{photoPreparation}</p>}
+            {error && <p className="mt-4 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
+          </div>
+          <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Maak een foto</span><span className="mt-1 text-xs text-slate-600">Op telefoon of tablet opent dit de camera</span><input aria-label="Maak een extra autofoto" type="file" accept="image/*" capture="environment" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" onChange={(event) => selectPhotos(event, true)} /></label>
+            <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Maak een foto</span><span className="mt-1 text-xs text-slate-600">Op telefoon of tablet opent dit de camera</span><input id="camera-photo" disabled={preparingPhotos} aria-label="Maak een extra autofoto" type="file" accept={CAMERA_PHOTO_ACCEPT} capture="environment" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => void selectPhotos(event)} /></label>
 
-            <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Kies foto’s uit je apparaat</span><span className="mt-1 text-xs text-slate-500">JPEG, PNG of WebP · maximaal 10 MB per foto</span></label>
-            <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => selectPhotos(event, true)} />
+            <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Kies foto’s uit je apparaat</span><span className="mt-1 text-xs text-slate-500">JPEG, PNG of WebP · grote foto’s worden automatisch verkleind</span></label>
+            <input id="photos" disabled={preparingPhotos} type="file" accept={LIBRARY_PHOTO_ACCEPT} multiple className="sr-only" onChange={(event) => void selectPhotos(event)} />
           </div>
           <p className="mt-4 text-sm text-slate-600">Let erop dat gezichten, documenten, huisnummers en andere persoonsgegevens niet zichtbaar zijn.</p>
-          <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-2 text-sm"><span className="truncate">{photo.name}</span><button type="button" className="shrink-0 font-bold text-[#a64b00] underline" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
+          <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-2 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="h-20 w-24 shrink-0 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="shrink-0 font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
           <p className="mt-3 text-sm text-slate-500">Geselecteerd: {photos.length} van {MAX_PHOTOS}. Na vernieuwen moet je foto’s opnieuw kiezen.</p>
         </section>}
 
@@ -326,12 +311,12 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         {step === 6 && <section aria-labelledby="step-6"><h3 id="step-6" className="text-xl font-bold">Klaar om je aanvraag te versturen?</h3><p className="mt-2 leading-7 text-slate-600">Bekijk je gegevens nog één keer rustig. Wil je iets aanpassen? Klik dan bij het onderdeel op ‘Wijzigen’.</p><div className="mt-6 grid gap-4 sm:grid-cols-2"><Summary title="Voertuig" onEdit={() => move(2)} lines={[vehicle.registration, `${vehicle.make} ${vehicle.model}`, [vehicle.year, vehicle.fuelType, vehicle.color].filter(Boolean).join(" · "), [condition.vatStatus, condition.privatelyDriven ? `particulier gereden: ${condition.privatelyDriven}` : ""].filter(Boolean).join(" · ")]} /><Summary title="Staat" onEdit={() => move(3)} lines={[`${condition.mileageKm} km`, `${condition.keyCount} sleutel(s)`, `Buitenkant: ${conditionLabels[condition.exteriorRating]} · Interieur: ${conditionLabels[condition.interiorRating]}`, condition.damageNotes ? `Buitenkant: ${condition.damageNotes}` : "", condition.interiorNotes ? `Interieur: ${condition.interiorNotes}` : "", condition.maintenanceRecords, condition.smokeOrPets, condition.transport ? `Ophalen of brengen: ${condition.transport}` : "", condition.options?.length ? `Opties: ${condition.options.join(", ")}` : ""]} /><Summary title="Foto’s" onEdit={() => move(4)} lines={[`${photos.length} foto(’s) geselecteerd`, "Foto’s worden privé opgeslagen en eerst gecontroleerd."]} /><Summary title="Contact" onEdit={() => move(5)} lines={[seller.fullName, seller.email, seller.phone, seller.postalCode]} /></div><div className="mt-6 rounded-2xl bg-slate-50 p-5"><p className="font-bold text-slate-950">Tevreden met wat je hebt ingevuld?</p><p className="mt-2 text-sm leading-6 text-slate-600">Klik dan hieronder op ‘Aanvraag versturen’. Je aanvraag is gratis en vrijblijvend. Versturen is geen marketingtoestemming en garandeert geen bod of verkoop. Lees de <Link href="/privacy-en-voorwaarden" className="font-bold text-[#a64b00] underline">concept privacy-informatie en voorwaarden</Link>.</p></div></section>}
       </div>
 
-      {error && <p className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
+      {error && step !== 4 && <p className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
       {submitStatus && <p className="mt-6 flex items-center gap-2 rounded-xl bg-orange-50 p-4 text-orange-950" role="status" aria-live="polite"><LoaderCircle className="size-4 animate-spin" />{submitStatus}</p>}
       <div className="mt-8 flex flex-wrap justify-between gap-3">
-        <Button type="button" variant="outline" onClick={() => move(Math.max(1, step - 1))} disabled={step === 1 || busy}><ChevronLeft />Vorige</Button>
-        {step > 1 && step < 6 ? <Button type="button" onClick={next} disabled={busy}>Volgende<ChevronRight /></Button> : null}
-        {step === 6 ? <Button type="submit" disabled={busy}>{busy ? <LoaderCircle className="animate-spin" /> : <Check />}Aanvraag versturen</Button> : null}
+        <Button type="button" variant="outline" onClick={() => move(Math.max(1, step - 1))} disabled={step === 1 || busy || preparingPhotos}><ChevronLeft />Vorige</Button>
+        {step > 1 && step < 6 ? <Button type="button" onClick={next} disabled={busy || preparingPhotos}>Volgende<ChevronRight /></Button> : null}
+        {step === 6 ? <Button type="submit" disabled={busy || preparingPhotos}>{busy ? <LoaderCircle className="animate-spin" /> : <Check />}Aanvraag versturen</Button> : null}
       </div>
     </form>
   );

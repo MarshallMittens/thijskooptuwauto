@@ -1,5 +1,13 @@
 # Bouwplan en voortgang
 
+## Camerafoto verschijnt na maken op iPhone/iPad — 28 november 2026
+
+- [x] De gebruiker verduidelijkt dat de camera wel opent maar de foto daarna niet verschijnt. De correctie richt zich op verwerking en voorbeeld, zonder de camera-permissies te verruimen.
+- [x] Native camera-invoer vraagt JPEG. De tijdelijke foto wordt volledig ingelezen en lokaal genormaliseerd voordat de input wordt gewist. Verwerking, foutmelding en ook extra foto's hebben zichtbaar feedback/voorbeeld. Een mislukte vervanging houdt de bestaande foto intact.
+- [x] Ontbrekende MIME bij bekende foto-extensie wordt opgevangen. Lokale originelen tot 40 MB worden verkleind naar maximaal 2400 pixels per zijde; de uitgaande JPEG blijft maximaal 10 MB. Navigatie en nieuwe selectie wachten op voltooiing, zodat er geen lege of half verwerkte foto verdergaat.
+- [x] Lint, TypeScript, 84 unit-tests, productiebuild en zeven bestaande publieke browsertests slagen. Negen gerichte browserproeven slagen in Chrome en WebKit met iPhone-/iPad-emulatie: EXIF-rotatie, voorbeeld, grote foto, fout/herstel, vervangen, verwijderen, meerdere captures en input pas na verwerken legen.
+- SQL-tests zijn overgeslagen: Docker is niet beschikbaar; er verandert geen database of autorisatie. Er is geen echte iPhone/iPad op afstand getest; fysieke camerateruggave blijft een controle op het apparaat. Productiepublicatie en online browserproeven worden afzonderlijk gecontroleerd.
+
 ## Aangeleverde foto-illustraties — 28 november 2026
 
 - [x] De vijf aangeleverde transparante PNG-illustraties zijn ongewijzigd opgenomen bij linksvoor, rechtsachter, interieur, dashboard en tellers. De bestaande optionele schadetegel blijft beschikbaar.
