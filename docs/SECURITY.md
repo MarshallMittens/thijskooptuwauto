@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Toegestane Vercel Production-inrichting — 28 november 2026
+
+De eigenaar heeft expliciet toegestaan de bestaande website via Vercel Production automatisch vanuit GitHub te publiceren, met dezelfde Supabase-database. Negen bestaande configuratievariabelen zijn aanvullend beschikbaar gemaakt in Production zonder hun geheime waarden uit te lezen of te veranderen. Preview behoudt zijn bestaande context; de technische Production-vrijgave is apart ingesteld. De bestaande validatie van HTTPS-origins, benodigde en onderling verschillende geheimen, verboden betaalsimulator en mailconfiguratie blijft ongewijzigd. De applicatie- en databaserollen blijven eveneens ongewijzigd. Er is hiermee geen aparte productiedatabase, mailgoedkeuring of commerciële beleidsgoedkeuring gecreëerd. `vercel.json` houdt de functies ook bij automatische Git-builds in `fra1`. Deze wijziging vereist geen nieuwe SQL-migratie; de 508 eerder geslaagde databasecontroles worden niet als opnieuw uitgevoerde tests gepresenteerd.
+
 ## Beheeracceptatie en fotoverwijdering — 27 november 2026
 
 De nieuwe goedkeur- en fotoverwijder-RPC's vereisen een geldige sessie en actief staff-lidmaatschap, net als de bestaande beheerhandelingen. De server herhaalt de rolcontrole. Beide locken eerst de aanvraag; fotoacties verifiëren de koppeling met precies die aanvraag. Herhaald goedkeuren van een aangeboden aanvraag maakt geen extra listing, ronde of meldingen. Status, fotogoedkeuring en publicatie zijn één transactie: een geforceerde lokale publicatiefout laat aantoonbaar geen gedeeltelijke goedkeuring achter. Archief, afgesloten/ingetrokken aanvragen en onvolledige gegevens worden geweigerd.

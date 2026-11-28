@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Automatische Vercel Production-publicatie — 28 november 2026
+
+De eigenaar heeft na de eerdere Preview-beperking expliciet toestemming gegeven om Vercel Production in te richten met de bestaande Supabase-database, zonder betaald abonnement. De negen bestaande configuratievariabelen zijn via een extra scope beschikbaar voor Production; geheime waarden zijn niet uitgelezen of vervangen. `PRODUCTION_DEPLOYMENT_APPROVED=true` geldt uitsluitend voor Production; Preview behoudt zijn eerdere instelling. Dit is technische publicatietoestemming en wijzigt geen veilingbeleid, tarieven, juridische goedkeuring of mailconfiguratie. Er is geen aparte productiedatabase aangemaakt. `vercel.json` legt functieregio `fra1` ook voor automatische GitHub-builds vast. Een geslaagde Production-build en gekoppelde projectdomeinen moeten voortaan de handmatige Preview-aliasstappen vervangen.
+
 ## Hoofdmenu op staande schermen — 27 november 2026
 
 De gebruiker wil de knoppen van het openbare hoofdmenu rechts. De flex-wrap van drie losse blokken is vervangen door een expliciet grid: logo links, navigatie rechtsboven en de dealer-/aanmeldknoppen rechtsonder bij middelgrote schermen. Vanaf de brede desktopindeling staan navigatie en actieknoppen op één rij. Kleine schermen mogen binnen hun eigen rechterkolom doorlopen zonder horizontale overflow. Kleuren, teksten, bestemmingen, sticky gedrag en de taalkeuze blijven behouden.

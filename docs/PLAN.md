@@ -1,5 +1,13 @@
 # Bouwplan en voortgang
 
+## Herstel automatische publicatie — 28 november 2026
+
+- [x] De echte foutlogs bevestigen ontbrekende Production-variabelen en ontbrekende technische publicatievrijgave; dezelfde code bouwde als Preview wel succesvol.
+- [x] Eigenaar heeft Production expliciet toegestaan. De negen bestaande Preview-instellingen hebben aanvullend scope Production gekregen; Production heeft de technische vrijgaveschakelaar. Bestaande database, geheimen en Preview blijven behouden. Geen betaald abonnement gestart.
+- [x] `vercel.json` legt `fra1` vast voor automatische deployments.
+- [ ] Nieuwe GitHub-push als Production-build volgen tot READY, domeinen als projectdomeinen koppelen en publieke werking controleren. Bewijs volgt in `docs/DEPLOYMENT.md`.
+- Mailbezorging blijft afhankelijk van Resend-DNS en API-key; deze hostingcorrectie activeert geen mailworker, betaalfunctie of commerciële beleidsinstelling.
+
 ## Rechteruitlijning hoofdmenu — 27 november 2026
 
 - [x] De openbare header gebruikt een vaste gridindeling: logo links, menulinks en actieknoppen rechts. Op staande middelgrote schermen staan de actieknoppen rechts onder de menulinks; op brede schermen staat alles op één rij.
