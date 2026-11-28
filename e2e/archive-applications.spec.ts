@@ -54,8 +54,8 @@ test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ br
     await expect(dealerPage.getByRole("heading", { name: "Beschikbare auto’s" })).toBeVisible();
     await expect(dealerPage.getByRole("button", { name: /archiveren/ })).toHaveCount(0);
     await signIn(page, staff.email, password, "/beheer/aanvragen");
-    const activeRow = page.getByRole("row").filter({ hasText: "ARCHIEF AR11AA" });
-    await expect(activeRow.getByRole("cell").first().getByRole("button")).toHaveCount(0);
+    const activeRow = page.getByTestId(`application-${applications[0]}`);
+    await expect(activeRow.getByTestId("application-thumbnail").getByRole("button")).toHaveCount(0);
     await expect(activeRow.getByRole("button", { name: "AR11AA archiveren" })).toHaveCount(1);
     await activeRow.getByRole("button", { name: "AR11AA archiveren" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -65,14 +65,14 @@ test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ br
     await activeRow.getByRole("button", { name: "AR11AA archiveren" }).click();
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(activeRow).toHaveCount(0);
-    const closedRow = page.getByRole("row").filter({ hasText: "ARCHIEF AR22AA" });
+    const closedRow = page.getByTestId(`application-${applications[1]}`);
     await closedRow.getByRole("button", { name: "AR22AA archiveren" }).click();
     await page.getByLabel("Reden voor archiveren").fill("Fictieve afgeronde veiling archiveren.");
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(closedRow).toHaveCount(0);
     await page.getByRole("link", { name: "Bekijk archief" }).click();
-    await expect(page.getByRole("row").filter({ hasText: "ARCHIEF AR11AA" })).toBeVisible();
-    await expect(page.getByRole("row").filter({ hasText: "ARCHIEF AR22AA" })).toBeVisible();
+    await expect(page.getByTestId(`application-${applications[0]}`)).toBeVisible();
+    await expect(page.getByTestId(`application-${applications[1]}`)).toBeVisible();
     await expect(page.getByRole("button", { name: /archiveren/ })).toHaveCount(0);
     await dealerPage.reload();
     await expect(dealerPage.getByText("Geen voertuigen gevonden met deze filters.")).toBeVisible();

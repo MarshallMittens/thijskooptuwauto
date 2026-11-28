@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Aanvragenoverzicht zonder horizontaal scrollen — 28 november 2026
+
+- [x] De brede tabel met acht vaste kolommen is vervangen door flexibele, gelabelde rijen in ApplicationOverviewList. Foto, kenteken, merk/model, verkoper, status, fototelling, ontvangstmoment en alle beschikbare acties blijven zichtbaar. Op kleinere schermen staan de onderdelen onder elkaar.
+- [x] Alleen dit overzicht en archief benutten een breder paneel met minder binnenruimte. Het kenteken behoudt zijn afgesproken 80-procentmaat. De herstartknop heeft in de lijst een korte, afbreekbare zichtbare tekst en behoudt zijn volledige toegankelijke naam en bestaande werking.
+- [x] Twintig Chrome-/WebKit-proeven op 320, 375, 768, 820, 1024, 1080, 1197, 1280, 1440 en 1920 pixels bevestigen geen pagina- of lijstoverflow. Lange woorden, alle gegevens, archiefstatus en zichtbare acties zijn gecontroleerd. Archiveren en herstarten zijn alleen geopend en geannuleerd; er zijn geen echte dossiers gewijzigd. De tijdelijke voorbeeldpagina is verwijderd.
+- [x] De bestaande archief-/herstart-E2E-selectors gebruiken nu de aanvraag-ID in de lijst. De volledige Docker-DB-/E2E-proeven zijn overgeslagen omdat Docker niet beschikbaar is. Er zijn geen wijzigingen in gegevensqueries of autorisatie.
+
 ## Archiveerkruisje uit overzichtsfoto — 28 november 2026
 
 - [x] Het dubbele archiveerkruisje op de kleine foto in Autoaanvragen is verwijderd. Alleen de bestaande archiveerknop in de rechter actiekolom blijft staan. De afzonderlijke fotoverwijdering binnen het autodossier blijft bestaan.

@@ -168,6 +168,11 @@ input {
   padding: clamp(1.5rem, 4vw, 3rem);
 }
 
+.portal-panel.applications-panel {
+  max-width: 100rem;
+  padding: clamp(1rem, 2vw, 2rem);
+}
+
 code {
   border-radius: 0.25rem;
   background: rgba(7, 19, 39, 0.08);

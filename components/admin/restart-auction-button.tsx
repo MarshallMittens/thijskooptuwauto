@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
-export function RestartAuctionButton({ applicationId }: { applicationId: string }) {
+export function RestartAuctionButton({ applicationId, compact = false }: { applicationId: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("De auto opnieuw aanbieden na afloop van de vorige veiling.");
   const [error, setError] = useState("");
@@ -16,7 +16,7 @@ export function RestartAuctionButton({ applicationId }: { applicationId: string 
   const requestKey = useRef<string | null>(null);
   const router = useRouter();
   return <Dialog open={open} onOpenChange={(value) => { if (!pending) { setOpen(value); setError(""); } }}>
-    <DialogTrigger asChild><Button type="button"><RotateCcw className="size-4" />Opnieuw starten voor 24 uur</Button></DialogTrigger>
+    <DialogTrigger asChild><Button type="button" size={compact ? "sm" : "default"} aria-label="Opnieuw starten voor 24 uur" className={compact ? "h-auto min-h-11 max-w-full whitespace-normal text-left" : undefined}><RotateCcw className="size-4" aria-hidden="true" />{compact ? "Opnieuw 24 uur" : "Opnieuw starten voor 24 uur"}</Button></DialogTrigger>
     <DialogContent showCloseButton={!pending}>
       <DialogHeader><DialogTitle>Veiling opnieuw starten voor 24 uur?</DialogTitle><DialogDescription>De nieuwe ronde begint direct, zonder biedingen. De vorige ronde en biedingen blijven bewaard. Een eventuele winnaarreservering vervalt. Dit kan alleen na afloop en zolang er geen afspraak, koopafhandeling of geschil loopt.</DialogDescription></DialogHeader>
       <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); startTransition(async () => {

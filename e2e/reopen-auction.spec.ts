@@ -54,7 +54,7 @@ test("lokaal: beheer herstart afgelopen en afgeronde veilingen voor 24 uur", asy
     await expect(dealerPage.getByRole("heading", { name: "Beschikbare auto’s" })).toBeVisible();
     await expect(dealerPage.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toHaveCount(0);
     await signIn(page, staff.email, password, "/beheer/aanvragen");
-    const expiredRow = page.getByRole("row").filter({ hasText: "HERSTART RH11AA" });
+    const expiredRow = page.getByTestId(`application-${applications[0]}`);
     await expect(expiredRow.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toBeVisible();
     await expiredRow.getByRole("link").first().click();
     await expect(page).toHaveURL(`${baseURL}/beheer/aanvragen/${applications[0]}`);
@@ -69,7 +69,7 @@ test("lokaal: beheer herstart afgelopen en afgeronde veilingen voor 24 uur", asy
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toHaveCount(0);
     await page.goto("/beheer/aanvragen");
-    const closedRow = page.getByRole("row").filter({ hasText: "HERSTART RH22AA" });
+    const closedRow = page.getByTestId(`application-${applications[1]}`);
     await closedRow.getByRole("button", { name: "Opnieuw starten voor 24 uur" }).click();
     await page.getByRole("button", { name: "Start nieuwe ronde van 24 uur" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

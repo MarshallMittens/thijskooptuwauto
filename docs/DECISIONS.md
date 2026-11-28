@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Aanvragenoverzicht past op schermbreedte — 28 november 2026
+
+De gebruiker wil alle aanvraaggegevens en acties kunnen zien zonder horizontaal te schuiven. De vaste minimumtabelbreedte, brede kolomvulling en niet-afbreekbare actietekst maakten dat onmogelijk op staande schermen. Daarom groepeert een semantische lijst de gegevens per auto in responsieve rijen. Elk gegevensveld houdt een zichtbaar label; er worden geen kolommen of gegevens verborgen om het passend te maken. Foto/voertuig, gegevens en acties staan naast elkaar als de breedte dat toelaat en schuiven op kleinere schermen onder elkaar. De paneelruimte wordt uitsluitend voor deze overzichtspagina aangepast; de afgesproken kentekenmaat blijft gelijk.
+
 ## Eén archiveerknop in het aanvragenoverzicht — 28 november 2026
 
 De gebruiker wil het kruisje uit de kleine afbeelding in het aanvragenoverzicht verwijderen. Alleen de dubbele ArchiveApplicationButton in de fotocel wordt weggehaald. De archiveeractie rechts in de rij blijft beschikbaar met dezelfde admincontrole en bevestiging. Fotoverwijdering in het autodossier is een afzonderlijke actie en blijft daar zichtbaar.
