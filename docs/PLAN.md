@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Drie aanvraagkaarten naast elkaar — 28 november 2026
+
+- [x] Op verzoek staan de kaarten per rubriek vanaf 1280 pixels in drie kolommen. Tussen 1024 en 1279 pixels blijven twee kolommen beschikbaar; op smallere schermen één.
+- [x] Zestien Chrome-/WebKit-proeven op 320, 375, 768, 1024, 1280, 1440, 1698 en 1920 pixels controleren het werkelijke aantal kaarten per rij, alle velden/knoppen en het ontbreken van horizontale overflow. De tijdelijke proefroute is verwijderd.
+- Alleen het raster is gewijzigd. Docker-DB-/volledige E2E-tests zijn overgeslagen omdat Docker niet beschikbaar is.
+
 ## Twee kolommen en vier aanvraagrubrieken — 28 november 2026
 
 - [x] Autoaanvragen en archief tonen de vaste rubrieken Nieuw binnen, In de veiling, Verkocht en Niet verkocht, elk met een teller. De kaarten staan vanaf 1024 pixels in twee kolommen en op smallere schermen in één kolom. Foto/kenteken, gegevens en onderste actieknoppen hebben een vaste opbouw. Lege rubrieken blijven herkenbaar zichtbaar.

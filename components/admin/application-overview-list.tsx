@@ -38,7 +38,7 @@ export function ApplicationOverviewList({ items, archived, canArchive }: { items
       const groupItems = items.filter(item => item.overviewStage.group === group.id);
       return <section key={group.id} aria-labelledby={`applications-${group.id}-title`}>
         <header className="flex flex-wrap items-center gap-3"><h2 id={`applications-${group.id}-title`} className="text-2xl font-black">{group.label}</h2><span className={`rounded-full px-3 py-1 text-sm font-bold ${badgeColors[group.id]}`} aria-label={`${groupItems.length} ${groupItems.length === 1 ? "auto" : "auto’s"}`}>{groupItems.length}</span></header>
-        {groupItems.length ? <ul aria-label={group.label} className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+        {groupItems.length ? <ul aria-label={group.label} className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2 xl:grid-cols-3">
           {groupItems.map(item => <li key={item.id} data-testid={`application-${item.id}`} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex min-w-0 flex-wrap items-start gap-3">
               <div data-testid="application-thumbnail" className="w-28 shrink-0 overflow-hidden rounded-xl bg-slate-100">

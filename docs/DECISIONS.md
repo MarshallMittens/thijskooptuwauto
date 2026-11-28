@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Drie kolommen op brede schermen — 28 november 2026
+
+De gebruiker vervangt de eerdere voorkeur voor twee door drie kaarten naast elkaar. Het bestaande raster krijgt daarom vanaf 1280 pixels een derde kolom. Kleinere breedtes gebruiken twee of één kolom om de eerdere eis van leesbaarheid zonder horizontaal scrollen te behouden. De vier rubrieken en hun statusindeling blijven de bestaande implementatie gebruiken.
+
 ## Aanvragen als kaarten onder vier rubrieken — 28 november 2026
 
 De gebruiker wil twee kolommen en de koppen Nieuw binnen, In de veiling, Verkocht en Niet verkocht. Elke rubriek krijgt daarom een teller en een raster met twee kaarten op brede schermen, zonder velden te verbergen. De bestaande kentekenmaat, bekijkknop, losse archiveeractie en herstartmogelijkheid blijven onderdeel van de kaart.
