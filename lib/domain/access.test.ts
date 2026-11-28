@@ -85,8 +85,8 @@ describe("toegangsregels", () => {
     ).toBe(false);
   });
 
-  it("stuurt een beheerder na algemeen inloggen naar beheer", () => {
-    expect(getDefaultPortalPath({ isStaff: true })).toBe("/beheer");
+  it("stuurt een beheerder na algemeen inloggen naar autoaanvragen", () => {
+    expect(getDefaultPortalPath({ isStaff: true })).toBe("/beheer/aanvragen");
     expect(getDefaultPortalPath({ isStaff: false })).toBe("/dealer");
     expect(getDefaultPortalPath(null)).toBe("/dealer");
   });

@@ -1,3 +1,5 @@
+import { getDefaultPortalPath, type AccessContext } from "@/lib/domain/access";
+
 const INTERNAL_ORIGIN = "https://internal.invalid";
 
 export function getSafeInternalPath(
@@ -23,4 +25,14 @@ export function getSafeInternalPath(
   } catch {
     return fallback;
   }
+}
+
+export function getSignInRedirectPath(
+  candidate: FormDataEntryValue | string | null | undefined,
+  context: Pick<AccessContext, "isStaff"> | null,
+) {
+  const fallback = getDefaultPortalPath(context);
+  const path = getSafeInternalPath(candidate, fallback);
+  const portalRoot = ["/beheer", "/beheer/", "/dealer", "/dealer/"].includes(path);
+  return context?.isStaff && portalRoot ? fallback : path;
 }

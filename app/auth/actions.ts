@@ -3,14 +3,13 @@
 import { redirect } from "next/navigation";
 
 import { getAccessContext, requireUser } from "@/lib/auth/dal";
-import { getSafeInternalPath } from "@/lib/auth/safe-redirect";
+import { getSignInRedirectPath } from "@/lib/auth/safe-redirect";
 import {
   credentialsSchema,
   passwordUpdateSchema,
   recoveryEmailSchema,
 } from "@/lib/auth/validation";
 import { getAppUrl } from "@/lib/config/app-url";
-import { getDefaultPortalPath } from "@/lib/domain/access";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthActionState = { error?: string };
@@ -35,7 +34,7 @@ export async function signIn(
 
   const returnTo = formData.get("returnTo");
   const context = await getAccessContext();
-  redirect(getSafeInternalPath(returnTo, getDefaultPortalPath(context)));
+  redirect(getSignInRedirectPath(returnTo, context));
 }
 
 export async function signUpDealer(

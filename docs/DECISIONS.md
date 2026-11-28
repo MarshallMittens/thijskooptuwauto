@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Autoaanvragen als startpagina voor beheer — 28 november 2026
+
+De gebruiker wil na inloggen direct Autoaanvragen openen. De gedeelde standaardbestemming voor staff wordt daarom /beheer/aanvragen. Omdat de rolcontrole bij een verlopen sessie het algemene terugkeerpad /beheer meegeeft, zet de inlogactie dat pad en de algemene /dealer-inloglink op de publieke website (met of zonder afsluitende slash) om naar de nieuwe startpagina. Specifieke interne bestemmingen blijven behouden, zodat een geopende dossierlink bruikbaar blijft. Een beheerder kan na inloggen via de portaalwissel naar het dealeraanbod. Bedrijven blijft bereikbaar via de menuknop.
+
 ## Volgorde en eindknoppen in het portaalmenu — 28 november 2026
 
 Op verzoek begint het beheermenu met Autoaanvragen en Bedrijven. Meldingen & controles vervalt als menulink. Portaalwissel en Uitloggen staan als laatste samen in een groep, zodat zij ook bij een omgeslagen menu naast elkaar blijven. Dezelfde eindgroep wordt gebruikt in het dealerportaal. Alleen de navigatie is aangepast; de bestaande servercontroles en achterliggende pagina's blijven behouden.

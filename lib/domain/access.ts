@@ -29,5 +29,5 @@ export function canBid(context: AccessContext) {
 export function getDefaultPortalPath(
   context: Pick<AccessContext, "isStaff"> | null,
 ) {
-  return context?.isStaff ? "/beheer" : "/dealer";
+  return context?.isStaff ? "/beheer/aanvragen" : "/dealer";
 }

@@ -104,11 +104,14 @@ test.describe("lokale toegang met alleen e-mail en wachtwoord", () => {
 
       const adminPage = await newPage();
       await signIn(adminPage, administrator.email, password, "/beheer");
+      await expect(adminPage).toHaveURL(`${appOrigin}/beheer/aanvragen`);
+      await expect(adminPage.getByRole("heading", { name: "Autoaanvragen", exact: true })).toBeVisible();
+      await adminPage.goto("/beheer");
       await expect(adminPage).toHaveURL(`${appOrigin}/beheer`);
       await expect(adminPage.getByRole("heading", { name: "Autobedrijven", exact: true })).toBeVisible();
       await expect(adminPage.getByRole("row").filter({ hasText: pendingDealer.email }).getByRole("button", { name: "Goedkeuren", exact: true })).toBeVisible();
       await adminPage.goto("/auth/mfa?next=https://example.test");
-      await expect(adminPage).toHaveURL(`${appOrigin}/beheer`);
+      await expect(adminPage).toHaveURL(`${appOrigin}/beheer/aanvragen`);
       await adminPage.goto("/dealer");
       await expect(adminPage).toHaveURL(`${appOrigin}/geen-toegang`);
 
@@ -139,6 +142,8 @@ test.describe("lokale toegang met alleen e-mail en wachtwoord", () => {
 
       const operatorPage = await newPage();
       await signIn(operatorPage, operator.email, password, "/beheer");
+      await expect(operatorPage).toHaveURL(`${appOrigin}/beheer/aanvragen`);
+      await operatorPage.goto("/beheer");
       await expect(operatorPage).toHaveURL(`${appOrigin}/beheer`);
       await expect(operatorPage.getByRole("row").filter({ hasText: pendingDealer.email })).toBeVisible();
       await expect(operatorPage.getByRole("button", { name: "Goedkeuren", exact: true })).toHaveCount(0);

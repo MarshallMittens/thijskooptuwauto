@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Autoaanvragen als start na beheerlogin — 28 november 2026
+
+- [x] Algemeen inloggen en een login met terugkeerpad /beheer of /dealer (ook de publieke inlogknop) sturen staff direct naar /beheer/aanvragen. De bestaande veilige interne redirectcontrole blijft actief; specifieke interne dossierlinks blijven behouden. De oude MFA-route gebruikt dezelfde standaardbestemming.
+- [x] De domeintest is bijgewerkt; twaalf redirectgevallen en vijf inlogactietests controleren de startbestemming, onveilige doelen, dealers en geweigerde inloggegevens. De bestaande lokale toegangsketentest is aangepast aan de nieuwe startpagina.
+- Docker-DB- en volledige Supabase-ketentests zijn overgeslagen omdat de Docker-engine niet beschikbaar is. Er zijn geen RLS-, rollen- of databasewijzigingen.
+
 ## Volgorde portaalmenu — 28 november 2026
 
 - [x] Beheer toont eerst Autoaanvragen, daarna Bedrijven, Lopende veilingen en Kosten & facturen. De link Meldingen & controles is uit het menu verwijderd. De portaalwissel staat naast Uitloggen, ook op mobiel; de server bepaalt nog steeds wie de wissel mag zien.

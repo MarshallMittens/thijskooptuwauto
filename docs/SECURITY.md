@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Startbestemming na beheerlogin — 28 november 2026
+
+De standaarddoorverwijzing voor staff en de algemene terugkeerpaden /beheer en /dealer openen Autoaanvragen. De inlogactie bepaalt dit na geslaagde Supabase-authenticatie op basis van getAccessContext op de server. De bestaande getSafeInternalPath-controle blijft vóór de bestemmingskeuze toegepast; onveilige externe doelen vallen terug op de eigen portaalstart. Er wijzigen geen sessie-, rol-, RLS- of databasecontroles. Negatieve tests controleren onveilige redirectdoelen en dat geweigerde credentials geen rolcontext of redirect opleveren.
+
 ## Aanvraagrubrieken op basis van afgeschermde leesgegevens — 28 november 2026
 
 loadAdminApplicationWorkflow vereist requireAdmin vóór een client of query wordt aangemaakt. Alleen de IDs uit het afgeschermde aanvragenoverzicht worden gebruikt voor bulkreads van listings, bid_rounds en deal_cases. De bestaande sessie, SELECT-grants en RLS blijven verantwoordelijk voor toegang; service_role wordt niet gebruikt. De pagina ontvangt uitsluitend de benodigde status-/tijdmetadata en een bodaanwezigheidsvlag. Er worden geen biederidentiteiten of nieuwe verkopersvelden opgevraagd.

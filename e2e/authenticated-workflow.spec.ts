@@ -57,9 +57,10 @@ test.describe("lokale acceptatieroute met gescheiden identiteiten", () => {
 
       const administrator = await newPage();
       await signIn(administrator, adminEmail, password, "/beheer");
-      await expect(administrator).toHaveURL(/\/beheer$/);
+      await expect(administrator).toHaveURL(/\/beheer\/aanvragen$/);
       await administrator.goto("/auth/mfa?next=https://example.test");
-      await expect(administrator).toHaveURL(/\/beheer$/);
+      await expect(administrator).toHaveURL(/\/beheer\/aanvragen$/);
+      await administrator.goto("/beheer");
       for (const email of [dealerOneEmail, dealerTwoEmail]) {
         const row = administrator.getByRole("row").filter({ hasText: email });
         await expect(row).toContainText("pending");
