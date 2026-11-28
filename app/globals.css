@@ -179,6 +179,51 @@ input {
   overflow-wrap: anywhere;
 }
 
+.portal-table td { overflow-wrap: anywhere; }
+
+@media (max-width: 1279px) {
+  .portal-table table,
+  .portal-table tbody { display: block; width: 100%; min-width: 0; }
+  .portal-table thead {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .portal-table tbody tr { display: grid; min-width: 0; gap: 1rem; padding: 1rem; }
+  .portal-table td { display: block; min-width: 0; border: 0; padding: 0; }
+  .portal-table td::before {
+    display: block; margin-bottom: 0.35rem; color: #5a687c;
+    font-size: 0.75rem; font-weight: 700; content: attr(data-label);
+  }
+  input[data-slot="input"]:not(.license-plate-text), select { min-height: 2.75rem; }
+  select, textarea { font-size: 1rem; }
+  [data-slot="button"], .application-wizard button, .application-wizard label:has(input[type="file"]), .portal-table a { min-height: 2.75rem; }
+  [data-slot="button"] { min-width: 2.75rem; }
+  .portal-table a { display: inline-flex; align-items: center; }
+}
+
+[data-slot="dialog-content"] [data-slot="button"] {
+  height: auto;
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .portal-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639px) {
+  .auth-page, .portal-page {
+    min-height: 100svh;
+    padding: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .auth-card { padding: 1.25rem; }
+  .portal-workspace .portal-panel { overflow-wrap: anywhere; }
+  .portal-workspace h1 { font-size: 1.75rem; line-height: 1.15; overflow-wrap: anywhere; }
+  .application-wizard { padding: 1rem; overflow-wrap: anywhere; }
+}
+
 code {
   border-radius: 0.25rem;
   background: rgba(7, 19, 39, 0.08);

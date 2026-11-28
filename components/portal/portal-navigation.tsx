@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CarFront } from "lucide-react";
+import { MobileMenu } from "@/components/ui/mobile-menu";
 
 import { signOut } from "@/app/auth/actions";
 
@@ -28,20 +29,22 @@ export function PortalNavigation({ area, canSwitchPortal }: { area: "beheer" | "
   const pathname = usePathname();
   const items = area === "beheer" ? adminItems : dealerItems;
 
-  return <nav aria-label={area === "beheer" ? "Beheernavigatie" : "Dealernavigatie"} className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:w-auto lg:flex-1 lg:justify-end">
-    {items.map((item) => {
+  const navigationItems = items.map((item) => {
       const active = pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`)) || Boolean(item.activePrefix && pathname.startsWith(item.activePrefix));
       const colors = item.primary ? "border-[#c45b00] bg-[#f7941e] text-[#111111] shadow-md hover:bg-[#ffad45] active:bg-[#ee8500]" : active ? "border-[#a64b00] bg-[#a64b00] text-white hover:bg-[#8b3f00] active:bg-[#703200]" : outline;
       return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={`${base} ${colors} ${item.primary ? "col-span-2 gap-2 py-3" : ""} ${item.primary && active ? "ring-2 ring-[#f7941e]/40 ring-offset-2" : ""}`}>
         {item.primary && <CarFront className="size-5 shrink-0" aria-hidden="true" />}
         {item.label}
       </Link>;
-    })}
-    <div className={`col-span-2 grid gap-2 sm:flex sm:items-center ${canSwitchPortal ? "grid-cols-2" : "grid-cols-1"}`}>
+    });
+  const accountActions = <div className={`col-span-2 grid gap-2 sm:flex sm:items-center ${canSwitchPortal ? "grid-cols-2" : "grid-cols-1"}`}>
       {canSwitchPortal && <Link href={area === "beheer" ? "/dealer" : "/beheer"} className={`${base} ${outline}`}>
         {area === "beheer" ? "Naar dealerportaal" : "Naar beheer"}
       </Link>}
       <form action={signOut} className="flex"><button type="submit" className={`${base} w-full border-slate-300 bg-slate-100 font-medium text-slate-900 hover:bg-slate-200 active:bg-slate-300`}>Uitloggen</button></form>
-    </div>
+    </div>;
+  return <nav aria-label={area === "beheer" ? "Beheernavigatie" : "Dealernavigatie"} className="min-w-0 lg:w-auto lg:flex-1">
+    <div className="hidden flex-wrap items-center gap-2 lg:flex lg:justify-end">{navigationItems}{accountActions}</div>
+    <MobileMenu label="Portaalmenu" className="lg:hidden"><div className="grid grid-cols-2 gap-2">{navigationItems}{accountActions}</div></MobileMenu>
   </nav>;
 }

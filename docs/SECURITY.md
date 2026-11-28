@@ -1,5 +1,11 @@
 # Beveiligingsmodel
 
+## Mobiele weergaven en UI-proeven — 28 november 2026
+
+De mobiele menu's tonen dezelfde servermatig bepaalde portaalwissel en bestaande links. De dubbele desktop-/mobiele menupresentatie verleent geen rechten; alle sessie-, rol-, bedrijfsstatus- en RLS-controles blijven op de bestaande serverroutes en acties staan. Responsive tabellen veranderen alleen de weergave van reeds geautoriseerde velden; er worden geen extra identiteiten of verkopersgegevens opgehaald.
+
+De wizard is tijdens de initiële clientovername tijdelijk via een disabled fieldset geblokkeerd om verloren invoer te voorkomen. Dit is uitsluitend een bruikbaarheidsmaatregel; payloadvalidatie, opslagrechten en idempotentie veranderen niet. Browserproeven gebruiken fictieve gegevens, onderscheppen RDW/analytics en blokkeren of vermijden applicatiemutaties. De tijdelijke publieke portaalfixture wordt niet gepubliceerd. Er zijn geen RLS-, rollen-, grants- of databasewijzigingen.
+
 ## Startbestemming na beheerlogin — 28 november 2026
 
 De standaarddoorverwijzing voor staff en de algemene terugkeerpaden /beheer en /dealer openen Autoaanvragen. De inlogactie bepaalt dit na geslaagde Supabase-authenticatie op basis van getAccessContext op de server. De bestaande getSafeInternalPath-controle blijft vóór de bestemmingskeuze toegepast; onveilige externe doelen vallen terug op de eigen portaalstart. Er wijzigen geen sessie-, rol-, RLS- of databasecontroles. Negatieve tests controleren onveilige redirectdoelen en dat geweigerde credentials geen rolcontext of redirect opleveren.

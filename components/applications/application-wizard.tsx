@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle, MessageSquare, ShieldCheck, Star, Wrench } from "lucide-react";
@@ -19,6 +19,9 @@ import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } fr
 const STORAGE_KEY = "thijskooptuauto.application.v1";
 const IDEMPOTENCY_KEY = "thijskooptuauto.application.idempotency.v1";
 const stepLabels = ["Kenteken", "Voertuig", "Staat", "Foto’s", "Contact", "Bevestigen"];
+const subscribeToHydration = () => () => undefined;
+const clientReady = () => true;
+const serverReady = () => false;
 
 type VehicleState = { registration: string; make: string; model: string; variant: string; year: string; fuelType: string; color: string; vehicleType: string };
 type ConditionState = { mileageKm: string; damageDescription: string; damageNotes: string; technicalIssues: string; technicalNotes: string; maintenanceDescription: string; maintenanceNotes: string; keyCount: string; exteriorRating: string; interiorRating: string; interiorNotes: string; smokeOrPets: string; maintenanceRecords: string; vatStatus: string; privatelyDriven: string; transport: string; options: string[]; remarks: string };
@@ -38,6 +41,7 @@ function getIdempotencyKey() {
 
 export function ApplicationWizard({ initialRegistration, autoLookup = false }: { initialRegistration: string; autoLookup?: boolean }) {
   const router = useRouter();
+  const ready = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
   const [step, setStep] = useState(autoLookup ? 2 : 1);
   const [vehicle, setVehicle] = useState<VehicleState>({ registration: normalizeRegistration(initialRegistration).slice(0, 6), make: "", model: "", variant: "", year: "", fuelType: "", color: "", vehicleType: "" });
   const [condition, setCondition] = useState<ConditionState>(emptyCondition);
@@ -87,7 +91,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     setError("");
     setStep(nextStep);
     persist(nextStep);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [persist]);
 
   const lookupRegistration = useCallback(async (registrationInput?: string) => {
@@ -219,7 +223,8 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_70px_rgba(7,19,39,.08)] sm:p-8" noValidate>
+    <form onSubmit={submit} aria-busy={!ready || busy || preparingPhotos} className="application-wizard min-w-0 rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_70px_rgba(7,19,39,.08)] sm:p-8" noValidate>
+      <fieldset disabled={!ready} className="contents">
       <div className="flex items-center justify-between gap-4"><div><p className="text-sm font-bold text-[#a64b00]">Stap {step} van 6</p><h2 className="mt-1 text-2xl font-black">{stepLabels[step - 1]}</h2></div><span className="text-sm text-slate-500">{Math.round((step / 6) * 100)}%</span></div>
       <Progress value={(step / 6) * 100} className="mt-4" aria-label={`Voortgang: stap ${step} van 6`} />
       <ol className="mt-5 hidden grid-cols-6 gap-2 text-center text-xs sm:grid">{stepLabels.map((label, index) => { const stepNumber = index + 1; const completed = stepNumber < step; const active = stepNumber === step; return <li key={label} className={active ? "font-bold text-[#a64b00]" : completed ? "font-semibold text-slate-700" : "text-slate-400"}><span className={`mx-auto mb-2 grid size-7 place-items-center rounded-full border transition-colors ${active ? "border-[#ff9418] bg-[#ff9418] text-black" : completed ? "border-[#a64b00] bg-[#a64b00] text-white" : "border-slate-200 bg-slate-50"}`}>{completed ? <Check className="size-4" aria-hidden="true" /> : stepNumber}</span>{label}</li>; })}</ol>
@@ -243,7 +248,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
             </QuestionCard>
 
             <QuestionCard icon={<KeyRound />} title="Hoeveel sleutels zijn er? *" description="Kies het aantal dat je bij de auto hebt">
-              <fieldset className="mt-4"><legend className="sr-only">Aantal sleutels</legend><div className="grid grid-cols-4 gap-2">{["1", "2", "3", "4"].map((count) => <button key={count} type="button" aria-pressed={condition.keyCount === count} onClick={() => setCondition({ ...condition, keyCount: count })} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 ${condition.keyCount === count ? "border-[#ff9418] bg-orange-50 text-[#7a3600] shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/50"}`}><span className="block text-xl font-black">{count}{count === "4" ? "+" : ""}</span><span className="block text-[.7rem] font-semibold">{count === "1" ? "sleutel" : "sleutels"}</span></button>)}</div></fieldset>
+              <fieldset className="mt-4 min-w-0"><legend className="sr-only">Aantal sleutels</legend><div className="grid grid-cols-4 gap-2">{["1", "2", "3", "4"].map((count) => <button key={count} type="button" aria-pressed={condition.keyCount === count} onClick={() => setCondition({ ...condition, keyCount: count })} className={`min-h-14 rounded-xl border-2 px-2 py-2 text-center transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 ${condition.keyCount === count ? "border-[#ff9418] bg-orange-50 text-[#7a3600] shadow-sm" : "border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/50"}`}><span className="block text-xl font-black">{count}{count === "4" ? "+" : ""}</span><span className="block text-[.7rem] font-semibold">{count === "1" ? "sleutel" : "sleutels"}</span></button>)}</div></fieldset>
               {Number(condition.keyCount) >= 4 ? <div className="mt-3"><Label htmlFor="keys">Exact aantal</Label><Input id="keys" type="number" inputMode="numeric" min={4} max={10} value={condition.keyCount} onChange={(event) => setCondition({ ...condition, keyCount: event.target.value })} required className="mt-2 h-11 max-w-28" /></div> : <input id="keys" type="hidden" value={condition.keyCount} readOnly />}
             </QuestionCard>
           </div>
@@ -302,7 +307,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
             <input id="photos" disabled={preparingPhotos} type="file" accept={LIBRARY_PHOTO_ACCEPT} multiple className="sr-only" onChange={(event) => void selectPhotos(event)} />
           </div>
           <p className="mt-4 text-sm text-slate-600">Let erop dat gezichten, documenten, huisnummers en andere persoonsgegevens niet zichtbaar zijn.</p>
-          <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-2 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="h-20 w-24 shrink-0 rounded-lg object-cover" /><span className="min-w-0 flex-1 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="shrink-0 font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
+          <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg bg-slate-50 p-3 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="row-span-2 h-16 w-20 rounded-lg object-cover" /><span className="min-w-0 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="justify-self-start font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
           <p className="mt-3 text-sm text-slate-500">Geselecteerd: {photos.length} van {MAX_PHOTOS}. Na vernieuwen moet je foto’s opnieuw kiezen.</p>
         </section>}
 
@@ -313,11 +318,12 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
       {error && step !== 4 && <p className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
       {submitStatus && <p className="mt-6 flex items-center gap-2 rounded-xl bg-orange-50 p-4 text-orange-950" role="status" aria-live="polite"><LoaderCircle className="size-4 animate-spin" />{submitStatus}</p>}
-      <div className="mt-8 flex flex-wrap justify-between gap-3">
+      <div className="mt-8 flex flex-wrap justify-between gap-3 [&>button]:flex-1 sm:[&>button]:flex-none">
         <Button type="button" variant="outline" onClick={() => move(Math.max(1, step - 1))} disabled={step === 1 || busy || preparingPhotos}><ChevronLeft />Vorige</Button>
         {step > 1 && step < 6 ? <Button type="button" onClick={next} disabled={busy || preparingPhotos}>Volgende<ChevronRight /></Button> : null}
         {step === 6 ? <Button type="submit" disabled={busy || preparingPhotos}>{busy ? <LoaderCircle className="animate-spin" /> : <Check />}Aanvraag versturen</Button> : null}
       </div>
+      </fieldset>
     </form>
   );
 }
@@ -331,11 +337,11 @@ function TextField({ label, id, value, onChange, placeholder }: { label: string;
 }
 
 function QuestionCard({ icon, title, description, children }: { icon: React.ReactNode; title: string; description: string; children: React.ReactNode }) {
-  return <article className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition-shadow hover:shadow-sm"><div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-[#a64b00] [&_svg]:size-5" aria-hidden="true">{icon}</span><div><h4 className="font-bold text-slate-950">{title}</h4><p className="mt-1 text-sm leading-5 text-slate-600">{description}</p></div></div>{children}</article>;
+  return <article className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition-shadow hover:shadow-sm sm:p-5"><div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-[#a64b00] [&_svg]:size-5" aria-hidden="true">{icon}</span><div className="min-w-0"><h4 className="font-bold text-slate-950">{title}</h4><p className="mt-1 text-sm leading-5 text-slate-600">{description}</p></div></div>{children}</article>;
 }
 
 function ChoiceButtons({ label, value, choices, onChange }: { label: string; value: string; choices: { label: string; value: string }[]; onChange: (value: string) => void }) {
-  return <fieldset className="mt-4"><legend className="sr-only">{label}</legend><div className="flex flex-wrap gap-2">{choices.map((choice) => { const selected = value === choice.value; return <button key={choice.value} type="button" aria-pressed={selected} onClick={() => onChange(choice.value)} className={`rounded-full border px-3.5 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 ${selected ? "border-[#ff9418] bg-[#ff9418] text-black shadow-sm" : "border-slate-300 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50"}`}>{selected && <Check className="mr-1 inline size-4" aria-hidden="true" />}{choice.label}</button>; })}</div></fieldset>;
+  return <fieldset className="mt-4 min-w-0"><legend className="sr-only">{label}</legend><div className="flex flex-wrap gap-2">{choices.map((choice) => { const selected = value === choice.value; return <button key={choice.value} type="button" aria-pressed={selected} onClick={() => onChange(choice.value)} className={`min-h-11 max-w-full whitespace-normal rounded-2xl border px-3.5 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 ${selected ? "border-[#ff9418] bg-[#ff9418] text-black shadow-sm" : "border-slate-300 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50"}`}>{selected && <Check className="mr-1 inline size-4" aria-hidden="true" />}{choice.label}</button>; })}</div></fieldset>;
 }
 
 const conditionLabels: Record<string, string> = { "5": "Nieuw", "4": "Zo goed als nieuw", "3": "Normale gebruikssporen", "2": "Veel gebruikssporen", "1": "Beschadigd / herstel nodig" };
@@ -346,5 +352,5 @@ function Benefit({ children }: { children: React.ReactNode }) {
 }
 
 function Summary({ title, lines, onEdit }: { title: string; lines: string[]; onEdit: () => void }) {
-  return <article className="rounded-xl border border-slate-200 p-5"><div className="flex items-center justify-between"><h4 className="font-bold">{title}</h4><button type="button" onClick={onEdit} className="text-sm font-bold text-[#a64b00] underline">Wijzigen</button></div>{lines.filter(Boolean).map((line) => <p key={line} className="mt-2 text-sm text-slate-600">{line}</p>)}</article>;
+  return <article className="min-w-0 rounded-xl border border-slate-200 p-4 [overflow-wrap:anywhere] sm:p-5"><div className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-bold">{title}</h4><button type="button" onClick={onEdit} className="text-sm font-bold text-[#a64b00] underline">Wijzigen</button></div>{lines.filter(Boolean).map((line) => <p key={line} className="mt-2 text-sm text-slate-600">{line}</p>)}</article>;
 }

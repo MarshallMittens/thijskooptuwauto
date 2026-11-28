@@ -1,5 +1,14 @@
 # Bouwplan en voortgang
 
+## Optimalisatie voor telefoon en tablet — 28 november 2026
+
+- [x] De publieke kop gebruikt tot 1280 pixels een compact uitklapmenu; de knop Meld je auto aan blijft zichtbaar. De kop is op telefoon 73 pixels hoog in plaats van 175. Dealer/beheer gebruiken onder 1024 pixels een compact portaalmenu. Volgorde, oranje Autoaanvragen-knop en portaalwissel naast Uitloggen blijven behouden. Menu's sluiten met Escape, buiten tikken en na navigatie.
+- [x] Kleinere mobiele marges en kopteksten, leesbare invoervelden, grotere aanraakvlakken, passende lange keuzes/samenvattingen en een compacte lijst van geselecteerde foto's. Bedrijven, lopende veilingen en biedingen krijgen onder 1280 pixels gelabelde rijen als kaarten; vanaf 640 pixels staan de rijgegevens in twee kolommen. Dialoogvensters krijgen een begrensde hoogte, interne scroll en een grotere Sluiten-knop.
+- [x] De wizard accepteert invoer pas na clientinitialisatie. Dit voorkomt dat zeer vroege kentekeninvoer tijdens het laden verdwijnt; een test vertraagt bewust de scripts. Scrollen tussen stappen houdt rekening met verminderde beweging.
+- [x] Zes mobiele E2E-proeven per browser (Chrome en WebKit) op 320/390 pixels controleren menu, alle zes stappen, fotovoorbeeld en traag laden. Drie bestaande publieke proeven controleren kentekenstart, plakkende kop en mobiele functies. Twaalf aanvullende viewportproeven met fictieve portaalgegevens controleren 320x568 t/m 1280x800, ook liggend, menu's, toegankelijke tabelrollen, kaarten en archief-/herstartdialogen zonder applicatiemutaties. De tijdelijke proefroute is verwijderd.
+- [x] De exacte publicatieboom slaagt voor lint, typecontrole, 131 unit tests en productiebouw. Op die gebouwde productieversie slagen opnieuw alle 15 geselecteerde Chrome-/WebKit-browserproeven.
+- De RDW-antwoorden en fotobestandskeuze in deze UI-tests zijn gesimuleerd; er wordt geen aanvraag of mail verstuurd. Fysieke iPhone-/iPad-camera's zijn niet bediend. Docker-DB- en volledige Auth/Storage-ketentests zijn overgeslagen omdat de Docker-engine niet beschikbaar is.
+
 ## Gelijke breedte voor dealer en beheer — 28 november 2026
 
 - [x] Beide portaallayouts gebruiken dezelfde werkruimteklasse. Alle portal-panel-pagina's daarin hebben een maximale breedte van 100rem (1600 pixels) en dezelfde responsive binnenmarges. Ook Bedrijven, beheer-detailpagina's en overige portaalpagina's volgen nu de breedte van Autoaanvragen en het dealeraanbod.

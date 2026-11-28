@@ -38,20 +38,20 @@ export default async function AdminPage() {
         {error ? (
           <p className="mt-8 rounded-xl bg-red-50 p-4 text-red-800">Bedrijven konden niet veilig worden geladen.</p>
         ) : companies?.length ? (
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-slate-200">
-            <table className="w-full min-w-[760px] text-left text-sm">
+          <div className="portal-table mt-8 overflow-x-auto rounded-2xl border border-slate-200">
+            <table role="table" aria-label="Autobedrijven" className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-slate-600">
                 <tr><th className="p-4">Bedrijf</th><th className="p-4">KvK</th><th className="p-4">Contact</th><th className="p-4">Toegang</th><th className="p-4">Relatie met Thijskooptuauto</th><th className="p-4">Toegangsactie</th></tr>
               </thead>
               <tbody>
                 {companies.map((company) => (
                   <tr className="border-t border-slate-200" key={company.id}>
-                    <td className="p-4"><strong>{company.trade_name || company.legal_name}</strong><span className="mt-1 block text-slate-500">{company.legal_name}</span></td>
-                    <td className="p-4 font-mono">{company.kvk_number}</td>
-                    <td className="p-4">{company.email}<span className="mt-1 block text-slate-500">{company.phone}</span></td>
-                    <td className="p-4 font-bold">{company.status === "approved" ? "Goedgekeurd" : company.status === "blocked" ? "Geblokkeerd" : "Wacht op controle"}</td>
-                    <td className="p-4"><p className="mb-2 text-xs leading-5 text-slate-500">Deze markering gaat alleen over belangenverstrengeling en verandert de toegang niet.</p><form action={async () => { "use server"; await setPlatformAffiliationAction({ companyId: company.id, affiliated: !company.is_platform_affiliated }); }}><Button size="sm" variant="outline" disabled={context.staffRole !== "admin"}>{company.is_platform_affiliated ? "Platformrelatie verwijderen" : "Markeer als platformkoper"}</Button></form></td>
-                    <td className="border-l border-slate-200 p-4">
+                    <td data-label="Bedrijf" className="p-4"><strong>{company.trade_name || company.legal_name}</strong><span className="mt-1 block text-slate-500">{company.legal_name}</span></td>
+                    <td data-label="KvK" className="p-4 font-mono">{company.kvk_number}</td>
+                    <td data-label="Contact" className="p-4">{company.email}<span className="mt-1 block text-slate-500">{company.phone}</span></td>
+                    <td data-label="Toegang" className="p-4 font-bold">{company.status === "approved" ? "Goedgekeurd" : company.status === "blocked" ? "Geblokkeerd" : "Wacht op controle"}</td>
+                    <td data-label="Relatie met Thijskooptuauto" className="p-4"><p className="mb-2 text-xs leading-5 text-slate-500">Deze markering gaat alleen over belangenverstrengeling en verandert de toegang niet.</p><form action={async () => { "use server"; await setPlatformAffiliationAction({ companyId: company.id, affiliated: !company.is_platform_affiliated }); }}><Button size="sm" variant="outline" disabled={context.staffRole !== "admin"}>{company.is_platform_affiliated ? "Platformrelatie verwijderen" : "Markeer als platformkoper"}</Button></form></td>
+                    <td data-label="Toegangsactie" className="border-l border-slate-200 p-4">
                       {context.staffRole === "admin" ? <CompanyStatusControls companyId={company.id} companyName={company.trade_name || company.legal_name} status={company.status} /> : null}
                     </td>
                   </tr>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Check, CheckCircle2, ChevronDown, Star } from "lucide-react";
 
 import { googleReviewSummary } from "@/lib/public/google-reviews";
+import { MobileMenu } from "@/components/ui/mobile-menu";
 
 const links = [
   ["Hoe werkt het?", "/hoe-werkt-het"],
@@ -14,7 +15,7 @@ const links = [
 export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
   return (
     <>
-      <aside className="relative z-40 border-b border-[#f7941e]/25 bg-[#1a1a1a] text-white has-[details[open]]:z-[60]" aria-label="Waarom Thijskooptuauto">
+      <aside className="relative z-40 min-h-12 border-b border-[#f7941e]/25 bg-[#1a1a1a] text-white has-[details[open]]:z-[60]" aria-label="Waarom Thijskooptuauto">
         <div className="overflow-x-auto pr-20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:pr-24">
           <div className="mx-auto flex min-w-max max-w-[1440px] items-center px-5 py-2.5 text-xs font-bold sm:px-8 lg:grid lg:min-w-0 lg:grid-cols-4 lg:px-10 lg:text-sm">
             <TrustItem>Veilig en vrijblijvend aanmelden</TrustItem>
@@ -31,19 +32,22 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
         <div className="absolute inset-y-0 right-0 flex items-center bg-gradient-to-l from-[#1a1a1a] via-[#1a1a1a] to-transparent pl-5 pr-3 sm:pr-5"><LanguageSwitch /></div>
       </aside>
       <header className={inverse ? "sticky top-0 z-50 border-b border-white/10 bg-[#090909]/95 text-white backdrop-blur-sm" : "sticky top-0 z-50 border-b border-white/10 bg-[#090909] text-white"}>
-        <div className="mx-auto grid max-w-[1240px] grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-5 py-3 sm:px-8 md:grid-rows-[auto_auto] lg:px-10 xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:grid-rows-1">
-          <Link href="/" className="row-start-1 inline-flex shrink-0 items-center md:row-span-2 xl:row-span-1" aria-label="Thijs koopt uw auto — startpagina">
-            <Image src="/tkua-logo.png" alt="" width={220} height={222} priority className="h-[4.5rem] w-auto sm:h-20" />
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-10">
+          <Link href="/" className="inline-flex shrink-0 items-center" aria-label="Thijs koopt uw auto — startpagina">
+            <Image src="/tkua-logo.png" alt="" width={220} height={222} priority className="h-12 w-auto sm:h-14 xl:h-20" />
           </Link>
-          <nav aria-label="Hoofdnavigatie" className="col-span-2 row-start-2 flex min-w-0 flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm font-semibold text-white/85 md:col-span-1 md:col-start-2 md:row-start-1">
-            {links.map(([label, href]) => <Link key={href} href={href} className="transition-colors hover:text-[#f7941e]">{label}</Link>)}
+          <nav aria-label="Hoofdnavigatie" className="hidden min-w-0 flex-wrap items-center justify-end gap-x-5 text-sm font-semibold text-white/85 xl:flex">
+            {links.map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center transition-colors hover:text-[#f7941e]">{label}</Link>)}
           </nav>
-          <div className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 md:row-start-2 xl:col-start-3 xl:row-start-1">
-            <Link href="/inloggen?returnTo=%2Fdealer" className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-3 py-2.5 text-sm font-bold text-white transition-colors hover:border-[#f7941e] hover:text-[#ffb45a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7941e]" aria-label="Voor bedrijven: inloggen">
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-2 xl:ml-0">
+            <Link href="/inloggen?returnTo=%2Fdealer" className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-3 py-2.5 text-sm font-bold text-white transition-colors hover:border-[#f7941e] hover:text-[#ffb45a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7941e] xl:inline-flex" aria-label="Voor bedrijven: inloggen">
               <span>Inloggen dealer</span>
             </Link>
-            <Link href="/auto-aanmelden" className="whitespace-nowrap rounded-full bg-[#f7941e] px-4 py-2.5 text-sm font-black text-[#090909] transition-colors hover:bg-[#ffad45] sm:px-5">Meld je auto aan</Link>
+            <Link href="/auto-aanmelden" className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-[#f7941e] px-3 py-2.5 text-sm font-black text-[#090909] transition-colors hover:bg-[#ffad45] sm:px-5">Meld je auto aan</Link>
           </div>
+          <MobileMenu label="Hoofdmenu" iconOnly className="xl:hidden">
+            <nav aria-label="Mobiele hoofdnavigatie" className="grid gap-1">{links.map(([label, href]) => <Link key={href} href={href} className="flex min-h-11 items-center rounded-xl px-3 py-2 font-bold hover:bg-orange-50">{label}</Link>)}<Link href="/inloggen?returnTo=%2Fdealer" aria-label="Voor bedrijven: inloggen" className="mt-2 flex min-h-11 items-center rounded-xl border border-orange-200 px-3 py-2 font-bold text-[#a64b00]">Inloggen dealer</Link></nav>
+          </MobileMenu>
         </div>
       </header>
     </>
@@ -57,7 +61,7 @@ function TrustItem({ children }: { children: React.ReactNode }) {
 function LanguageSwitch() {
   return (
     <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-white/20 bg-[#242424] px-2.5 py-1.5 text-xs font-black text-white transition-colors hover:border-[#f7941e] hover:text-[#ffb45a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7941e] [&::-webkit-details-marker]:hidden" aria-label="Taal: Nederlands">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full border border-white/20 bg-[#242424] px-2.5 py-1.5 text-xs font-black text-white transition-colors hover:border-[#f7941e] hover:text-[#ffb45a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7941e] [&::-webkit-details-marker]:hidden" aria-label="Taal: Nederlands">
         <CountryFlag country="nl" label="Vlag van Nederland" className="h-4 w-6" />
         <span>NL</span>
         <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />

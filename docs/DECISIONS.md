@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Mobiele bediening en compacte navigatie — 28 november 2026
+
+De mobiele controle vond een publieke kop van 175 pixels, kleine aanraakvlakken en brede beheertabellen. Daarom krijgen de publieke website en portalen een herbruikbaar native details-menu met ondersteuning voor Escape, buiten tikken en navigatie. De publieke aanmeldknop blijft zichtbaar; de bestaande beheerknoppen behouden hun volgorde en hoofdactie. Telefoonmarges, kopteksten en formulierkeuzes gebruiken de beschikbare breedte zonder overflow te verbergen.
+
+Tabellen behouden hun tabelrollen en kolomkoppen, maar tonen op kleinere schermen per cel een zichtbaar data-label. Dialoogvensters blijven binnen de dynamische schermhoogte en kunnen intern scrollen. Invoervelden blijven op 16 pixels; de bijzondere kentekenstijl blijft behouden. De wizard wacht met interactie tot de client gereed is, omdat in WebKit de eerste invoer anders bij het laden verloren kon gaan. Er is hiervoor een regressieproef met vertraagde scripts toegevoegd.
+
 ## Eén breedte voor beide portaalomgevingen — 28 november 2026
 
 Dealer en beheer krijgen dezelfde werkruimteomhulling in hun bestaande Next-layouts. Een gezamenlijke CSS-regel geeft de panelen maximaal 100rem breedte en gelijke binnenmarges, zodat het scherm niet smaller wordt bij het wisselen naar Bedrijven of een detailpagina. De oude uitzonderingsregel voor alleen Autoaanvragen en de dealerpanelen is daarmee overbodig. De regel geldt binnen de twee portalen; publieke verkopersdossiers en auth-kaarten behouden hun bestaande maten. Rolcontroles en gegevensopvragen veranderen niet.
