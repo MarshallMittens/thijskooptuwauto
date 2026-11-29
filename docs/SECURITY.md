@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Dealergoedkeuring zonder relatiemarkering — 29 november 2026
+
+De wachtlijst en statusfilters zijn uitsluitend weergavekeuzes. Goedkeuren en weigeren gebruiken de bestaande serveractie met admincontrole en databaseautorisatie; operators krijgen geen actieknoppen. Alleen een geslaagde statuswijziging verwijdert de aanmelding uit de wachtlijst. Platformaffiliatie, bestaande markeringen en de onafhankelijke klachtbeoordeling worden niet gewijzigd. Er zijn geen schema-, RLS- of rollenwijzigingen.
+
 ## Mobiele weergaven en UI-proeven — 28 november 2026
 
 De mobiele menu's tonen dezelfde servermatig bepaalde portaalwissel en bestaande links. De dubbele desktop-/mobiele menupresentatie verleent geen rechten; alle sessie-, rol-, bedrijfsstatus- en RLS-controles blijven op de bestaande serverroutes en acties staan. Responsive tabellen veranderen alleen de weergave van reeds geautoriseerde velden; er worden geen extra identiteiten of verkopersgegevens opgehaald.

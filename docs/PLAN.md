@@ -1,5 +1,14 @@
 # Bouwplan en voortgang
 
+## Dealeraanmeldingen afhandelen — 29 november 2026
+
+- [x] De bedrijvenpagina opent met alleen aanmeldingen die op controle wachten. Goedkeuren en Weigeren gebruiken de bestaande toegangsactie; na een geslaagde serveractie verdwijnt de aanmelding direct uit de wachtlijst en worden de aantallen opnieuw geladen.
+- [x] De relatiekolom is verwijderd. Goedkeuren geeft al toegang als koper; er is geen extra kopermarkering nodig. Goedgekeurde en geweigerde/geblokkeerde bedrijven blijven via statusfilters bereikbaar; bestaande goedgekeurde accounts kunnen nog worden geblokkeerd.
+- [x] Fouten houden de aanmelding in beeld en maken opnieuw proberen mogelijk. De bestaande toegangsketentests verwachten nu het verdwijnen van de rij en verbergen ook Weigeren voor operators.
+- [x] Chrome en WebKit controleren goedkeuren/weigeren met directe rijverwijdering en bijgewerkte aantallen, statusfilters, blokkeren, serverfouten en opnieuw proberen. Op 320, 768 en 1280 pixels is er geen horizontale overflow. De tijdelijke proefroute gebruikte fictieve serveracties met echte Next-revalidatie en is verwijderd; er zijn geen Supabase-mutaties uitgevoerd.
+- [x] De afzonderlijke publicatieboom slaagt voor lint, TypeScript, alle 131 unit-tests, repositorycontrole en de productiebouw. Onvoltooide KvK-wijzigingen en eerder staged werk zijn buiten deze publicatie gehouden.
+- Docker-DB- en volledige Auth/Storage-ketentests zijn overgeslagen omdat de Docker-engine niet beschikbaar is. De database en autorisatiefuncties veranderen niet.
+
 ## Optimalisatie voor telefoon en tablet — 28 november 2026
 
 - [x] De publieke kop gebruikt tot 1280 pixels een compact uitklapmenu; de knop Meld je auto aan blijft zichtbaar. De kop is op telefoon 73 pixels hoog in plaats van 175. Dealer/beheer gebruiken onder 1024 pixels een compact portaalmenu. Volgorde, oranje Autoaanvragen-knop en portaalwissel naast Uitloggen blijven behouden. Menu's sluiten met Escape, buiten tikken en na navigatie.

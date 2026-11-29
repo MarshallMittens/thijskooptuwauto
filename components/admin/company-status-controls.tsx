@@ -25,7 +25,11 @@ export function CompanyStatusControls({
   function update(nextStatus: Exclude<CompanyStatus, "pending">) {
     setResult(null);
     startTransition(async () => {
-      setResult(await changeCompanyStatusAction({ companyId, status: nextStatus }));
+      try {
+        setResult(await changeCompanyStatusAction({ companyId, status: nextStatus }));
+      } catch {
+        setResult({ ok: false, message: "De wijziging kon niet worden opgeslagen. Probeer het opnieuw." });
+      }
     });
   }
 
@@ -41,7 +45,7 @@ export function CompanyStatusControls({
         {status !== "blocked" ? (
           <Button type="button" size="sm" variant="destructive" disabled={pending} onClick={() => update("blocked")}>
             {pending ? <LoaderCircle className="animate-spin" /> : <Ban />}
-            Blokkeren
+            {status === "pending" ? "Weigeren" : "Blokkeren"}
           </Button>
         ) : null}
       </div>
@@ -55,8 +59,8 @@ export function CompanyStatusControls({
           <div className="flex items-start gap-3">
             {result.ok ? <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-emerald-700" aria-hidden="true" /> : <Ban className="mt-0.5 size-6 shrink-0 text-red-700" aria-hidden="true" />}
             <div className="min-w-0 flex-1">
-              <p className="font-black">{result.ok && result.status === "approved" ? "Garage goedgekeurd" : result.ok ? "Garage geblokkeerd" : "Wijziging niet gelukt"}</p>
-              <p className="mt-1 text-sm leading-6">{result.ok && result.status === "approved" ? `${companyName} is goedgekeurd en kan nu na inloggen verder naar het dealerportaal.` : result.ok ? `${companyName} is geblokkeerd en heeft geen toegang meer tot het dealerportaal.` : result.message}</p>
+              <p className="font-black">{result.ok && result.status === "approved" ? "Dealer goedgekeurd" : result.ok ? status === "pending" ? "Aanmelding geweigerd" : "Dealer geblokkeerd" : "Wijziging niet gelukt"}</p>
+              <p className="mt-1 text-sm leading-6">{result.ok && result.status === "approved" ? `${companyName} is goedgekeurd en kan na inloggen als koper deelnemen.` : result.ok ? status === "pending" ? `De aanmelding van ${companyName} is geweigerd. De dealer heeft geen toegang tot het koperportaal.` : `${companyName} is geblokkeerd en heeft geen toegang meer tot het dealerportaal.` : result.message}</p>
             </div>
             <button type="button" onClick={() => setResult(null)} className="rounded-lg p-1 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current" aria-label="Melding sluiten"><X className="size-5" /></button>
           </div>

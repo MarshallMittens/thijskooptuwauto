@@ -147,6 +147,7 @@ test.describe("lokale toegang met alleen e-mail en wachtwoord", () => {
       await expect(operatorPage).toHaveURL(`${appOrigin}/beheer`);
       await expect(operatorPage.getByRole("row").filter({ hasText: pendingDealer.email })).toBeVisible();
       await expect(operatorPage.getByRole("button", { name: "Goedkeuren", exact: true })).toHaveCount(0);
+      await expect(operatorPage.getByRole("button", { name: "Weigeren", exact: true })).toHaveCount(0);
       await expect(operatorPage.getByRole("button", { name: "Blokkeren", exact: true })).toHaveCount(0);
       await operatorPage.goto("/dealer");
       await expect(operatorPage).toHaveURL(`${appOrigin}/geen-toegang`);

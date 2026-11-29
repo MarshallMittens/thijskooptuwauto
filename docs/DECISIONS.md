@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Goedkeuren maakt een dealer direct koper — 29 november 2026
+
+Nieuwe aanmeldingen worden afgehandeld met Goedkeuren of Weigeren en verdwijnen na succes uit de standaardwachtlijst. De bestaande status approved geeft al toegang tot het koperportaal en bieden; weigeren gebruikt de bestaande blokkadestatus. Statusfilters houden accountbeheer bereikbaar. De relatiekolom vervalt uit deze goedkeurflow. Platformaffiliatie blijft een afzonderlijk intern gegeven voor belangenconflicten en wordt niet automatisch aan alle kopers toegekend.
+
 ## Mobiele bediening en compacte navigatie — 28 november 2026
 
 De mobiele controle vond een publieke kop van 175 pixels, kleine aanraakvlakken en brede beheertabellen. Daarom krijgen de publieke website en portalen een herbruikbaar native details-menu met ondersteuning voor Escape, buiten tikken en navigatie. De publieke aanmeldknop blijft zichtbaar; de bestaande beheerknoppen behouden hun volgorde en hoofdactie. Telefoonmarges, kopteksten en formulierkeuzes gebruiken de beschikbare breedte zonder overflow te verbergen.
@@ -181,7 +185,7 @@ Applicatie en SQL ondersteunen een geldige sessie zonder TOTP. Voor uitrol wordt
 54. **Een slechte uitslag wordt niet overschreven maar krijgt een nieuwe ronde.** Alleen bevoegd beheer kan een definitief afgesloten biedronde gemotiveerd opnieuw aanbieden. Oude biedingen en de oude uitslag blijven onveranderlijk bewaard, een nog niet opgevolgde winnaarreservering wordt vrijgegeven en de nieuwe ronde start leeg voor exact 24 uur. Zodra afspraak, koopafhandeling, geschil of een verkoopdossier bestaat, wordt herstart geweigerd.
 55. **Er geldt geen maximumaantal aangesloten garages.** Iedere afzonderlijk geregistreerde en goedgekeurde garage kan deelnemen; beveiliging, filters en notificaties mogen geen impliciete limiet van vijf bedrijven introduceren.
 56. **Transport is een expliciete keuze in de afhandeling.** Wanneer de transport-/ophaalservice wordt gekozen is het afgesproken tarief €250. Betaler, btw-behandeling, annuleringsregels en het precieze factuurmoment blijven open en daarom wordt dit bedrag nog niet geïnd of gefactureerd.
-57. **Toegang en platformrelatie zijn verschillende beheeracties.** Goedkeuren/blokkeren bepaalt dealerportaaltoegang. De markering platformkoper is uitsluitend voor belangenconflicten en functiescheiding en verandert de toegang niet; de beheerinterface benoemt en scheidt deze acties zichtbaar.
+57. **Dealergoedkeuring staat los van platformaffiliatie.** Goedkeuren geeft toegang als koper; weigeren of blokkeren voorkomt dealerportaaltoegang. Platformaffiliatie is uitsluitend een interne markering voor belangenconflicten en functiescheiding en staat niet meer in de goedkeurflow.
 58. **Nieuwe aanbod- en overbodenmeldingen worden duurzaam vastgelegd.** Publicatie maakt per goedgekeurde garage één outboxbericht en een nieuw hoogste bod maakt voor de vorige hoogste garage één overbodenbericht. Externe bezorging blijft afhankelijk van de apart geactiveerde mailworker.
 
 ## Veilige tijdelijke keuzes

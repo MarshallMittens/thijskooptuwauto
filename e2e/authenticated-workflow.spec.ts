@@ -63,9 +63,9 @@ test.describe("lokale acceptatieroute met gescheiden identiteiten", () => {
       await administrator.goto("/beheer");
       for (const email of [dealerOneEmail, dealerTwoEmail]) {
         const row = administrator.getByRole("row").filter({ hasText: email });
-        await expect(row).toContainText("pending");
+        await expect(row).toContainText("Wacht op controle");
         await row.getByRole("button", { name: "Goedkeuren" }).click();
-        await expect(administrator.getByRole("row").filter({ hasText: email })).toContainText("approved");
+        await expect(row).toHaveCount(0);
       }
 
       await dealerOne.goto("/dealer");
