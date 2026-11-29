@@ -1,5 +1,15 @@
 # Bouwplan en voortgang
 
+## Volledige mailketen — 29 november 2026
+
+- Klantbevestigingen, biedbevestigingen en dealerfoto-mails delen dezelfde atomische lease en provider-idempotentie met de geplande hersteltaak. Een mailstoring draait een opgeslagen aanvraag of bod niet terug.
+- Alle bestaande operationele meldingen krijgen een passende onderwerpregel, HTML/tekst en een link naar het juiste verkopers- of dealerportaal. Ontvangers worden opnieuw tegen de database gecontroleerd; ingetrokken, verouderde en oude simulatorberichten worden niet als actuele meldingen verstuurd.
+- De geplande worker verwerkt alleen meldingen vanaf een expliciete UTC-begindatum. De 31 historische berichten van vóór inschakeling blijven buiten automatische bezorging.
+- Supabase SMTP, drie Nederlandse Auth-sjablonen en het canonieke hoofddomein worden afzonderlijk ingesteld. De nieuwe bevestigingspagina verbruikt de eenmalige link pas na een bewuste klik, zonder afhankelijkheid van de oorspronkelijke browsercookie.
+- Dealergoedkeuring, weigering en blokkering schrijven een eigen duurzame mail. Een aparte beslissingsversie voorkomt dat een herhaalde klik of gewone bedrijfswijziging een geldige mail intrekt; een nieuwe echte statuswisseling vervangt oudere beslissingen.
+- Planning gebruikt pg_cron, een synchrone HTTP-aanroep en een afgeschermd Vault-geheim in de bestaande Supabase-omgeving; er wordt geen betaald Vercel-abonnement toegevoegd. Het headergeheim komt niet in een leesbare HTTP-wachtrij. Vault en cron blijven buiten bereik van appgebruikers; de HTTP-extensie is geen publiek API-schema.
+- Controle: lint, TypeScript, 426 tests in 38 bestanden, repositoryscan en productiebouw slagen. De nieuwe dealerstatussuite en bestaande password-only regressie geven samen 101 geïsoleerde SQL-controles. Zes negatieve bevoegdheidscontroles zijn op de hosted database herhaald met rollback; de Data API weigert het HTTP-extensieschema (406/PGRST106). Vier offline Chrome/WebKit-bevestigingspagina's slagen op mobiel en desktop. Docker is niet actief; de volledige Docker/Auth/Storage-ketensuite is daarom overgeslagen.
+
 ## Dealermail na goedkeuren en aanbieden — 29 november 2026
 
 - [x] Na de ontvangen testmail is de aanvraagfoto gecentreerd en verkleind tot maximaal 320 pixels breed met behoud van verhoudingen. De echte mail blijft de eerste goedgekeurde, niet verwijderde foto van dezelfde aanvraag en publicatierevisie gebruiken; de voorbeeldfoto hoort uitsluitend bij de fictieve testmail.

@@ -10,6 +10,7 @@ import {
   recoveryEmailSchema,
 } from "@/lib/auth/validation";
 import { getAppUrl } from "@/lib/config/app-url";
+import { authEmailFailureMessage, isUnknownRecoveryAccount } from "@/lib/email/auth-email-error";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthActionState = { error?: string };
@@ -50,14 +51,17 @@ export async function signUpDealer(
     return { error: parsed.error.issues[0]?.message ?? "Controleer de invoer." };
   }
 
-  const supabase = await createClient();
-  const appUrl = getAppUrl();
-  const { error } = await supabase.auth.signUp({
-    ...parsed.data,
-    options: { emailRedirectTo: `${appUrl}/auth/callback?next=/dealer/registreren` },
-  });
-
-  if (error) return { error: "Registreren is niet gelukt." };
+  try {
+    const supabase = await createClient();
+    const appUrl = getAppUrl();
+    const { error } = await supabase.auth.signUp({
+      ...parsed.data,
+      options: { emailRedirectTo: `${appUrl}/auth/callback?next=/dealer/registreren` },
+    });
+    if (error) return { error: authEmailFailureMessage(error, "registration") };
+  } catch (error) {
+    return { error: authEmailFailureMessage(error, "registration") };
+  }
   redirect("/registreren/bevestig-email");
 }
 
@@ -76,11 +80,18 @@ export async function requestPasswordReset(
     return { error: parsed.error.issues[0]?.message ?? "Controleer het e-mailadres." };
   }
 
-  const supabase = await createClient();
-  const appUrl = getAppUrl();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${appUrl}/auth/callback?next=/wachtwoord-wijzigen`,
-  });
+  try {
+    const supabase = await createClient();
+    const appUrl = getAppUrl();
+    const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+      redirectTo: `${appUrl}/auth/callback?next=/wachtwoord-wijzigen`,
+    });
+    if (error && !isUnknownRecoveryAccount(error)) {
+      return { error: authEmailFailureMessage(error, "recovery") };
+    }
+  } catch (error) {
+    return { error: authEmailFailureMessage(error, "recovery") };
+  }
 
   return {
     message: "Als dit e-mailadres bekend is, ontvang je een beveiligde herstelmail.",

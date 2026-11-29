@@ -1,0 +1,10 @@
+begin;
+select plan(6);
+select ok(not has_table_privilege('anon', 'vault.secrets', 'SELECT'), 'anonymous users cannot read stored task secrets');
+select ok(not has_table_privilege('authenticated', 'vault.secrets', 'SELECT'), 'signed-in users cannot read stored task secrets');
+select ok(not has_schema_privilege('anon', 'vault', 'USAGE'), 'anonymous users cannot read task secrets');
+select ok(not has_schema_privilege('authenticated', 'vault', 'USAGE'), 'signed-in users cannot read task secrets');
+select ok(not has_schema_privilege('anon', 'cron', 'USAGE'), 'anonymous users cannot manage scheduled tasks');
+select ok(not has_schema_privilege('authenticated', 'cron', 'USAGE'), 'signed-in users cannot manage scheduled tasks');
+select * from finish();
+rollback;

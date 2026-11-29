@@ -1,5 +1,13 @@
 # Beveiligingsmodel
 
+## Mailketen met begrensde achtergrondbezorging — 29 november 2026
+
+De algemene worker vereist een aparte CRON_SECRET voor GET of de bestaande OPERATIONS_JOB_SECRET voor POST. Vergelijking is constant-time; fouten zijn generiek en antwoorden worden niet gecachet. Een expliciete OUTBOX_DELIVERY_STARTED_AT begrenst selectie, leaseherstel en claim tot nieuwe meldingen. Concurrente directe en geplande pogingen delen een vergelijk-en-wijzig-claim en provider-idempotentie; afronden of annuleren vereist dezelfde lease-eigenaar. Een ingetrokken ontvanger of oud testevent wordt onder die lease geannuleerd. Transiente fouten blijven maximaal acht pogingen herstelbaar. Provideracceptatie is geen bewijs van inboxbezorging; er is geen bounce-webhook toegevoegd.
+
+Bedrijfs- en verkopersadressen worden vóór opbouw opnieuw gecontroleerd. Meldingen bevatten geen interne notities, geheime automatische biedlimieten, verkopercontact of gegevens van andere bieders. Het cronverzoek haalt zijn headergeheim uit Vault; de croncommandotekst bevat geen sleutel. Een synchrone HTTP-aanroep bewaart geen autorisatieheader in een leesbare net-wachtrij. Anonieme en ingelogde appgebruikers hebben geen toegang tot cron of Vault. Het schema extensions is niet via de Data API blootgesteld en er wordt geen publiek RPC-bruggetje toegevoegd.
+
+Auth-bevestiging vereist een geldige tokenhash, ondersteund type, canonieke origin en een bekende interne bestemming. GET verifieert niets; POST vereist dezelfde Origin en voert verificatie server-side uit. Dossierkoppeling gebeurt pas daarna via de bestaande geautoriseerde RPC. De pagina gebruikt no-store, no-referrer, noindex en een beperkte CSP. Registratie en herstel tonen providerstoringen zonder ruwe details of bevestiging van accountbestaan.
+
 ## Afgeschermde foto in de dealermail — 29 november 2026
 
 De compactere fotoweergave (maximaal 320 pixels breed) gebruikt dezelfde afgeschermde aanvraagfoto; er wordt geen publieke voorbeeldfoto of tijdelijke fotolink als terugval toegevoegd.

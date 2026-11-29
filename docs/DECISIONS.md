@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Mailbezorging en herstel zijn één keten — 29 november 2026
+
+De eigenaar vraagt alle mailstromen werkend te maken. Directe bevestigingen en geplande retries gebruiken daarom dezelfde outboxlease, dezelfde actuele inhoud en dezelfde Resend-idempotentiesleutel. De worker wordt uitsluitend in Production ingeschakeld met een expliciete begindatum; bestaande oude testmeldingen worden niet met terugwerkende kracht bezorgd. Supabase plant iedere vijf minuten een beveiligde GET met een apart Vault-geheim. Vercel Hobby biedt onvoldoende frequente cronplanning, zodat een betaald abonnement hiervoor vermeden wordt.
+
+Auth-mail blijft bij Supabase, met Resend als eigen SMTP-provider. Site-URL en mailknoppen gebruiken het hoofddomein. TokenHash-links openen eerst een bevestigingspagina; alleen de daaropvolgende POST verifieert het token. Daardoor gebruiken scanners de link niet alvast en is dezelfde browsercookie niet nodig. Oude PKCE-links blijven ondersteund.
+
 ## Beschikbaarheidsmail volgt de goedkeuring — 29 november 2026
 
 Op verzoek krijgen goedgekeurde garages een mail met foto zodra Thijs de aanvraag accepteert en aanbiedt. De bestaande transactionele publicatie maakt de meldingen; uitsluitend created=true van admin_approve_and_publish_application start een gerichte achtergrondpoging. Herhaald goedkeuren maakt geen extra verzending. De algemene wachtrij wordt hiervoor niet geactiveerd. Het goedkeurresultaat blijft geldig bij een mailstoring.

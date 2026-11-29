@@ -91,6 +91,17 @@ export function getVercelDeploymentEnvironmentErrors(env: DeploymentEnvironment)
   if (env.OUTBOX_DELIVERY_ENABLED === "true" && !env.RESEND_API_KEY) {
     errors.push("Actieve e-mailbezorging vereist RESEND_API_KEY.");
   }
+  if (env.OUTBOX_DELIVERY_ENABLED === "true") {
+    if (!env.CRON_SECRET || env.CRON_SECRET.trim().length < 32 || isPlaceholder(env.CRON_SECRET.trim())) {
+      errors.push("Actieve e-mailbezorging vereist CRON_SECRET met minimaal 32 tekens.");
+    } else if (PRIVATE_SECRET_NAMES.some(name => env[name] === env.CRON_SECRET)) {
+      errors.push("CRON_SECRET moet verschillen van de andere servergeheimen.");
+    }
+    const startedAt = env.OUTBOX_DELIVERY_STARTED_AT;
+    if (!startedAt || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(startedAt) || !Number.isFinite(Date.parse(startedAt))) {
+      errors.push("Actieve e-mailbezorging vereist een geldige UTC-datum in OUTBOX_DELIVERY_STARTED_AT.");
+    }
+  }
 
   if (vercelEnvironment === "production" && env.PRODUCTION_DEPLOYMENT_APPROVED !== "true") {
     errors.push("Productiedeployment is geblokkeerd totdat PRODUCTION_DEPLOYMENT_APPROVED expliciet true is.");

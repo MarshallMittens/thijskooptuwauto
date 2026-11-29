@@ -18,6 +18,15 @@ const validPreviewEnvironment = {
 };
 
 describe("Vercel-omgevingscontrole", () => {
+  it("activeert mail alleen met een apart taakgeheim en expliciete begindatum", () => {
+    const enabled = { ...validPreviewEnvironment, OUTBOX_DELIVERY_ENABLED: "true", RESEND_API_KEY: "fictieve-mailsleutel" };
+    expect(getVercelDeploymentEnvironmentErrors(enabled)).toContain("Actieve e-mailbezorging vereist CRON_SECRET met minimaal 32 tekens.");
+    expect(getVercelDeploymentEnvironmentErrors(enabled)).toContain("Actieve e-mailbezorging vereist een geldige UTC-datum in OUTBOX_DELIVERY_STARTED_AT.");
+    const complete = { ...enabled, CRON_SECRET: "apart-fictief-crongeheim-123456789012345", OUTBOX_DELIVERY_STARTED_AT: "2026-11-29T12:00:00.000Z" };
+    expect(getVercelDeploymentEnvironmentErrors(complete)).toEqual([]);
+    expect(getVercelDeploymentEnvironmentErrors({ ...complete, CRON_SECRET: complete.OPERATIONS_JOB_SECRET })).toContain("CRON_SECRET moet verschillen van de andere servergeheimen.");
+    expect(getVercelDeploymentEnvironmentErrors({ ...complete, OUTBOX_DELIVERY_STARTED_AT: "gisteren" })).toContain("Actieve e-mailbezorging vereist een geldige UTC-datum in OUTBOX_DELIVERY_STARTED_AT.");
+  });
   it("accepteert een afgescheiden previewconfiguratie", () => {
     expect(getVercelDeploymentEnvironmentErrors(validPreviewEnvironment)).toEqual([]);
   });

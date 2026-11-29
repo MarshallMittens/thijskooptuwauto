@@ -34,6 +34,7 @@ export type Database = {
           trade_name: string | null;
           kvk_number: string;
           status: "pending" | "approved" | "blocked";
+          status_email_version: string | null;
           email: string;
           phone: string;
           is_platform_affiliated: boolean;

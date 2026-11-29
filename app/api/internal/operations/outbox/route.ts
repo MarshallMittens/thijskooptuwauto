@@ -4,16 +4,28 @@ import { runOutboxBatch } from "@/lib/operations/outbox";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
-export async function POST(request: Request) {
+async function runAuthorized(request: Request, expected: string | undefined) {
+  const authorization = request.headers.get("authorization");
+  const provided = authorization?.startsWith("Bearer ") ? authorization.slice(7) : null;
+  if (!expected || expected.length < 32 || !verifyJobSecret(provided, expected)) {
+    return Response.json({ error: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
   try {
-    const config = getOperationsConfig();
-    const authorization = request.headers.get("authorization");
-    const provided = authorization?.startsWith("Bearer ") ? authorization.slice(7) : null;
-    if (!verifyJobSecret(provided, config.jobSecret)) return Response.json({ error: "unauthorized" }, { status: 401 });
+    // Validate configuration only after authentication, without exposing environment failures.
+    getOperationsConfig();
     const result = await runOutboxBatch(25);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ error: "operation_unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
+}
+
+export function GET(request: Request) {
+  return runAuthorized(request, process.env.CRON_SECRET);
+}
+
+export function POST(request: Request) {
+  return runAuthorized(request, process.env.OPERATIONS_JOB_SECRET);
 }

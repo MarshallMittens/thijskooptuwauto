@@ -1,5 +1,11 @@
 # Publicatie, migraties en herstel
 
+## Mailinrichting — 29 november 2026
+
+De eigenaar heeft de complete mailketen aangevraagd. Production krijgt `APP_URL=https://www.thijskooptuwauto.nl`, een eigen `CRON_SECRET`, `OUTBOX_DELIVERY_ENABLED=true` en een vaste UTC-begindatum. Preview behoudt het acceptatieadres en een uitgeschakelde algemene worker. De bestaande Resend-sleutel en afzender worden hergebruikt; er komt geen nieuw betaald abonnement bij.
+
+Alleen de twee mailmigraties `202611290001` (pg_cron/http) en `202611290002` (dealerstatusmeldingen) horen bij deze uitrol. De onvoltooide lokale KvK-migratie valt erbuiten. Publiceer eerst de nieuwe Auth-bevestigingsroute en activeer daarna de drie hosted mailsjablonen, canonieke Site URL en eigen Resend SMTP. De vijfminutentaak wordt pas na READY en een geauthenticeerde proef geactiveerd. De oude wachtrij wordt niet terugwerkend bezorgd. Actuele controle- en herstelstappen staan in `docs/OPERATIONS.md`.
+
 ## Actuele Production-inrichting — 28 november 2026
 
 De eigenaar heeft expliciet toestemming gegeven voor Vercel Production met de bestaande Supabase-database en zonder nieuw betaald abonnement. De eerdere beperking tot Preview is voor deze technische publicatie vervangen. De foutmails kwamen van GitHub-pushes naar `main`: Vercel bouwde Production terwijl alle benodigde configuratie uitsluitend scope Preview had. Negen bestaande variabelen hebben nu aanvullend scope Production; de geheime waarden zijn niet uitgelezen of gewijzigd. `PRODUCTION_DEPLOYMENT_APPROVED=true` is apart voor Production ingesteld. De validatiefunctie is ongewijzigd; Preview behoudt zijn vorige instellingen. Mailworker, Resend en betaalsimulator zijn niet geactiveerd.

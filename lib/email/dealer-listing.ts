@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { getEmailSender } from "@/lib/email/sender";
+import { completeNotification } from "@/lib/email/notification-queue";
 import { deliverNotificationEmail } from "@/lib/operations/outbox";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -23,9 +24,11 @@ export async function trySendDealerListingNotifications(listingId: string) {
   const admin = createAdminClient();
   const workerId = randomUUID();
   const dueAt = new Date().toISOString();
+  const stopAt = Date.now() + 45_000;
   let cursor: string | null = null;
 
   while (true) {
+    if (Date.now() >= stopAt) return result;
     let query = admin.from("notification_outbox").select(notificationColumns)
       .eq("event_type", "listing.published").eq("entity_type", "listing").eq("entity_id", listingId)
       .in("status", ["pending", "failed"]).lte("next_attempt_at", dueAt).lt("attempt_count", 8)
@@ -39,6 +42,7 @@ export async function trySendDealerListingNotifications(listingId: string) {
     cursor = rows[rows.length - 1].id;
 
     for (let start = 0; start < rows.length; start += 4) {
+      if (Date.now() >= stopAt) return result;
       const completed = await Promise.allSettled(rows.slice(start, start + 4).map(async row => {
         // An atomic compare-and-set shares the existing worker lease and prevents concurrent sends.
         const now = new Date().toISOString();
@@ -55,16 +59,13 @@ export async function trySendDealerListingNotifications(listingId: string) {
         let sent = false;
         let failure: string | null = null;
         try {
-          await deliverNotificationEmail(item, apiKey, getEmailSender(), admin);
+          await deliverNotificationEmail({ ...item, payload: item.payload }, apiKey, getEmailSender(), admin);
           sent = true;
         } catch (error) {
           failure = error instanceof Error && /^[a-z_]+(?:_[0-9]{3})?$/.test(error.message)
             ? error.message.slice(0, 200) : "dealer_listing_delivery_failed";
         }
-        const { error: completionError } = await admin.rpc("complete_notification_delivery", {
-          p_notification_id: item.id, p_worker_id: workerId, p_sent: sent, p_error: failure,
-        });
-        if (completionError) throw new Error("dealer_listing_notification_completion_failed");
+        await completeNotification(admin, item.id, workerId, sent, failure);
         if (sent) result.sent += 1; else result.failed += 1;
       }));
       if (completed.some(item => item.status === "rejected")) throw new Error("dealer_listing_notification_batch_incomplete");

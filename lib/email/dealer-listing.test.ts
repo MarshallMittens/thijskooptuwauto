@@ -203,6 +203,14 @@ describe("dealer listing mail dispatch after publication", () => {
     expect(db.reads.map(read => read.ids.length)).toEqual([25, 25, 11, 0]);
   });
 
+  it("finishes in-flight recipients and leaves the rest pending when the immediate-send budget expires", async () => {
+    const db = database(Array.from({ length: 10 }, (_, index) => notification(index + 1)));
+    mocks.deliver.mockImplementationOnce(async () => { vi.setSystemTime(Date.parse(now) + 46_000); });
+    expect(await trySendDealerListingNotifications(listingId)).toEqual({ sent: 4, failed: 0 });
+    expect(db.rows.slice(0, 4).every(row => row.status === "sent")).toBe(true);
+    expect(db.rows.slice(4).every(row => row.status === "pending" && row.attempt_count === 0)).toBe(true);
+  });
+
   it("refuses foreign-scope data returned by a read without delivering or claiming it", async () => {
     const db = database([notification(1)], { readOverride: [notification(2, { entity_id: otherListingId })] });
     await expect(trySendDealerListingNotifications(listingId)).rejects.toThrow("scope_mismatch");

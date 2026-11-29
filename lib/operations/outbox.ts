@@ -4,132 +4,87 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { getAppUrl } from "@/lib/config/app-url";
 import { getOperationsConfig } from "@/lib/env";
 import { loadApplicationConfirmationEmail } from "@/lib/email/application-confirmation-content";
 import { loadDealerListingEmail } from "@/lib/email/dealer-listing-content";
+import { loadNotificationContent } from "@/lib/email/notification-content";
+import { claimNotification, completeNotification, isPermanentDeliveryFailure, notificationColumns, queuedNotificationSchema, safeDeliveryError } from "@/lib/email/notification-queue";
+import { sendResendEmail, waitForResendSlot } from "@/lib/email/resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const itemSchema = z.object({
-  id: z.string().uuid(),
-  event_type: z.string(),
-  entity_type: z.string(),
-  entity_id: z.string().uuid(),
-  recipient: z.string().email(),
-  payload: z.unknown(),
-  attempt_count: z.number(),
-  idempotency_key: z.string(),
-});
-
-const batchSchema = z.array(itemSchema);
-export type NotificationDeliveryItem = z.infer<typeof itemSchema>;
-
-const subjects: Record<string, string> = {
-  "application.received": "We hebben je autoaanmelding ontvangen",
-  "complaint.received": "Je klachtendossier is ontvangen",
-  "complaint.updated": "Je klachtendossier is bijgewerkt",
-  "payment.status_changed": "De betaalstatus van je dossier is bijgewerkt",
-  "bid.placed": "Je bod is opgeslagen",
-  "bid.outbid": "Je bent overboden",
-  "listing.published": "Er staat een nieuwe auto klaar",
-  "auction.outcome": "De biedronde is afgerond",
-};
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>'"]/g, (character) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;",
-  })[character] ?? character);
-}
+export type NotificationDeliveryItem = Omit<z.infer<typeof queuedNotificationSchema>, "status" | "payload"> & { payload: unknown };
 
 export async function deliverNotificationEmail(item: NotificationDeliveryItem, apiKey: string, from: string, admin: SupabaseClient) {
-  const subject = subjects[item.event_type] ?? "Er is een update in je dossier";
-  const payload = item.payload && typeof item.payload === "object" && !Array.isArray(item.payload)
-    ? item.payload as Record<string, unknown>
-    : {};
-  const listingId = typeof payload.listing_id === "string" && /^[0-9a-f-]{36}$/i.test(payload.listing_id)
-    ? payload.listing_id
-    : null;
-  const portalPath = item.event_type.startsWith("complaint")
-    ? "/mijn-aanvraag"
-    : listingId
-      ? `/dealer/aanbod/${listingId}`
-      : "/dealer";
-  const portalUrl = new URL(portalPath, getAppUrl()).toString();
-  const html = item.event_type === "bid.outbid"
-    ? `<h1>Je bent overboden</h1><p>Een andere garage heeft een hoger bod geplaatst op een auto waarop jouw bedrijf heeft geboden.</p><p>Wil je nog meebieden? Bekijk het actuele hoogste bod en de resterende tijd in het dealerportaal.</p><p><a href="${escapeHtml(portalUrl)}">Bekijk de auto en bied opnieuw</a></p><p>Deze melding is geen toewijzing of koopovereenkomst.</p>`
-    : `<p>${escapeHtml(subject)}.</p><p><a href="${escapeHtml(portalUrl)}">Open het beveiligde dossier</a> voor de actuele status.</p><p>Reageer niet met wachtwoorden, bankgegevens of identiteitsdocumenten.</p>`;
+  if (item.event_type === "application.received" && (item.entity_type !== "application" || item.idempotency_key !== `application.received:${item.entity_id}`)) {
+    throw new Error("application_confirmation_invalid");
+  }
+  await waitForResendSlot();
   const content = item.event_type === "application.received"
-    ? await loadApplicationConfirmationEmail(admin, item.entity_id, item.payload)
+    ? await loadApplicationConfirmationEmail(admin, item.entity_id, item.payload, item.recipient)
     : item.event_type === "listing.published"
-      ? await loadDealerListingEmail(admin, { ...item, payload: item.payload })
-      : { subject, html };
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": item.idempotency_key,
-    },
-    body: JSON.stringify({
-      from,
-      to: [item.recipient],
-      ...content,
-      reply_to: "info@thijskooptuwauto.nl",
-    }),
-    signal: AbortSignal.timeout(8_000),
+      ? await loadDealerListingEmail(admin, item)
+      : await loadNotificationContent(admin, item);
+  await sendResendEmail(apiKey, item.idempotency_key, {
+    from, to: [item.recipient], ...content, reply_to: "info@thijskooptuwauto.nl",
   });
-  if (!response.ok) throw new Error(`resend_status_${response.status}`);
 }
 
 export async function runOutboxBatch(limit = 25) {
   const config = getOperationsConfig();
-  if (!config.deliveryEnabled) throw new Error("Outboxbezorging staat uit.");
+  if (!config.deliveryEnabled || !config.deliveryStartedAt) throw new Error("outbox_delivery_disabled");
   const admin = createAdminClient();
   const workerId = randomUUID();
+  const batchLimit = Number.isFinite(limit) ? Math.min(25, Math.max(1, Math.trunc(limit))) : 25;
+  const dueAt = new Date().toISOString();
+  const stopAt = Date.now() + 230_000;
   const { data: runId, error: runError } = await admin.rpc("start_operation_run", { p_operation_type: "outbox_delivery", p_worker_id: workerId });
-  if (runError || !runId) throw new Error("Operationele run kon niet worden gestart.");
+  if (runError || !runId) throw new Error("outbox_run_unavailable");
   let processed = 0;
   let failed = 0;
+  let cancelled = 0;
   try {
-    const { data, error } = await admin.rpc("claim_notification_batch", { p_worker_id: workerId, p_limit: Math.min(50, Math.max(1, limit)) });
-    if (error) throw error;
-    const parsed = batchSchema.safeParse(data);
-    if (!parsed.success) throw new Error("Ongeldige outboxbatch ontvangen.");
-    for (const item of parsed.data) {
+    // Recovery is forward-only too: historical processing rows must not become eligible.
+    const { error: recoveryError } = await admin.from("notification_outbox")
+      .update({ status: "failed", locked_at: null, locked_by: null, last_error: "worker_lease_expired", next_attempt_at: dueAt })
+      .eq("status", "processing").lt("locked_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
+      .gte("created_at", config.deliveryStartedAt);
+    if (recoveryError) throw new Error("outbox_recovery_failed");
+    const { data, error } = await admin.from("notification_outbox").select(`${notificationColumns},created_at`)
+      .in("status", ["pending", "failed"]).lte("next_attempt_at", dueAt).lt("attempt_count", 8)
+      .gte("created_at", config.deliveryStartedAt).order("created_at", { ascending: true }).order("id", { ascending: true }).limit(batchLimit);
+    if (error) throw new Error("outbox_batch_unavailable");
+    const parsed = z.array(queuedNotificationSchema.extend({ status: z.enum(["pending", "failed"]), created_at: z.string().datetime({ offset: true }) })).safeParse(data);
+    if (!parsed.success || parsed.data.some(item => Date.parse(item.created_at) < Date.parse(config.deliveryStartedAt!))) throw new Error("outbox_invalid_batch");
+    for (const row of parsed.data) {
+      if (Date.now() >= stopAt) break;
+      // Claim immediately before delivery, rather than leaving an entire batch leased during IO.
+      const item = await claimNotification(admin, row, workerId, dueAt, config.deliveryStartedAt);
+      if (!item) continue;
       let sent = false;
-      let deliveryError: string | null = null;
+      let failure: string | null = null;
       try {
-        await deliverNotificationEmail(item, config.resendApiKey, config.resendFromEmail, admin);
+        await deliverNotificationEmail({ ...item, payload: item.payload }, config.resendApiKey, config.resendFromEmail, admin);
         sent = true;
       } catch (error) {
-        failed += 1;
-        deliveryError = error instanceof Error ? error.message.slice(0, 200) : "delivery_failed";
+        failure = safeDeliveryError(error);
       }
-      const { error: completionError } = await admin.rpc("complete_notification_delivery", {
-        p_notification_id: item.id,
-        p_worker_id: workerId,
-        p_sent: sent,
-        p_error: deliveryError,
-      });
-      if (completionError) throw completionError;
+      await completeNotification(admin, item.id, workerId, sent, failure);
       processed += 1;
+      if (!sent) {
+        if (isPermanentDeliveryFailure(failure)) cancelled += 1;
+        else failed += 1;
+      }
     }
     const { error: finishError } = await admin.rpc("finish_operation_run", {
-      p_run_id: runId,
-      p_status: failed ? "completed_with_errors" : "completed",
-      p_processed: processed,
-      p_failed: failed,
-      p_details: { delivery: "resend", batchLimit: limit },
+      p_run_id: runId, p_status: failed ? "completed_with_errors" : "completed", p_processed: processed, p_failed: failed,
+      p_details: { delivery: "resend", batchLimit, cancelled, forwardOnly: true },
     });
-    if (finishError) throw finishError;
-    return { processed, failed };
+    if (finishError) throw new Error("outbox_completion_failed");
+    return { processed, failed, cancelled };
   } catch (error) {
     await admin.rpc("finish_operation_run", {
-      p_run_id: runId,
-      p_status: "failed",
-      p_processed: processed,
-      p_failed: failed,
-      p_details: { error: error instanceof Error ? error.message.slice(0, 200) : "unknown" },
+      p_run_id: runId, p_status: "failed", p_processed: processed, p_failed: failed,
+      p_details: { error: safeDeliveryError(error), cancelled },
     });
     throw error;
   }

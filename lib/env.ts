@@ -18,6 +18,7 @@ type PaymentSimulatorConfig = {
 type OperationsConfig = {
   jobSecret: string;
   deliveryEnabled: boolean;
+  deliveryStartedAt: string | null;
   resendApiKey: string;
   resendFromEmail: string;
 };
@@ -71,10 +72,14 @@ export function getOperationsConfig(): OperationsConfig {
   const jobSecret = process.env.OPERATIONS_JOB_SECRET;
   if (!jobSecret || jobSecret.length < 32) throw new Error("OPERATIONS_JOB_SECRET moet minimaal 32 tekens bevatten.");
   const deliveryEnabled = process.env.OUTBOX_DELIVERY_ENABLED === "true";
+  const startedAt = process.env.OUTBOX_DELIVERY_STARTED_AT;
+  const deliveryStartedAt = startedAt && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(startedAt) && Number.isFinite(Date.parse(startedAt))
+    ? new Date(startedAt).toISOString() : null;
+  if (deliveryEnabled && !deliveryStartedAt) throw new Error("Outboxbezorging vereist OUTBOX_DELIVERY_STARTED_AT in UTC.");
   const resendApiKey = process.env.RESEND_API_KEY ?? "";
   const resendFromEmail = getEmailSender();
   if (deliveryEnabled && !resendApiKey) {
     throw new Error("Outboxbezorging vereist RESEND_API_KEY.");
   }
-  return { jobSecret, deliveryEnabled, resendApiKey, resendFromEmail };
+  return { jobSecret, deliveryEnabled, deliveryStartedAt, resendApiKey, resendFromEmail };
 }
