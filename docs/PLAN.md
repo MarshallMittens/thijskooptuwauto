@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Compacte status in het aanvraagdossier — 29 november 2026
+
+- [x] Het statusblok rekt niet langer mee met de hoogte van het kenteken en de voertuigtekst. Alleen de statusdiv krijgt self-start; kleur, tekst en bestaande witruimte blijven behouden.
+- [x] Achttien Chrome-/WebKit-controles op 320, 768 en 1280 pixels bevestigen natuurlijke hoogte, langere tekst, kleuren en geen horizontale overflow. Status Nieuw is op desktop 48 pixels hoog in plaats van 84,8. De tijdelijke proefroute is verwijderd.
+- [x] Lint, TypeScript, alle 131 unit-tests, repositorycontrole en productiebouw slagen voor de afzonderlijke publicatieboom.
+- Database- en Auth/Storage-ketentests zijn overgeslagen: Docker is niet actief en deze wijziging raakt uitsluitend de uitlijning.
+
 ## Dealeraanmeldingen afhandelen — 29 november 2026
 
 - [x] De bedrijvenpagina opent met alleen aanmeldingen die op controle wachten. Goedkeuren en Weigeren gebruiken de bestaande toegangsactie; na een geslaagde serveractie verdwijnt de aanmelding direct uit de wachtlijst en worden de aantallen opnieuw geladen.
