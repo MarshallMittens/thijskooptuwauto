@@ -1,5 +1,11 @@
 # Beveiligingsmodel
 
+## Afgeschermde foto in de dealermail — 29 november 2026
+
+De bestaande staffcontrole en transactionele goedkeur-RPC blijven leidend. Alleen een bevestigde nieuwe publicatie plant de interne server-only verzender. De service-role wordt begrensd tot de listing uit dat resultaat; er komt geen publiek verzendendpoint bij. De bestaande outbox en lease-afrondfunctie blijven de bron van verzendstatus en idempotentie.
+
+Vóór een download controleert de inhoudsloader het meldingstype, de listing-ID, de bedrijf-ID uit de database-idempotentiesleutel, de actuele goedkeuring en hetzelfde bedrijfsadres. Publicatie, goedkeurregistratie, actieve biedronde en afwezigheid van archief/verkoop zijn verplicht. Alleen een approved, niet verwijderde foto van dezelfde aanvraag en revisie wordt gedownload. Na downloaden en beeldverwerking worden listing, aanvraag, bedrijf, geselecteerde foto en biedronde opnieuw gecontroleerd. Intrekking tijdens de verwerking blokkeert zo alsnog de bijlage. De JPEG wordt begrensd, opnieuw gecodeerd en zonder bronmetadata als CID opgenomen. Verkopercontact, interne notities, andere bieders, opslagpaden en signed URLs staan niet in de mail. Schema, RLS, grants en rollen veranderen niet.
+
 ## Dealergoedkeuring zonder relatiemarkering — 29 november 2026
 
 De wachtlijst en statusfilters zijn uitsluitend weergavekeuzes. Goedkeuren en weigeren gebruiken de bestaande serveractie met admincontrole en databaseautorisatie; operators krijgen geen actieknoppen. Alleen een geslaagde statuswijziging verwijdert de aanmelding uit de wachtlijst. Platformaffiliatie, bestaande markeringen en de onafhankelijke klachtbeoordeling worden niet gewijzigd. Er zijn geen schema-, RLS- of rollenwijzigingen.

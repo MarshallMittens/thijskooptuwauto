@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAppUrl } from "@/lib/config/app-url";
 import { getOperationsConfig } from "@/lib/env";
 import { loadApplicationConfirmationEmail } from "@/lib/email/application-confirmation-content";
+import { loadDealerListingEmail } from "@/lib/email/dealer-listing-content";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const itemSchema = z.object({
@@ -21,6 +22,7 @@ const itemSchema = z.object({
 });
 
 const batchSchema = z.array(itemSchema);
+export type NotificationDeliveryItem = z.infer<typeof itemSchema>;
 
 const subjects: Record<string, string> = {
   "application.received": "We hebben je autoaanmelding ontvangen",
@@ -39,7 +41,7 @@ function escapeHtml(value: string) {
   })[character] ?? character);
 }
 
-async function deliver(item: z.infer<typeof itemSchema>, apiKey: string, from: string, admin: SupabaseClient) {
+export async function deliverNotificationEmail(item: NotificationDeliveryItem, apiKey: string, from: string, admin: SupabaseClient) {
   const subject = subjects[item.event_type] ?? "Er is een update in je dossier";
   const payload = item.payload && typeof item.payload === "object" && !Array.isArray(item.payload)
     ? item.payload as Record<string, unknown>
@@ -58,7 +60,9 @@ async function deliver(item: z.infer<typeof itemSchema>, apiKey: string, from: s
     : `<p>${escapeHtml(subject)}.</p><p><a href="${escapeHtml(portalUrl)}">Open het beveiligde dossier</a> voor de actuele status.</p><p>Reageer niet met wachtwoorden, bankgegevens of identiteitsdocumenten.</p>`;
   const content = item.event_type === "application.received"
     ? await loadApplicationConfirmationEmail(admin, item.entity_id, item.payload)
-    : { subject, html };
+    : item.event_type === "listing.published"
+      ? await loadDealerListingEmail(admin, { ...item, payload: item.payload })
+      : { subject, html };
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -95,7 +99,7 @@ export async function runOutboxBatch(limit = 25) {
       let sent = false;
       let deliveryError: string | null = null;
       try {
-        await deliver(item, config.resendApiKey, config.resendFromEmail, admin);
+        await deliverNotificationEmail(item, config.resendApiKey, config.resendFromEmail, admin);
         sent = true;
       } catch (error) {
         failed += 1;

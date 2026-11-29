@@ -1,5 +1,11 @@
 # Ontwerpkeuzes en open punten
 
+## Beschikbaarheidsmail volgt de goedkeuring — 29 november 2026
+
+Op verzoek krijgen goedgekeurde garages een mail met foto zodra Thijs de aanvraag accepteert en aanbiedt. De bestaande transactionele publicatie maakt de meldingen; uitsluitend created=true van admin_approve_and_publish_application start een gerichte achtergrondpoging. Herhaald goedkeuren maakt geen extra verzending. De algemene wachtrij wordt hiervoor niet geactiveerd. Het goedkeurresultaat blijft geldig bij een mailstoring.
+
+De foto wordt als CID-bijlage opgenomen vanuit de goedgekeurde publicatierevisie. Dat voorkomt openbare privéfoto's en fotolinks die verlopen voordat de dealer de mail opent. De mail noemt een vaste sluitingstijd in Nederlandse tijd, geen nieuwe termijn van 24 uur vanaf ontvangst.
+
 ## Goedkeuren maakt een dealer direct koper — 29 november 2026
 
 Nieuwe aanmeldingen worden afgehandeld met Goedkeuren of Weigeren en verdwijnen na succes uit de standaardwachtlijst. De bestaande status approved geeft al toegang tot het koperportaal en bieden; weigeren gebruikt de bestaande blokkadestatus. Statusfilters houden accountbeheer bereikbaar. De relatiekolom vervalt uit deze goedkeurflow. Platformaffiliatie blijft een afzonderlijk intern gegeven voor belangenconflicten en wordt niet automatisch aan alle kopers toegekend.
