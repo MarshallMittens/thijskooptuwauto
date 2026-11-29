@@ -4,7 +4,7 @@
 
 Op verzoek krijgen goedgekeurde garages een mail met foto zodra Thijs de aanvraag accepteert en aanbiedt. De bestaande transactionele publicatie maakt de meldingen; uitsluitend created=true van admin_approve_and_publish_application start een gerichte achtergrondpoging. Herhaald goedkeuren maakt geen extra verzending. De algemene wachtrij wordt hiervoor niet geactiveerd. Het goedkeurresultaat blijft geldig bij een mailstoring.
 
-De foto wordt als CID-bijlage opgenomen vanuit de goedgekeurde publicatierevisie. Dat voorkomt openbare privéfoto's en fotolinks die verlopen voordat de dealer de mail opent. De mail noemt een vaste sluitingstijd in Nederlandse tijd, geen nieuwe termijn van 24 uur vanaf ontvangst.
+De foto wordt als CID-bijlage opgenomen vanuit de goedgekeurde publicatierevisie. Dat voorkomt openbare privéfoto's en fotolinks die verlopen voordat de dealer de mail opent. Na de testmail is de weergave op verzoek beperkt tot maximaal 320 pixels breed, gecentreerd en zonder bijsnijden. De eerste goedgekeurde, niet verwijderde foto van dezelfde aanvraag en revisie is de bron; de illustratie uit de fictieve testmail is geen terugval voor echte aanvragen. De mail noemt een vaste sluitingstijd in Nederlandse tijd, geen nieuwe termijn van 24 uur vanaf ontvangst.
 
 ## Goedkeuren maakt een dealer direct koper — 29 november 2026
 

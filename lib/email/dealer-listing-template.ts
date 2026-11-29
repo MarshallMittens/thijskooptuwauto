@@ -76,7 +76,7 @@ export function buildDealerListingEmail(details: DealerListingEmailDetails, appU
         <h1 style="margin:0 0 16px;font-size:28px;line-height:1.2;letter-spacing:-0.5px">Deze auto is beschikbaar</h1>
         <p style="margin:0">${announcement}</p>
       </td></tr>
-      <tr><td><img src="cid:${DEALER_LISTING_PHOTO_CID}" alt="Foto van ${escapeHtml(vehicleTitle)}" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0"></td></tr>
+      <tr><td align="center" style="padding:0 24px"><img src="cid:${DEALER_LISTING_PHOTO_CID}" alt="Foto van ${escapeHtml(vehicleTitle)}" width="320" style="display:block;width:100%;max-width:320px;height:auto;border:0;border-radius:8px"></td></tr>
       <tr><td style="padding:24px;font-size:16px;line-height:1.7">
         <h2 style="margin:0 0 16px;font-size:24px;line-height:1.3;overflow-wrap:anywhere">${escapeHtml(vehicleTitle)}</h2>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;border:2px solid #111111;border-radius:8px;background-color:#f9cf00"><tr>

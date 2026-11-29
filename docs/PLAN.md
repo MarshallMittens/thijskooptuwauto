@@ -2,14 +2,15 @@
 
 ## Dealermail na goedkeuren en aanbieden — 29 november 2026
 
+- [x] Na de ontvangen testmail is de aanvraagfoto gecentreerd en verkleind tot maximaal 320 pixels breed met behoud van verhoudingen. De echte mail blijft de eerste goedgekeurde, niet verwijderde foto van dezelfde aanvraag en publicatierevisie gebruiken; de voorbeeldfoto hoort uitsluitend bij de fictieve testmail.
 - [x] Een nieuwe dealermail toont de huisstijl, goedkeuring door Thijs, een foto, autogegevens, geel kenteken, Amsterdamse sluitingstijd en een knop naar het dealerportaal. HTML en een tekstalternatief gebruiken dezelfde feiten.
 - [x] Alleen een geslaagde nieuwe publicatie via Akkoord en aanbieden start na de respons een gerichte verzendpoging. Een dubbele goedkeuring, geweigerde actie of gewone aanmelding start die niet. De bestaande publicatietrigger maakt één duurzame melding per goedgekeurde garage.
 - [x] De gerichte verzender claimt alleen meldingen van deze listing met de bestaande leasevelden, pogingsteller en idempotentiesleutel. Andere meldingen en de oude wachtrij blijven ongemoeid. Een mailfout draait de goedkeuring niet terug; de duurzame outbox bewaart herstelbare fouten.
 - [x] De mail gebruikt gepubliceerde revisiegegevens en uitsluitend een goedgekeurde, niet verwijderde foto van die revisie. Toegang en actuele beschikbaarheid worden vóór fotodownload en direct na de beeldverwerking opnieuw gecontroleerd. De foto wordt als verkleinde JPEG zonder metadata in de mail opgenomen, zonder openbare Storage- of tijdelijke fotolink.
-- [x] De afzonderlijke publicatieboom slaagt voor lint, TypeScript, alle 217 unit-tests en productiebouw. Vier offline Chrome-/WebKit-voorbeelden op 390 en 800 pixels tonen foto, logo, kenteken en dealerknop zonder horizontale overflow.
+- [x] De afzonderlijke publicatieboom slaagt voor lint, TypeScript, alle 217 unit-tests en productiebouw. Zes offline Chrome-/WebKit-voorbeelden op 320, 390 en 800 pixels bevestigen dat de foto maximaal 320 pixels breed, gecentreerd en niet bijgesneden is; logo, kenteken en dealerknop blijven zichtbaar zonder horizontale overflow.
 - [x] De vijf bestaande SQL-suites voor goedkeuring/foto’s, publicatie/bieden, leases, archief en verkoop slagen met 260 controles in geïsoleerd PGlite.
 - Docker-databasetests en echte Supabase Auth/Storage-/SMTP-ketentests zijn niet uitgevoerd: Docker is niet actief. De SQL-proef reconstrueert die basisschema’s en gebruikt geen productiegegevens.
-- De Resend-domeinverificatie is nog niet afgerond; er zijn geen echte dealermails verzonden. De algemene outboxschakelaar en planning veranderen niet.
+- Resend heeft de klant- en dealertestmail geaccepteerd en de eigenaar heeft de ontvangst bevestigd. Beide gebruikten fictieve gegevens; er zijn geen aanvragen aangemaakt of mails naar echte dealers verstuurd. De algemene outboxschakelaar en planning veranderen niet.
 
 ## Compacte status in het aanvraagdossier — 29 november 2026
 
