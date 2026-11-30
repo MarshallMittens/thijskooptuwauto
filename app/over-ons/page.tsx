@@ -70,7 +70,7 @@ export default function AboutPage() {
           ))}
         </ol>
         <div className="mt-8 flex flex-wrap gap-5">
-          <Link href="/auto-aanmelden" className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-6 py-3 font-bold text-white">Start je autoaanmelding <ArrowRight className="size-4" aria-hidden="true" /></Link>
+          <Link href="/auto-aanmelden" className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-6 py-3 font-bold text-white">Start uw taxatie <ArrowRight className="size-4" aria-hidden="true" /></Link>
           <Link href="/hoe-werkt-het" className="inline-flex items-center font-bold text-[#a64b00] hover:underline">Bekijk het volledige proces</Link>
         </div>
       </section>
