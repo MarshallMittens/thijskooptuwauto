@@ -214,3 +214,5 @@ Wachtwoordherstel gebruikt de beveiligde e-mailroute; een wachtwoordwijziging tr
 - Juridische bewaartermijnen bepalen de uiteindelijke automatische verwijderregels.
 
 Wachtwoordwijziging en het opvragen van een extra verificatiecode vereisen de bestaande geverifieerde sessie. De nonce wordt alleen aan Supabase Auth doorgegeven; de clientstatus bepaalt geen autorisatie en de provider blijft de verificatie uitvoeren. Foutdiagnostiek bevat uitsluitend een willekeurige referentie, HTTP-status en toegestane foutcode; geen onbewerkte fouttekst, wachtwoord, OTP, e-mailadres of token. Er wijzigen geen rollen, grants, RLS of gehoste Auth-beveiligingsinstellingen.
+
+De wachtwoordherstelfoutcode en eventuele reden zijn vertaald via een vaste allowlist van bekende Auth-codes en drie bekende redenen voor een zwak wachtwoord. De browser ontvangt geen onbewerkte providerfout. Een technische storing of rate limit krijgt een willekeurige referentie en minimale operationele diagnostiek zonder persoonsgegevens. De nieuwe melding is geen bevestiging van een geslaagde wijziging; accountbeveiliging en wachtwoordbeleid blijven ongewijzigd.
