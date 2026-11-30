@@ -71,7 +71,7 @@ describe("wachtwoord wijzigen", () => {
     expect(mocks.reauthenticate).not.toHaveBeenCalled();
     const request = new FormData(); request.set("intent", "send-code");
     const sent = await updatePassword(needsCode, request);
-    expect(sent).toMatchObject({ needsCode: true, message: expect.stringContaining("verstuurd") });
+    expect(sent).toMatchObject({ needsCode: true, message: expect.stringContaining("aangevraagd") });
     expect(mocks.reauthenticate).toHaveBeenCalledOnce();
     expect(mocks.updateUser).toHaveBeenCalledOnce();
     expect((await updatePassword(sent, form())).needsCode).toBe(true);
@@ -85,7 +85,7 @@ describe("wachtwoord wijzigen", () => {
     mocks.reauthenticate.mockResolvedValue({ error: { code: "over_email_send_rate_limit", status: 429 } });
     const request = new FormData(); request.set("intent", "send-code");
     const result = await updatePassword({ needsCode: true }, request);
-    expect(result).toMatchObject({ needsCode: true, error: expect.stringContaining("te veel") });
+    expect(result).toMatchObject({ needsCode: true, error: expect.stringContaining("limiet"), errorCode: "over_email_send_rate_limit", errorReference: expect.stringMatching(/^[a-f0-9]{8}$/) });
     expect(result.message).toBeUndefined();
   });
   it("logs only a safe diagnostic reference for unexpected provider errors", async () => {
@@ -93,11 +93,25 @@ describe("wachtwoord wijzigen", () => {
     try {
       mocks.updateUser.mockResolvedValue({ error: { code: "unexpected_failure", status: 500, message: "private-token" } });
       const result = await updatePassword({}, form());
-      expect(result.error).toMatch(/Foutreferentie: [a-f0-9]{8}/);
-      expect(logger).toHaveBeenCalledWith("auth.password_update_failed", { code: "unexpected_failure", status: 500, reference: expect.stringMatching(/^[a-f0-9]{8}$/) });
+      expect(result.errorReference).toMatch(/^[a-f0-9]{8}$/);
+      expect(result.errorCode).toBe("unexpected_failure");
+      expect(logger).toHaveBeenCalledWith("auth.password_update_failed", { code: "unexpected_failure", status: 500, operation: "update", reference: result.errorReference });
       expect(JSON.stringify(logger.mock.calls)).not.toContain("private-token");
       expect(JSON.stringify(logger.mock.calls)).not.toContain("Uniek-fictief-test-2026!");
       expect(mocks.redirect).not.toHaveBeenCalled();
     } finally { logger.mockRestore(); }
+  });
+  it("passes only documented weak-password reasons into a specific Dutch message", async () => {
+    mocks.updateUser.mockResolvedValue({ error: { code: "weak_password", reasons: ["length", "characters", "pwned", "private-reason"], message: "private-message" } });
+    const result = await updatePassword({}, form());
+    expect(result.error).toContain("te kort");
+    expect(result.error).toContain("tekencombinatie");
+    expect(result.error).toContain("datalek");
+    expect(result.errorCode).toBe("weak_password");
+    expect(JSON.stringify(result)).not.toContain("private-");
+  });
+  it("allows a new verification code rather than restarting recovery for an expired submitted OTP", async () => {
+    mocks.updateUser.mockResolvedValue({ error: { code: "otp_expired", status: 403 } });
+    expect(await updatePassword({ needsCode: true }, form(undefined, undefined, "123456"))).toMatchObject({ needsCode: true, errorCode: "otp_expired", error: expect.stringContaining("verlopen") });
   });
 });

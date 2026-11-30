@@ -49,7 +49,7 @@ export function PasswordRecoveryForm({ mode }: { mode: "request" | "update" }) {
           {state.needsCode && !state.needsNewLink && <div className="space-y-3 rounded-xl border border-orange-200 bg-orange-50/40 p-4"><p className="text-sm font-bold">Extra verificatie</p><p className="text-sm text-slate-600">Vraag een code aan en vul deze samen met je nieuwe wachtwoord in. Je hoeft je oude wachtwoord niet op te geven.</p><div className="space-y-2"><Label htmlFor="password-nonce">Verificatiecode</Label><Input id="password-nonce" name="nonce" type="text" inputMode="numeric" autoComplete="one-time-code" minLength={6} maxLength={10} required className="h-12" /></div></div>}
         </>
       )}
-      {state.error ? <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">{state.error}</p> : null}
+      {state.error ? <div className="space-y-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"><p className="font-semibold">{state.error}</p>{state.errorCode && <p className="break-all text-xs">Foutcode: <code>{state.errorCode}</code></p>}{state.errorReference && <p className="text-xs">Foutreferentie voor de beheerder: <strong className="font-mono">{state.errorReference}</strong></p>}</div> : null}
       {state.message ? <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900" role="status">{state.message}</p> : null}
       {state.needsNewLink && mode === "update" && <Link href="/wachtwoord-vergeten" className="block font-bold text-[#a64b00] underline">Nieuwe herstellink aanvragen</Link>}
       <Button type="submit" disabled={pending || (mode === "update" && state.needsNewLink)} className="h-12 w-full bg-[#f7941e] text-base font-bold text-[#090909] hover:bg-[#ffad45]">

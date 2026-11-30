@@ -14,10 +14,10 @@ import {
 import { getAppUrl } from "@/lib/config/app-url";
 import { authEmailFailureMessage, isUnknownRecoveryAccount } from "@/lib/email/auth-email-error";
 import { createClient } from "@/lib/supabase/server";
-import { classifyPasswordUpdateError } from "@/lib/auth/password-update-error";
+import { classifyPasswordUpdateError, type PasswordUpdateOperation } from "@/lib/auth/password-update-error";
 
 export type AuthActionState = { error?: string };
-export type PasswordRecoveryState = { error?: string; message?: string; needsCode?: boolean; needsNewLink?: boolean; passwordChanged?: boolean };
+export type PasswordRecoveryState = { error?: string; message?: string; needsCode?: boolean; needsNewLink?: boolean; passwordChanged?: boolean; errorCode?: string; errorReference?: string };
 
 export async function signIn(
   _previousState: AuthActionState,
@@ -101,15 +101,16 @@ export async function requestPasswordReset(
   };
 }
 
-function passwordUpdateFailure(error: unknown, needsCode = false): PasswordRecoveryState {
-  const failure = classifyPasswordUpdateError(error);
-  if (failure.kind === "reauthenticate") return { error: failure.message, needsCode: true };
-  if (failure.kind === "session") return { error: failure.message, needsNewLink: true };
-  if (failure.kind !== "unknown") return { error: failure.message, needsCode };
+function passwordUpdateFailure(error: unknown, needsCode = false, operation: PasswordUpdateOperation = "update", hasNonce = false): PasswordRecoveryState {
+  const failure = classifyPasswordUpdateError(error, { operation, hasNonce });
+  const base = { error: failure.message, errorCode: failure.code };
+  if (failure.kind === "reauthenticate") return { ...base, needsCode: true };
+  if (failure.kind === "session") return { ...base, needsNewLink: true };
+  if (failure.kind !== "unknown" && failure.kind !== "rate_limit") return { ...base, needsCode };
   const reference = randomUUID().slice(0, 8);
   // Never log a provider message, password, code from email, token or account identifier.
-  console.warn("auth.password_update_failed", { reference, code: failure.code, status: failure.status });
-  return { error: `${failure.message} Foutreferentie: ${reference}.`, needsCode };
+  console.warn("auth.password_update_failed", { reference, operation, code: failure.code, status: failure.status });
+  return { ...base, errorReference: reference, needsCode };
 }
 
 export async function updatePassword(
@@ -124,10 +125,10 @@ export async function updatePassword(
     try {
       const supabase = await createClient();
       const { error } = await supabase.auth.reauthenticate();
-      if (error) return passwordUpdateFailure(error, true);
-      return { needsCode: true, message: "Er is een verificatiecode verstuurd. Vul deze code en je nieuwe wachtwoord in." };
+      if (error) return passwordUpdateFailure(error, true, "send_code");
+      return { needsCode: true, message: "De verificatiecode is aangevraagd. Controleer je inbox en spammap. Vul de nieuwste code en je nieuwe wachtwoord in." };
     } catch (error) {
-      return passwordUpdateFailure(error, true);
+      return passwordUpdateFailure(error, true, "send_code");
     }
   }
 
@@ -152,9 +153,9 @@ export async function updatePassword(
       password: parsed.data.password,
       ...(nonce ? { nonce } : {}),
     });
-    if (error) return passwordUpdateFailure(error, needsCode);
+    if (error) return passwordUpdateFailure(error, needsCode, "update", Boolean(nonce));
   } catch (error) {
-    return passwordUpdateFailure(error, needsCode);
+    return passwordUpdateFailure(error, needsCode, "update", Boolean(nonce));
   }
 
   // A failure to revoke sessions must not be reported as a failed password save.
@@ -163,7 +164,7 @@ export async function updatePassword(
     const { error } = await supabase.auth.signOut({ scope: "global" });
     signedOut = !error;
     if (error) {
-      const failure = classifyPasswordUpdateError(error);
+      const failure = classifyPasswordUpdateError(error, { operation: "sign_out" });
       console.warn("auth.password_signout_failed", { code: failure.code, status: failure.status });
     }
   } catch {
