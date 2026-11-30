@@ -168,3 +168,21 @@ test("RDW-uitval laat handmatige invoer toe zonder contactgegevens op te slaan",
   await expect(page.getByRole("button", { name: "Aanvraag versturen", exact: true })).toBeDisabled();
   // Bewust geen klik op 'Aanvraag versturen': deze proef schrijft geen aanvraag weg.
 });
+
+test("het aangeleverde portret is zichtbaar op de bedankpagina en Over ons", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const url of ["/auto-aanmelden/bedankt", "/over-ons"]) {
+      // Geen referentie en geen POST: de proef maakt geen echte aanvraag aan.
+      await page.goto(url);
+      const portrait = page.getByRole("img", { name: "Portret met duim omhoog" });
+      await portrait.scrollIntoViewIfNeeded();
+      await expect(portrait).toBeVisible();
+      await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      if (url.includes("bedankt")) {
+        await expect(page.getByRole("heading", { name: "Thijs wil u persoonlijk bedanken." })).toBeVisible();
+      }
+    }
+  }
+});
