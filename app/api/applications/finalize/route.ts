@@ -16,6 +16,7 @@ const requestSchema = z.object({
   draftToken: z.string().regex(/^[0-9a-f]{64}$/),
   photoPaths: z.array(z.string().max(120)).min(1).max(MAX_PHOTOS),
   payload: applicationPayloadSchema,
+  termsAccepted: z.literal(true),
   website: z.string().max(0).optional().default(""),
 });
 
@@ -28,7 +29,8 @@ const resultSchema = z.object({
 export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Controleer de ingevulde gegevens." }, { status: 400 });
+    const missingAgreement = parsed.error.issues.some(issue => issue.path[0] === "termsAccepted");
+    return NextResponse.json({ error: missingAgreement ? "Ga eerst akkoord met de voorwaarden." : "Controleer de ingevulde gegevens." }, { status: 400 });
   }
 
   const actorKey = createRateLimitActorKey(request);
