@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Afgeschermde interne aanvraagmeldingen — 30 november 2026
+
+De ontvangerconfiguratie heeft RLS zonder gebruikerspolicies en geen rechten voor anon/authenticated. Service_role krijgt alleen SELECT; configuratie vereist de database-eigenaar. De private triggerfunctie is niet rechtstreeks uitvoerbaar. De inhoudsloader controleert event, entiteit, aanvraag-ID, payload en de ontvangergebonden idempotentiesleutel. De aangewezen ontvanger moet vóór én na het lezen nog ingeschakeld zijn. HTML wordt ge-escapet, onderwerpregels blijven één regel en ruwe fouten worden niet meegestuurd. De beheerlink verleent geen rechten: bestaande sessie-/staffcontrole blijft gelden. SQL-tests weigeren lezen/configureren en rechtstreeks enqueueën door gewone gebruikers; dubbele finalisatie blijft eenmaal per ontvanger.
+
 ## Versiegebonden aanvraagakkoord — 30 november 2026
 
 De browser stuurt alleen expliciet boolean akkoord en de getoonde versie. Zod weigert ontbrekende of verouderde versies vóór enige gegevensopslag. De server bouwt de voorwaardenmetadata zelf op uit de versie en exacte downloadtekst; meegegeven extra payloadvelden worden niet vertrouwd. De finalisatie-RPC behoudt service_role-controle, draft-tokencontrole, locks, validatie en idempotentie. Het bestaande auditlog krijgt atomisch versie, SHA256 en database-tijd. Privérechten/grants worden niet verruimd. Negatieve tests weigeren onjuiste rollen, versies en hashes; bestaande oude aanroepen blijven compatibel zonder een nieuw akkoord te suggereren. Het akkoord activeert geen betaling, marketing of bijzondere privacytoestemming.

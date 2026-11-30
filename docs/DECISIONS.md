@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Nieuwe aanvraag naar beide aangewezen beheermailboxen — 30 november 2026
+
+De eigenaar wil naast de klantbevestiging twee afzonderlijke interne meldingen. Een INSERT-trigger voor nieuwe submitted aanvragen legt deze atomisch vast. Ontvangeradressen worden door de database-eigenaar geconfigureerd en niet in Git opgeslagen; gewone gebruikers en de applicatieserver mogen geen adressen toevoegen. De bestaande vijfminutentaak verwerkt de berichten; een fout bij één ontvanger blokkeert de andere niet. De aanvraag wordt hierdoor niet automatisch aan dealers aangeboden. Alleen nieuwe aanvragen na inschakeling tellen mee.
+
 ## Algemene voorwaarden voor de bestaande dienstverlening — 30 november 2026
 
 De eigenaar vraagt een volledige tekst en toepassing bij indienen, en geeft KvK 53076559 op. De huidige gratis aanmelding en bemiddelingswerkwijze zijn leidend; er worden geen vaste kosten, betaalprovider of koopverplichting geïntroduceerd. Afzonderlijke betaalde opdrachten vereisen vooraf een prijsafspraak en volledige factuurgegevens. Het ontbrekende btw-identificatienummer en een niet-bevestigde andere juridische bedrijfsnaam worden niet afgeleid of verzonnen. Privacy is afzonderlijke informatie, geen verplichte toestemming voor marketing. Deze redactie is geen onafhankelijke juridische goedkeuring van betaald commercieel beleid.

@@ -1,5 +1,9 @@
 # Bouwplan en voortgang
 
+## Interne melding bij nieuwe aanvragen — 30 november 2026
+
+Iedere nieuwe ingediende aanvraag maakt in dezelfde transactie per ingeschakelde interne ontvanger één outboxbericht. De eigenaar heeft twee adressen aangewezen; configuratie staat buiten Git in een afgeschermde tabel. Geen backfill, geen melding bij gewone dossierupdates. De actieve vijfminutentaak verstuurt merk/model, kenteken, referentie en een beveiligde beheerlink, met afzonderlijke status, retry en provider-idempotentie per ontvanger. Geen klantcontactgegevens of openbare fotolinks in deze melding. Lint, TypeScript, 524 tests, build en 60 geïsoleerde SQL-controles slagen. Docker is niet actief; volledige Docker-ketentests zijn overgeslagen.
+
 ## Algemene voorwaarden bij indienen — 30 november 2026
 
 - Volledige voorwaarden voor de gratis aanmelding en bemiddeling, afzonderlijke koop/kosten/transport, bedenktijd, herroeping, aansprakelijkheid en klachten, met aparte privacyverklaring en het door de eigenaar verstrekte KvK-nummer 53076559. Onbekend btw-identificatienummer is niet verzonnen; offerte/factuurgegevens moeten vóór betaalde opdrachten worden verstrekt.

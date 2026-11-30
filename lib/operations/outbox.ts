@@ -7,6 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getOperationsConfig } from "@/lib/env";
 import { loadApplicationConfirmationEmail } from "@/lib/email/application-confirmation-content";
 import { loadDealerListingEmail } from "@/lib/email/dealer-listing-content";
+import { loadInternalApplicationEmail } from "@/lib/email/internal-application";
 import { loadNotificationContent } from "@/lib/email/notification-content";
 import { claimNotification, completeNotification, isPermanentDeliveryFailure, notificationColumns, queuedNotificationSchema, safeDeliveryError } from "@/lib/email/notification-queue";
 import { sendResendEmail, waitForResendSlot } from "@/lib/email/resend";
@@ -23,7 +24,9 @@ export async function deliverNotificationEmail(item: NotificationDeliveryItem, a
     ? await loadApplicationConfirmationEmail(admin, item.entity_id, item.payload, item.recipient)
     : item.event_type === "listing.published"
       ? await loadDealerListingEmail(admin, item)
-      : await loadNotificationContent(admin, item);
+      : item.event_type === "application.internal_received"
+        ? await loadInternalApplicationEmail(admin,item)
+        : await loadNotificationContent(admin, item);
   await sendResendEmail(apiKey, item.idempotency_key, {
     from, to: [item.recipient], ...content, reply_to: "info@thijskooptuwauto.nl",
   });
