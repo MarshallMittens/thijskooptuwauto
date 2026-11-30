@@ -113,6 +113,7 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
   await expect(page.getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
 
   await page.goto("/over-ons#klantervaringen");
+  await expect(page.getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
   await expect(page.getByRole("heading", { name: "Klanten over hun ervaring met Thijs." })).toBeVisible();
   await expect(page.locator("#klantervaringen").getByText("“Zeer vriendelijke man! Doet eerlijk zaken.”")).toBeVisible();
 });
