@@ -44,7 +44,7 @@ export function DealerListingGrid({ listings, archiveApplicationIds }: { listing
           <Field label="Aantal biedingen">{listing.bidCount}</Field>
           {listing.ownHighestBidCents !== null && <Field label="Hoogste bod van jouw bedrijf" wide>{formatEuroCents(listing.ownHighestBidCents)}</Field>}
         </dl>
-        <Link href={`/dealer/aanbod/${listing.id}`} className="mt-5 inline-block max-w-full font-bold text-[#a64b00] underline">Bekijk voertuig en bied mee</Link>
+        <Link href={`/dealer/aanbod/${listing.id}`} className="mt-5 inline-block max-w-full font-bold text-[#a64b00] underline">{listing.round.status === "active" ? "Bekijk voertuig en bied mee" : "Bekijk voertuig"}</Link>
       </div>
     </article>)}
   </div>;

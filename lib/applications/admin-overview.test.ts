@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ requireAdmin: vi.fn(), createClient: vi.fn(), from: vi.fn() }));
+const mocks = vi.hoisted(() => ({ requireAdmin: vi.fn(), createClient: vi.fn(), from: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth/dal", () => ({ requireAdmin: mocks.requireAdmin }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
@@ -25,7 +25,8 @@ describe("protected application workflow summaries", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     mocks.requireAdmin.mockResolvedValue({ isStaff: true });
-    mocks.createClient.mockResolvedValue({ from: mocks.from });
+    mocks.createClient.mockResolvedValue({ from: mocks.from, rpc: mocks.rpc });
+    mocks.rpc.mockResolvedValue({ data: [], error: null });
   });
 
   it("denies a non-staff caller before querying workflow tables", async () => {
@@ -42,11 +43,12 @@ describe("protected application workflow summaries", () => {
 
   it("uses the latest listing and round instead of an older failed auction", async () => {
     const listings = query({ data: [
-      { id: listingId, application_id: applicationId, status: "published" },
       { id: oldListingId, application_id: applicationId, status: "withdrawn" },
+      { id: listingId, application_id: applicationId, status: "published" },
     ], error: null });
     const deals = query({ data: [{ application_id: otherApplicationId, status: "completed" }], error: null });
     const rounds = query({ data: [
+      { listing_id: listingId, status: "cancelled", starts_at: "2026-11-28T12:00:00Z", ends_at: "2026-11-29T12:00:00Z", highest_bid_id: null, outcome_status: "cancelled" },
       { listing_id: listingId, status: "active", starts_at: "2026-11-28T11:00:00+00:00", ends_at: "2026-11-29T11:00:00+00:00", highest_bid_id: null, outcome_status: "pending" },
       { listing_id: listingId, status: "closed", starts_at: "2026-11-26T11:00:00Z", ends_at: "2026-11-27T11:00:00Z", highest_bid_id: bidId, outcome_status: "closed_with_winner" },
     ], error: null });
@@ -57,6 +59,21 @@ describe("protected application workflow summaries", () => {
     expect(result.byApplication.get(otherApplicationId)).toMatchObject({ listingStatus: null, dealStatus: "completed" });
     expect(rounds.in).toHaveBeenCalledWith("listing_id", [listingId]);
     expect(rounds.order).toHaveBeenCalledWith("created_at", { ascending: false });
+  });
+
+  it("uses the same active auction as the dedicated staff page even when historical table data has no matching published row", async () => {
+    mocks.rpc.mockResolvedValue({ data: [{ applicationId, listingId, roundId: bidId, startsAt: "2026-11-28T11:00:00Z", endsAt: "2026-11-29T11:00:00Z", bidCount: 1 }], error: null });
+    mocks.from.mockImplementation(() => query({ data: [], error: null }));
+    const result = await loadAdminApplicationWorkflow([applicationId]);
+    expect(mocks.rpc).toHaveBeenCalledWith("list_admin_active_auctions");
+    expect(result.ok).toBe(true);
+    expect(result.byApplication.get(applicationId)).toMatchObject({ listingStatus: "published", roundStatus: "active", confirmedActive: true, hasBids: true });
+  });
+
+  it("does not silently hide active auctions when the authoritative RPC fails", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: "read_failed" } });
+    mocks.from.mockImplementation(() => query({ data: [], error: null }));
+    expect((await loadAdminApplicationWorkflow([applicationId])).ok).toBe(false);
   });
 
   it("does not invent new-arrival categories when a protected read fails", async () => {

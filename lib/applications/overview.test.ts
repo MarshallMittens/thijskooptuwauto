@@ -12,6 +12,11 @@ describe("application overview business groups", () => {
   it("recognizes an actual active auction independently of application ready status", () => {
     expect(getApplicationOverviewStage(application, active, now)).toEqual({ group: "auction", label: "Bieden mogelijk" });
   });
+  it("keeps an RPC-confirmed active auction visible despite an inconsistent application status", () => {
+    expect(getApplicationOverviewStage({ status: "closed", soldAt: null }, { ...active, confirmedActive: true }, now)).toEqual({ group: "auction", label: "Veiling actief · status controleren" });
+    expect(getApplicationOverviewStage(application, { ...active, confirmedActive: true }, now)).toEqual({ group: "auction", label: "Bieden mogelijk" });
+    expect(getApplicationOverviewStage({ status: "closed", soldAt: "2026-11-28T11:30:00Z" }, { ...active, confirmedActive: true }, now).group).toBe("sold");
+  });
   it("labels a future round as planned", () => {
     expect(getApplicationOverviewStage(application, { ...active, startsAt: "2026-11-28T13:00:00Z" }, now).label).toBe("Veiling gepland");
   });

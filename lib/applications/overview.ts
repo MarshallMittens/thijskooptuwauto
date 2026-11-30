@@ -14,6 +14,7 @@ export type ApplicationWorkflow = {
   hasBids: boolean;
   outcomeStatus: string | null;
   dealStatus: string | null;
+  confirmedActive?: boolean;
 };
 
 export const emptyApplicationWorkflow: ApplicationWorkflow = {
@@ -27,6 +28,12 @@ export function getApplicationOverviewStage(
   now: number,
 ): { group: ApplicationOverviewGroup; label: string } {
   if (application.soldAt || workflow.dealStatus === "completed") return { group: "sold", label: "Verkocht" };
+  // A genuinely active auction must remain visible to staff, even if a legacy
+  // application/deal status is inconsistent. Never overwrite the stored status.
+  if (workflow.confirmedActive && workflow.endsAt !== null && Date.parse(workflow.endsAt) > now) {
+    const conflict = ["not_sold", "withdrawn"].includes(workflow.dealStatus ?? "") || ["closed", "withdrawn"].includes(application.status);
+    return { group: "auction", label: conflict ? "Veiling actief · status controleren" : "Bieden mogelijk" };
+  }
   if (["not_sold", "withdrawn"].includes(workflow.dealStatus ?? "") || ["closed", "withdrawn"].includes(application.status)) return { group: "not_sold", label: "Niet verkocht" };
   if (workflow.outcomeStatus === "disputed") return { group: "auction", label: "Afhandeling / geschil" };
   if (["discussing", "agreement_pending", "agreed"].includes(workflow.dealStatus ?? "")) return { group: "auction", label: "In afhandeling" };
