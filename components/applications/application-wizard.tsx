@@ -78,7 +78,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         if (parsed.vehicle) setVehicle({ ...parsed.vehicle, registration: normalizeRegistration(initialRegistration || parsed.vehicle.registration).slice(0, 6) });
         if (parsed.condition) {
           const customOptions = Array.isArray(parsed.condition.customOptions) ? parsed.condition.customOptions.filter((value): value is string => typeof value === "string").slice(0, MAX_CUSTOM_OPTIONS).map((value) => value.slice(0, MAX_CUSTOM_OPTION_LENGTH)) : [];
-          setCondition({ ...emptyCondition, ...parsed.condition, customOptions: customOptions.length ? customOptions : [""] });
+          setCondition({ ...emptyCondition, ...parsed.condition, transport: parsed.condition.transport === "laten ophalen" ? "" : parsed.condition.transport ?? "", customOptions: customOptions.length ? customOptions : [""] });
         }
         if (parsed.step && parsed.step >= 1 && parsed.step <= 4) setStep(parsed.step);
       } catch {
@@ -317,7 +317,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
             </QuestionCard>
 
             <QuestionCard icon={<ChevronRight />} title="Ophalen of brengen?" description="Geef je voorkeur aan. We stemmen de afspraak en eventuele transportkosten vooraf met je af.">
-              <ChoiceButtons label="Ophalen of brengen" value={condition.transport ?? ""} choices={[{ label: "Laten ophalen", value: "laten ophalen" }, { label: "Zelf brengen", value: "zelf brengen" }, { label: "Transport regelen (kosten in overleg)", value: "transport regelen (kosten in overleg)" }, { label: "In overleg", value: "in overleg" }]} onChange={(value) => setCondition({ ...condition, transport: value })} />
+              <ChoiceButtons label="Ophalen of brengen" value={condition.transport ?? ""} choices={[{ label: "Zelf brengen", value: "zelf brengen" }, { label: "Transport regelen (kosten in overleg)", value: "transport regelen (kosten in overleg)" }, { label: "In overleg", value: "in overleg" }]} onChange={(value) => setCondition({ ...condition, transport: value })} />
             </QuestionCard>
             <QuestionCard icon={<MessageSquare />} title="Nog iets dat we moeten weten?" description="Bijzonderheden die hierboven niet zijn genoemd">
               <TextField label="Overige opmerkingen (optioneel)" id="remarks" value={condition.remarks} placeholder="Typ hier je aanvullende informatie" onChange={(value) => setCondition({ ...condition, remarks: value })} />
