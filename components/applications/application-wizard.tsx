@@ -59,6 +59,8 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   const autoLookupStarted = useRef(false);
   const photoSelectionBusy = useRef(false);
   const photoFeedback = useRef<HTMLDivElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
   const preparingPhotos = photoPreparation !== "";
 
   useEffect(() => {
@@ -92,11 +94,25 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ step: Math.min(nextStep, 4), vehicle, condition }));
   }, [condition, vehicle]);
 
+  useEffect(() => {
+    if (!ready || previousStep.current === step) return;
+    const frame = window.requestAnimationFrame(() => {
+      const heading = stepHeading.current;
+      if (!heading) return;
+      previousStep.current = step;
+      heading.focus({ preventScroll: true });
+      const wizard = heading.closest(".application-wizard");
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+      const top = (wizard ?? heading).getBoundingClientRect().top + window.scrollY - headerHeight - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [ready, step]);
+
   const move = useCallback((nextStep: number) => {
     setError("");
     setStep(nextStep);
     persist(nextStep);
-    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [persist]);
 
   const lookupRegistration = useCallback(async (registrationInput?: string) => {
@@ -234,7 +250,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   return (
     <form onSubmit={submit} aria-busy={!ready || busy || preparingPhotos} className={`${kentekenFont.variable} application-wizard min-w-0 rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_70px_rgba(7,19,39,.08)] sm:p-8`} noValidate>
       <fieldset disabled={!ready} className="contents">
-      <div className="flex items-center justify-between gap-4"><div><p className="text-sm font-bold text-[#a64b00]">Stap {step} van 6</p><h2 className="mt-1 text-2xl font-black">{stepLabels[step - 1]}</h2></div><span className="text-sm text-slate-500">{Math.round((step / 6) * 100)}%</span></div>
+      <div className="flex items-center justify-between gap-4"><div><p className="text-sm font-bold text-[#a64b00]">Stap {step} van 6</p><h2 ref={stepHeading} tabIndex={-1} className="mt-1 text-2xl font-black focus:outline-none">{stepLabels[step - 1]}</h2></div><span className="text-sm text-slate-500">{Math.round((step / 6) * 100)}%</span></div>
       <Progress value={(step / 6) * 100} className="mt-4" aria-label={`Voortgang: stap ${step} van 6`} />
       <ol className="mt-5 hidden grid-cols-6 gap-2 text-center text-xs sm:grid">{stepLabels.map((label, index) => { const stepNumber = index + 1; const completed = stepNumber < step; const active = stepNumber === step; return <li key={label} className={active ? "font-bold text-[#a64b00]" : completed ? "font-semibold text-slate-700" : "text-slate-400"}><span className={`mx-auto mb-2 grid size-7 place-items-center rounded-full border transition-colors ${active ? "border-[#ff9418] bg-[#ff9418] text-black" : completed ? "border-[#a64b00] bg-[#a64b00] text-white" : "border-slate-200 bg-slate-50"}`}>{completed ? <Check className="size-4" aria-hidden="true" /> : stepNumber}</span>{label}</li>; })}</ol>
 

@@ -58,6 +58,14 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
   await expectNoHorizontalOverflow(page);
   await page.getByRole("button", { name: "Volgende", exact: true }).click();
   await expect(page.getByText("Stap 6 van 6", { exact: true })).toBeVisible();
+  const confirmationHeading = page.getByRole("heading", { name: "Bevestigen", exact: true });
+  await expect(confirmationHeading).toBeFocused();
+  await expect.poll(() => page.evaluate(() => {
+    const header = document.querySelector("header")!.getBoundingClientRect();
+    const wizard = document.querySelector(".application-wizard")!.getBoundingClientRect();
+    return wizard.top >= header.bottom - 1 && wizard.top <= header.bottom + 24;
+  })).toBe(true);
+
   await expect(page.getByRole("button", { name: "Aanvraag versturen", exact: true })).toBeEnabled();
   await expectNoHorizontalOverflow(page);
   expect(submissions).toBe(0);
