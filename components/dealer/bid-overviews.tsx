@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { formatEuroCents } from "@/lib/bids/amount";
+import { hasLiveDealerBidLink } from "@/lib/bids/offer-status";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
 
 type OwnBid = { id: string; listingId: string; registration: string; make: string | null; model: string | null; amountCents: number; highestBidCents: number | null; isHighest: boolean; createdAt: string; roundEndsAt: string; roundStatus: string };
 type HistoryBid = { id: string; amountCents: number; createdAt: string; isHighest: boolean; isOwnCompany: boolean };
 
 export function DealerBidsList({ bids }: { bids: OwnBid[] }) {
+  const observedAt = Date.now();
   return <ul aria-label="Mijn biedingen" className="mt-8 min-w-0 divide-y divide-slate-200 rounded-2xl border border-slate-200">
     {bids.map(bid => <li key={bid.id} className="grid min-w-0 gap-4 p-4 [overflow-wrap:anywhere] lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
-      <div className="min-w-0"><Link href={`/dealer/aanbod/${bid.listingId}`} className="inline-block max-w-full font-bold text-[#a64b00] underline">{bid.registration}</Link><p className="mt-1 text-sm text-slate-500">{bid.make} {bid.model}</p></div>
+      <div className="min-w-0">{hasLiveDealerBidLink(bid, observedAt) ? <Link href={`/dealer/aanbod/${bid.listingId}`} className="inline-block max-w-full font-bold text-[#a64b00] underline">{bid.registration}</Link> : <span className="font-bold">{bid.registration}</span>}<p className="mt-1 text-sm text-slate-500">{bid.make} {bid.model}</p></div>
       <dl className="grid min-w-0 grid-cols-1 gap-4 text-sm min-[400px]:grid-cols-2 xl:grid-cols-4">
         <Field label="Jouw bod"><span className="font-bold">{formatEuroCents(bid.amountCents)}</span>{bid.isHighest && <Highest />}</Field>
         <Field label="Hoogste bod">{bid.highestBidCents === null ? "—" : formatEuroCents(bid.highestBidCents)}</Field>
