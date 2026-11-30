@@ -33,6 +33,8 @@ enable_signup = true
 [auth.email]
 enable_signup = true
 enable_confirmations = true
+# Minimum interval between Auth emails to the same user (including recovery).
+max_frequency = "10s"
 
 [auth.email.template.confirmation]
 subject = "Bevestig je account bij Thijskooptuauto"
