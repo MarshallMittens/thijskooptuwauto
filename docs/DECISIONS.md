@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Hetzelfde kentekenfont in beide invoervelden — 30 november 2026
+
+Het aanmeldformulier gebruikte nog Impact-utilities die bovendien door de algemene `input { font: inherit; }`-regel werden overschreven. Homepage en aanmeldformulier delen nu één `next/font/local`-definitie van het bestaande `Kenteken.ttf` en de bestaande `.license-plate-text`-opmaak. De wizard houdt een eigen lettergrootte van 1.8rem zodat de letters binnen het 56 pixels hoge invoerveld passen. De fontvariabele is beperkt tot beide formulieren; de algemene inputreset en de kentekenweergave in de portalen wijzigen niet.
+
 ## Mailbezorging en herstel zijn één keten — 29 november 2026
 
 De eigenaar vraagt alle mailstromen werkend te maken. Directe bevestigingen en geplande retries gebruiken daarom dezelfde outboxlease, dezelfde actuele inhoud en dezelfde Resend-idempotentiesleutel. De worker wordt uitsluitend in Production ingeschakeld met een expliciete begindatum; bestaande oude testmeldingen worden niet met terugwerkende kracht bezorgd. Supabase plant iedere vijf minuten een beveiligde GET met een apart Vault-geheim. Vercel Hobby biedt onvoldoende frequente cronplanning, zodat een betaald abonnement hiervoor vermeden wordt.

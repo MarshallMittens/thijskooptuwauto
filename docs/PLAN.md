@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Kentekenlettertype in het aanmeldformulier — 30 november 2026
+
+- [x] Homepage en `/auto-aanmelden` laden dezelfde lokale fontdefinitie; ook rechtstreeks openen van het aanmeldformulier laadt het kentekenfont.
+- [x] Het aanmeldveld gebruikt de bestaande kentekenstijl die de algemene inputreset overschrijft, met de oorspronkelijke glyphdikte en een passende lettergrootte voor de bestaande veldhoogte.
+- Controle: repositoryscan, lint, TypeScript, alle 426 tests in 38 bestanden en productiebouw slagen met Node.js 22. De productie-CSS bevat de gedeelde kentekenstijl en de compacte wizardmaat. SQL-tests zijn overgeslagen omdat Docker niet beschikbaar is. De beheerde lokale browserpreview kon niet starten doordat de previewrunner Vite-vlaggen aan Next.js doorgeeft; de visuele controle gebeurt daarom na de bestaande automatische Vercel-publicatie.
+
 ## Volledige mailketen — 29 november 2026
 
 - Klantbevestigingen, biedbevestigingen en dealerfoto-mails delen dezelfde atomische lease en provider-idempotentie met de geplande hersteltaak. Een mailstoring draait een opgeslagen aanvraag of bod niet terug.

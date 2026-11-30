@@ -2,18 +2,11 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import localFont from "next/font/local";
 import { ArrowRight } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { formatRegistration, normalizeRegistration } from "@/lib/applications/schema";
-
-const kentekenFont = localFont({
-  src: "../../public/fonts/Kenteken.ttf",
-  display: "swap",
-  weight: "400",
-  variable: "--font-kenteken",
-});
+import { kentekenFont } from "@/lib/fonts";
 
 export function LicensePlateStart() {
   const router = useRouter();
