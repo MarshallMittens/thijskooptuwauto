@@ -21,6 +21,12 @@ Herstel: zet de job `thijs-mail-delivery-every-five-minutes` tijdelijk uit en/of
 
 Supabase Auth gebruikt afzonderlijk Resend SMTP (`smtp.resend.com:465`, gebruiker `resend`, sleutel als wachtwoord) met afzender `info@thijskooptuwauto.nl`, drie Nederlandse sjablonen en Site URL `https://www.thijskooptuwauto.nl`. Geheimen worden via afgeschermde invoer/doorgegeven geheugen ingesteld en niet in de repository opgeslagen. De bevestigingspagina gebruikt een expliciete POST zodat een e-mailscanner geen link verbruikt.
 
+### Wachttijd bij wachtwoordherstel
+
+Op verzoek van de eigenaar is het gewenste minimuminterval tien seconden per gebruiker. De lokale Auth-configuratie gebruikt `auth.email.max_frequency = "10s"`. Dit interval geldt ook voor andere Auth-mails; het is geen wachttijd voor de geldigheid van een herstellink. De live instelling moet afzonderlijk worden gezet in Supabase, via Authentication > Rate Limits, Minimum interval per user (Management API: `smtp_max_frequency: 10`). Een GitHub- of Vercel-uitrol wijzigt de hosted Auth-configuratie niet.
+
+Controleer in hetzelfde project de actuele Auth-logs van een geweigerde aanvraag en het projectbrede `rate_limit_email_sent` met de bestaande eigen SMTP-configuratie. Een 429 kan ook voortkomen uit het gedeelde mailquotum of de IP-limiet; tien seconden per gebruiker heft die niet op. Bij een te laag mailquotum moet de beheerder het begrensd aanpassen aan het verwachte gebruik en het bestaande Resend-abonnement. Schakel emailbevestiging, de eenmalige tokencontrole en overige misbruikbeveiliging niet uit. Gebruik geen globale `supabase config push` vanaf de lokale configuratie om dit op te lossen, omdat die andere hosted instellingen kan overschrijven. Controleer na de gerichte wijziging met twee eigen testaccounts dat een eerste aanvraag onafhankelijk werkt en herhaling na tien seconden mogelijk is. Hosted wijziging en dergelijke mailproeven zijn nog niet uitgevoerd vanuit ChatGPT.
+
 ## Factuurgegevens
 
 Fase 6 maakt uitsluitend geblokkeerde testrecords. Er is geen factuur-PDF, boekhoudkoppeling of fiscale aanname. Een echt document vereist eerst een besluit over vergoeding, betalende partij, btw, nummerreeks, juridische entiteit en correctieregels.
