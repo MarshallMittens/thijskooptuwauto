@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import {
   requestPasswordReset,
+  signOut,
   updatePassword,
   type PasswordRecoveryState,
 } from "@/app/auth/actions";
@@ -17,6 +18,15 @@ const initialState: PasswordRecoveryState = {};
 export function PasswordRecoveryForm({ mode }: { mode: "request" | "update" }) {
   const action = mode === "request" ? requestPasswordReset : updatePassword;
   const [state, formAction, pending] = useActionState(action, initialState);
+
+  if (mode === "update" && state.passwordChanged) {
+    return <div className="mt-8 space-y-4">
+      <p className="rounded-lg bg-emerald-50 p-4 text-emerald-900" role="status">{state.message}</p>
+      <p className="rounded-lg bg-amber-50 p-4 text-amber-900" role="alert">{state.error}</p>
+      <form action={signOut}><Button type="submit" className="h-12 w-full">Uitloggen</Button></form>
+      <Link href="/inloggen" className="block font-bold text-[#a64b00] underline">Naar inloggen</Link>
+    </div>;
+  }
 
   return (
     <form action={formAction} className="mt-8 space-y-5">
