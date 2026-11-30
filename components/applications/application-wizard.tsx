@@ -327,7 +327,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
         {step === 4 && <section aria-labelledby="step-4">
           <h3 id="step-4" className="text-xl font-bold">Laat je auto duidelijk zien</h3>
-          <p className="mt-2 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen aangesloten garages je auto beter beoordelen. Maak bij voorkeur de onderstaande beelden en voeg aparte detailfoto’s toe van schade. We gebruiken geen AI om schade of ontbrekende delen in foto’s aan te vullen.</p>
+          <p className="mt-2 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen aangesloten garages je auto beter beoordelen. Maak bij voorkeur de onderstaande beelden en voeg aparte detailfoto’s toe van schade.</p>
           <p className="mt-4 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]">Wees zo zorgvuldig mogelijk om misverstanden te voorkomen. Controleer je gegevens en voeg duidelijke foto’s toe die de huidige staat van je auto laten zien.</p>
           <div ref={photoFeedback} aria-live="polite">
             {photoPreparation && <p className="mt-4 flex items-center gap-2 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]" role="status"><LoaderCircle className="size-4 animate-spin" />{photoPreparation}</p>}
