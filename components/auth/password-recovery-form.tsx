@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 
 import {
   requestPasswordReset,
@@ -34,12 +35,14 @@ export function PasswordRecoveryForm({ mode }: { mode: "request" | "update" }) {
             <Label htmlFor="password-confirmation">Herhaal nieuw wachtwoord</Label>
             <Input id="password-confirmation" name="confirmation" type="password" autoComplete="new-password" minLength={12} maxLength={128} required className="h-12" />
           </div>
-          <p className="text-sm text-slate-500">Gebruik minimaal 12 tekens. Na wijzigen worden bestaande sessies afgemeld.</p>
+          <p className="text-sm text-slate-500">Gebruik een nieuw, uniek wachtwoord van minimaal 12 tekens, bij voorkeur met hoofdletters, kleine letters, cijfers en speciale tekens. Na wijzigen worden bestaande sessies afgemeld.</p>
+          {state.needsCode && !state.needsNewLink && <div className="space-y-3 rounded-xl border border-orange-200 bg-orange-50/40 p-4"><p className="text-sm font-bold">Extra verificatie</p><p className="text-sm text-slate-600">Vraag een code aan en vul deze samen met je nieuwe wachtwoord in. Je hoeft je oude wachtwoord niet op te geven.</p><Button type="submit" name="intent" value="send-code" formNoValidate variant="outline" disabled={pending} className="min-h-11 w-full">Verificatiecode aanvragen</Button><div className="space-y-2"><Label htmlFor="password-nonce">Verificatiecode</Label><Input id="password-nonce" name="nonce" type="text" inputMode="numeric" autoComplete="one-time-code" minLength={6} maxLength={10} required className="h-12" /></div></div>}
         </>
       )}
       {state.error ? <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">{state.error}</p> : null}
       {state.message ? <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900" role="status">{state.message}</p> : null}
-      <Button type="submit" disabled={pending} className="h-12 w-full bg-[#f7941e] text-base font-bold text-[#090909] hover:bg-[#ffad45]">
+      {state.needsNewLink && mode === "update" && <Link href="/wachtwoord-vergeten" className="block font-bold text-[#a64b00] underline">Nieuwe herstellink aanvragen</Link>}
+      <Button type="submit" disabled={pending || (mode === "update" && state.needsNewLink)} className="h-12 w-full bg-[#f7941e] text-base font-bold text-[#090909] hover:bg-[#ffad45]">
         {pending ? "Even geduld…" : mode === "request" ? "Herstellink aanvragen" : "Wachtwoord wijzigen"}
       </Button>
     </form>

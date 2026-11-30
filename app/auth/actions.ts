@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 
 import { getAccessContext, requireUser } from "@/lib/auth/dal";
@@ -13,9 +14,10 @@ import {
 import { getAppUrl } from "@/lib/config/app-url";
 import { authEmailFailureMessage, isUnknownRecoveryAccount } from "@/lib/email/auth-email-error";
 import { createClient } from "@/lib/supabase/server";
+import { classifyPasswordUpdateError } from "@/lib/auth/password-update-error";
 
 export type AuthActionState = { error?: string };
-export type PasswordRecoveryState = { error?: string; message?: string };
+export type PasswordRecoveryState = { error?: string; message?: string; needsCode?: boolean; needsNewLink?: boolean };
 
 export async function signIn(
   _previousState: AuthActionState,
@@ -99,23 +101,60 @@ export async function requestPasswordReset(
   };
 }
 
+function passwordUpdateFailure(error: unknown, needsCode = false): PasswordRecoveryState {
+  const failure = classifyPasswordUpdateError(error);
+  if (failure.kind === "reauthenticate") return { error: failure.message, needsCode: true };
+  if (failure.kind === "session") return { error: failure.message, needsNewLink: true };
+  if (failure.kind !== "unknown") return { error: failure.message, needsCode };
+  const reference = randomUUID().slice(0, 8);
+  // Never log a provider message, password, code from email, token or account identifier.
+  console.warn("auth.password_update_failed", { reference, code: failure.code, status: failure.status });
+  return { error: `${failure.message} Foutreferentie: ${reference}.`, needsCode };
+}
+
 export async function updatePassword(
-  _previousState: PasswordRecoveryState,
+  previousState: PasswordRecoveryState,
   formData: FormData,
 ): Promise<PasswordRecoveryState> {
   await requireUser("/wachtwoord-wijzigen");
+  const needsCode = previousState.needsCode === true;
+  if (formData.get("intent") === "send-code") {
+    // A code is sent only following an explicit user action. The existing
+    // Supabase session, recipient binding and Auth rate limits are authoritative.
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.auth.reauthenticate();
+      if (error) return passwordUpdateFailure(error, true);
+      return { needsCode: true, message: "Er is een verificatiecode verstuurd. Vul deze code en je nieuwe wachtwoord in." };
+    } catch (error) {
+      return passwordUpdateFailure(error, true);
+    }
+  }
+
   const parsed = passwordUpdateSchema.safeParse({
     password: formData.get("password"),
     confirmation: formData.get("confirmation"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Controleer de wachtwoorden." };
+    return { error: parsed.error.issues[0]?.message ?? "Controleer de wachtwoorden.", needsCode };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { error: "Het wachtwoord kon niet veilig worden gewijzigd." };
+  const submittedNonce = formData.get("nonce");
+  const nonce = typeof submittedNonce === "string" ? submittedNonce.trim() : "";
+  if ((needsCode || submittedNonce !== null) && !/^[0-9]{6,10}$/.test(nonce)) {
+    return { error: "Vul de verificatiecode uit je e-mail in.", needsCode: true };
+  }
 
-  await supabase.auth.signOut({ scope: "global" });
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.updateUser({
+      password: parsed.data.password,
+      ...(nonce ? { nonce } : {}),
+    });
+    if (error) return passwordUpdateFailure(error, needsCode);
+    await supabase.auth.signOut({ scope: "global" });
+  } catch (error) {
+    return passwordUpdateFailure(error, needsCode);
+  }
   redirect("/inloggen?wachtwoord=gewijzigd");
 }

@@ -38,3 +38,6 @@ Fase 6 maakt uitsluitend geblokkeerde testrecords. Er is geen factuur-PDF, boekh
 - productieback-upfrequentie, retentie, encryptie, RTO en RPO;
 - onafhankelijke herstelproef en beveiligingscontrole;
 - juridische klachtenprocedure en gepubliceerde reactietermijnen.
+
+### Wachtwoord opslaan na herstel
+De wachtwoordactie gebruikt uitsluitend de geverifieerde eigen sessie en de Auth API. `same_password`, `weak_password`, sessieverlies, reauthenticatie en rate limits krijgen een passende herstelmelding. Als Auth extra verificatie verlangt, kan de gebruiker expliciet een verificatiecode aanvragen en die als nonce meesturen. Bij onbekende fouten staat een willekeurige foutreferentie bij de melding; zoek deze in Vercel-logs onder `auth.password_update_failed` (alleen toegestane foutcode, status en referentie). Controleer zo nodig de corresponderende Supabase Auth-logs; deel geen wachtwoorden, tokens of e-mailcodes. De echte hosted Auth-instellingen en de exacte oorzaak van de gemelde fout zijn niet vanuit de repository te bepalen.
