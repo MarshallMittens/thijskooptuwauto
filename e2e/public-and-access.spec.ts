@@ -164,5 +164,7 @@ test("RDW-uitval laat handmatige invoer toe zonder contactgegevens op te slaan",
   const savedDraft = await page.evaluate(() => sessionStorage.getItem("thijskooptuauto.application.v1"));
   expect(savedDraft).not.toContain("proefpersoon@example.test");
   expect(savedDraft).not.toContain("0612345678");
+  await expect(page.getByRole("checkbox", { name: /Ik ga akkoord met de conceptvoorwaarden/ })).not.toBeChecked();
+  await expect(page.getByRole("button", { name: "Aanvraag versturen", exact: true })).toBeDisabled();
   // Bewust geen klik op 'Aanvraag versturen': deze proef schrijft geen aanvraag weg.
 });

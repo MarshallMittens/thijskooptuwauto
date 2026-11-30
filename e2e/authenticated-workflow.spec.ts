@@ -228,6 +228,7 @@ async function submitApplication(page: Page, registration: string, sellerEmail: 
   await page.locator("#phone").fill("0612345678");
   await page.locator("#postalCode").fill("1234AB");
   await page.getByRole("button", { name: "Volgende" }).click();
+  await page.getByRole("checkbox", { name: /Ik ga akkoord met de conceptvoorwaarden/ }).check();
   await page.getByRole("button", { name: "Aanvraag versturen" }).click();
   await expect(page).toHaveURL(/\/auto-aanmelden\/bedankt\?referentie=[0-9a-f]{24}$/);
 }

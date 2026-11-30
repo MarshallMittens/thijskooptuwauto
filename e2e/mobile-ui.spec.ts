@@ -76,7 +76,21 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
     return wizard.top >= header.bottom - 1 && wizard.top <= header.bottom + 24;
   })).toBe(true);
 
-  await expect(page.getByRole("button", { name: "Aanvraag versturen", exact: true })).toBeEnabled();
+  const terms = page.getByRole("checkbox", { name: /Ik ga akkoord met de conceptvoorwaarden/ });
+  const submit = page.getByRole("button", { name: "Aanvraag versturen", exact: true });
+  await expect(terms).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  await terms.check();
+  await expect(submit).toBeEnabled();
+  await terms.uncheck();
+  await expect(submit).toBeDisabled();
+  await terms.check();
+  await page.getByRole("button", { name: "Vorige", exact: true }).click();
+  await page.getByRole("button", { name: "Volgende", exact: true }).click();
+  await expect(terms).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  await terms.check();
+  await expect(submit).toBeEnabled();
   await expectNoHorizontalOverflow(page);
   expect(submissions).toBe(0);
 });
