@@ -35,7 +35,7 @@ test("lokaal: beheer verwijdert foto en biedt aanvraag met een klik aan", async 
   check(await admin.from("applications").insert({ id: applicationId, seller_contact_id: contactId, vehicle_id: vehicleId, status: "submitted" }));
   check(await admin.from("condition_reports").insert({ application_id: applicationId, mileage_km: 12345, key_count: 2 }));
   const photoIds: string[] = [];
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < 4; index++) {
     const id = randomUUID(); photoIds.push(id);
     const path = `applications/${applicationId}/photo-${index}.jpg`;
     check(await admin.storage.from("vehicle-photos").upload(path, photo, { contentType: "image/jpeg" }));
@@ -49,13 +49,13 @@ test("lokaal: beheer verwijdert foto en biedt aanvraag met een klik aan", async 
     await expect(dealerPage.getByText("Geen voertuigen gevonden met deze filters.")).toBeVisible();
     await signIn(page, staff.email, password, `/beheer/aanvragen/${applicationId}`);
     await expect(page.getByRole("button", { name: "Akkoord en aanbieden" })).toBeVisible();
-    await expect(page.getByTestId(/^application-photo-/)).toHaveCount(3);
+    await expect(page.getByTestId(/^application-photo-/)).toHaveCount(4);
     await expect(page.getByTestId(/^application-photo-/).getByRole("button", { name: /Goedkeuren|Afwijzen/ })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Akkoord en aanbieden", exact: true })).toHaveCount(1);
     const unwanted = page.getByTestId(`application-photo-${photoIds[1]}`);
     await unwanted.getByRole("button", { name: "Foto 2 verwijderen" }).click();
     await expect(unwanted).toHaveCount(0);
-    await expect(page.getByTestId(/^application-photo-/)).toHaveCount(2);
+    await expect(page.getByTestId(/^application-photo-/)).toHaveCount(3);
     await page.getByRole("button", { name: "Akkoord en aanbieden" }).click();
     await expect(page.getByRole("button", { name: "Akkoord en aanbieden" })).toHaveCount(0);
     await expect(page.getByText("Status: active", { exact: true })).toBeVisible();
@@ -66,7 +66,30 @@ test("lokaal: beheer verwijdert foto en biedt aanvraag met een klik aan", async 
     await expect(dealerPage.getByRole("heading", { name: "TEST GOEDKEURING" })).toBeVisible();
     await expect(dealerPage.getByRole("button", { name: "Akkoord en aanbieden" })).toHaveCount(0);
     await dealerPage.getByRole("link", { name: "Bekijk voertuig en bied mee" }).click();
-    await expect(dealerPage.getByRole("img", { name: /Voertuigfoto/i })).toHaveCount(1);
+    // Only the two approved and non-removed photos reach the dealer gallery.
+    await expect(dealerPage.getByRole("img", { name: /^Voertuigfoto \d+$/i })).toHaveCount(2);
+    await dealerPage.getByRole("button", { name: "Vergroot foto 1" }).click();
+    const gallery = dealerPage.getByRole("dialog", { name: "Voertuigfoto bekijken" });
+    await expect(gallery).toBeVisible();
+    await expect(gallery.getByText("Foto 1 van 2")).toBeVisible();
+    await expect(gallery.getByRole("img", { name: "Vergrote voertuigfoto 1" })).toHaveCSS("object-fit", "contain");
+    await expect.poll(() => gallery.getByRole("img").evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await gallery.getByRole("button", { name: "Volgende foto" }).click();
+    await expect(gallery.getByText("Foto 2 van 2")).toBeVisible();
+    await expect(gallery.getByRole("img", { name: "Vergrote voertuigfoto 2" })).toBeVisible();
+    await gallery.press("ArrowLeft");
+    await expect(gallery.getByText("Foto 1 van 2")).toBeVisible();
+    await dealerPage.keyboard.press("Escape");
+    await expect(gallery).toHaveCount(0);
+    await dealerPage.setViewportSize({ width: 390, height: 844 });
+    await dealerPage.getByRole("button", { name: "Vergroot foto 2" }).click();
+    await expect(gallery.getByText("Foto 2 van 2")).toBeVisible();
+    expect(await dealerPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await gallery.getByRole("button", { name: "Sluiten" }).click();
+    await expect(gallery).toHaveCount(0);
+    const extra = page.getByTestId(`application-photo-${photoIds[3]}`);
+    await extra.getByRole("button", { name: /Foto \d+ verwijderen/ }).click();
+    await expect(extra).toHaveCount(0);
     const remaining = page.getByTestId(`application-photo-${photoIds[0]}`);
     await remaining.getByRole("button", { name: "Foto 1 verwijderen" }).click();
     await expect(remaining.getByRole("alert")).toContainText("laatste goedgekeurde foto");
