@@ -50,6 +50,15 @@ describe("wachtwoord wijzigen", () => {
     expect(mocks.signOut).not.toHaveBeenCalled();
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
+  it("does not falsely report a failed password change if global logout fails", async () => {
+    const logger = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      mocks.signOut.mockResolvedValue({ error: { code: "unexpected_failure", status: 500 } });
+      expect(await updatePassword({}, form())).toMatchObject({ passwordChanged: true, message: "Je wachtwoord is gewijzigd." });
+      expect(mocks.updateUser).toHaveBeenCalledOnce();
+      expect(mocks.redirect).not.toHaveBeenCalled();
+    } finally { logger.mockRestore(); }
+  });
   it("offers a new recovery link for a missing session", async () => {
     mocks.updateUser.mockResolvedValue({ error: { code: "session_not_found", status: 403 } });
     expect(await updatePassword({}, form())).toMatchObject({ needsNewLink: true });
