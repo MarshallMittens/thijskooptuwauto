@@ -11,7 +11,7 @@ const angles = [
   { name: "Schuin van achteren (rechtsachter)", hint: "Hele auto en leesbaar kenteken", Icon: Car },
   { name: "Interieur door open deur", hint: "Stoelen en binnenkant duidelijk zichtbaar", Icon: Armchair },
   { name: "Dashboard", hint: "Overzicht van stuur en dashboard", Icon: Gauge },
-  { name: "Kilometerstand en tellers", hint: "Maak de kilometerstand goed leesbaar", Icon: CircleGauge },
+  { name: "Kilometerstand en tellers", hint: "Maak de kilometerstand goed leesbaar. Zorg dat de motor draait.", Icon: CircleGauge },
   { name: "Schade van dichtbij", hint: "Optioneel · voeg ook extra schadefoto’s toe", Icon: TriangleAlert },
 ];
 

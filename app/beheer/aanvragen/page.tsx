@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ApplicationOverviewList } from "@/components/admin/application-overview-list";
 import { PortalHeader } from "@/components/portal/portal-header";
+import { PortalAutoRefresh } from "@/components/portal/portal-auto-refresh";
 import { z } from "zod";
 
 import { requireAdmin } from "@/lib/auth/dal";
@@ -29,6 +30,7 @@ export default async function ApplicationsAdminPage({ searchParams }: { searchPa
 
   return <main className="portal-page"><section className="portal-panel applications-panel">
     <PortalHeader area="beheer" />
+    <PortalAutoRefresh />
     <div className="min-w-0">
       <p className="eyebrow">Beheeromgeving</p>
       <h1 className="mt-3 text-3xl font-black tracking-[-0.05em] [overflow-wrap:anywhere] sm:text-4xl">{archived ? "Archief autoaanvragen" : "Autoaanvragen"}</h1>

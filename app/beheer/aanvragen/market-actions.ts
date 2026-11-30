@@ -40,6 +40,8 @@ export async function publishApplicationAction(input: z.input<typeof publishSche
   }
 
   revalidatePath(`/beheer/aanvragen/${parsed.data.applicationId}`);
+  revalidatePath("/beheer/aanvragen");
+  revalidatePath("/beheer/veilingen");
   revalidatePath("/dealer");
   return { ok: true, message: "De voertuigversie is vastgelegd. De biedronde is nu geopend en sluit exact 24 uur later." };
 }
@@ -59,6 +61,8 @@ export async function closeBidRoundAction(input: { applicationId: string; roundI
   }
 
   revalidatePath(`/beheer/aanvragen/${parsed.data.applicationId}`);
+  revalidatePath("/beheer/aanvragen");
+  revalidatePath("/beheer/veilingen");
   revalidatePath("/dealer");
   return { ok: true, message: "De uitslag is vastgelegd. De hoogste bieder is gereserveerd; dit is nog geen koop." };
 }
