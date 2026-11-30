@@ -46,7 +46,7 @@ describe("protected application workflow summaries", () => {
       { id: oldListingId, application_id: applicationId, status: "withdrawn" },
       { id: listingId, application_id: applicationId, status: "published" },
     ], error: null });
-    const deals = query({ data: [{ application_id: otherApplicationId, status: "completed" }], error: null });
+    const deals = query({ data: [{ application_id: otherApplicationId, status: "completed", selected_bid_id: bidId }], error: null });
     const rounds = query({ data: [
       { listing_id: listingId, status: "cancelled", starts_at: "2026-11-28T12:00:00Z", ends_at: "2026-11-29T12:00:00Z", highest_bid_id: null, outcome_status: "cancelled" },
       { listing_id: listingId, status: "active", starts_at: "2026-11-28T11:00:00+00:00", ends_at: "2026-11-29T11:00:00+00:00", highest_bid_id: null, outcome_status: "pending" },
@@ -56,7 +56,7 @@ describe("protected application workflow summaries", () => {
     const result = await loadAdminApplicationWorkflow([applicationId, otherApplicationId]);
     expect(result.ok).toBe(true);
     expect(result.byApplication.get(applicationId)).toMatchObject({ listingStatus: "published", roundStatus: "active", hasBids: false });
-    expect(result.byApplication.get(otherApplicationId)).toMatchObject({ listingStatus: null, dealStatus: "completed" });
+    expect(result.byApplication.get(otherApplicationId)).toMatchObject({ listingStatus: null, dealStatus: "completed", selectedBidId: bidId });
     expect(rounds.in).toHaveBeenCalledWith("listing_id", [listingId]);
     expect(rounds.order).toHaveBeenCalledWith("created_at", { ascending: false });
   });

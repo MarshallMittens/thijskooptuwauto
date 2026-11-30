@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
+import { applicationOverviewHref } from "@/lib/applications/overview";
 import { LoaderCircle } from "lucide-react";
 
 import { closeBidRoundAction, type MarketActionResult } from "@/app/beheer/aanvragen/market-actions";
@@ -56,7 +58,7 @@ export function MarketControls({ applicationId, market }: { applicationId: strin
         <div className="mt-4 space-y-4"><p className="text-sm leading-6 text-slate-600">Controleer de aanvraag en gebruik ‘Akkoord en aanbieden’ boven de foto’s om de auto direct 24 uur bij dealers aan te bieden.</p>
         </div>
       )}
-      {result && <p className={`mt-4 rounded-lg p-3 text-sm font-semibold ${result.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`} role="status">{result.message}</p>}
+      {result && <p className={`mt-4 rounded-lg p-3 text-sm font-semibold ${result.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900"}`} role="status">{result.message}{result.ok && result.nextTab && <> <Link href={applicationOverviewHref(result.nextTab)} className="underline">{result.nextTab === "follow_up" ? "Bekijk afhandeling" : "Bekijk niet verkochte auto’s"}</Link></>}</p>}
     </section>
   );
 }

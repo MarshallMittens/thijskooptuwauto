@@ -7,7 +7,7 @@ import { emptyApplicationWorkflow, type ApplicationWorkflow } from "@/lib/applic
 const listingsSchema = z.array(z.object({ id: z.string().uuid(), application_id: z.string().uuid(), status: z.enum(["draft", "published", "withdrawn"]) }));
 // The same staff-only RPC powers the dedicated active-auctions page.
 const activeAuctionsSchema = z.array(z.object({ applicationId: z.string().uuid(), listingId: z.string().uuid(), roundId: z.string().uuid(), startsAt: z.string().datetime({ offset: true }), endsAt: z.string().datetime({ offset: true }), bidCount: z.number().int().nonnegative() }));
-const dealsSchema = z.array(z.object({ application_id: z.string().uuid(), status: z.string() }));
+const dealsSchema = z.array(z.object({ application_id: z.string().uuid(), status: z.string(), selected_bid_id: z.string().uuid().nullable() }));
 const roundsSchema = z.array(z.object({ listing_id: z.string().uuid(), status: z.enum(["scheduled", "active", "closed", "cancelled"]), starts_at: z.string().datetime({ offset: true }), ends_at: z.string().datetime({ offset: true }), highest_bid_id: z.string().uuid().nullable(), outcome_status: z.string() }));
 
 export async function loadAdminApplicationWorkflow(applicationIds: string[]) {
@@ -18,7 +18,7 @@ export async function loadAdminApplicationWorkflow(applicationIds: string[]) {
   const client = await createClient();
   const [listingsResult, dealsResult, activeResult] = await Promise.all([
     client.from("listings").select("id, application_id, status").in("application_id", applicationIds).order("created_at", { ascending: false }).order("id", { ascending: false }),
-    client.from("deal_cases").select("application_id, status").in("application_id", applicationIds),
+    client.from("deal_cases").select("application_id, status, selected_bid_id").in("application_id", applicationIds),
     client.rpc("list_admin_active_auctions"),
   ]);
   const listings = listingsSchema.safeParse(listingsResult.data);
@@ -45,16 +45,19 @@ export async function loadAdminApplicationWorkflow(applicationIds: string[]) {
       if (!current || (current.status === "cancelled" && round.status !== "cancelled")) latestRounds.set(round.listing_id, round);
     }
   }
-  const dealStatuses = new Map(deals.data.map(deal => [deal.application_id, deal.status]));
+  const dealsByApplication = new Map(deals.data.map(deal => [deal.application_id, deal]));
   for (const applicationId of applicationIds) {
     const listing = latestListings.get(applicationId);
     const round = listing ? latestRounds.get(listing.id) : undefined;
     const active = activeByApplication.get(applicationId);
+    const deal = dealsByApplication.get(applicationId);
     if (active) {
       byApplication.set(applicationId, {
         ...emptyApplicationWorkflow, listingStatus: "published", roundStatus: "active",
         startsAt: active.startsAt, endsAt: active.endsAt, hasBids: active.bidCount > 0,
-        outcomeStatus: "pending", dealStatus: dealStatuses.get(applicationId) ?? null,
+        highestBidId: active.listingId === listing?.id ? round?.highest_bid_id ?? null : null,
+        selectedBidId: deal?.selected_bid_id ?? null,
+        outcomeStatus: "pending", dealStatus: deal?.status ?? null,
         confirmedActive: true,
       });
       continue;
@@ -66,8 +69,10 @@ export async function loadAdminApplicationWorkflow(applicationIds: string[]) {
       startsAt: round?.starts_at ?? null,
       endsAt: round?.ends_at ?? null,
       hasBids: Boolean(round?.highest_bid_id),
+      highestBidId: round?.highest_bid_id ?? null,
+      selectedBidId: deal?.selected_bid_id ?? null,
       outcomeStatus: round?.outcome_status ?? null,
-      dealStatus: dealStatuses.get(applicationId) ?? null,
+      dealStatus: deal?.status ?? null,
     });
   }
   return { ok: true, byApplication, observedAt };

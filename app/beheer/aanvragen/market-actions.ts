@@ -16,7 +16,7 @@ const restartSchema = z.object({
   idempotencyKey: z.string().uuid(),
 });
 
-export type MarketActionResult = { ok: boolean; message: string };
+export type MarketActionResult = { ok: boolean; message: string; nextTab?: "follow_up" | "not_sold" };
 
 export async function publishApplicationAction(input: z.input<typeof publishSchema>): Promise<MarketActionResult> {
   await requireAdmin();
@@ -52,7 +52,7 @@ export async function closeBidRoundAction(input: { applicationId: string; roundI
   if (!parsed.success) return { ok: false, message: "Ongeldige biedronde." };
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_close_bid_round", { p_bid_round_id: parsed.data.roundId });
+  const { data, error } = await supabase.rpc("admin_close_bid_round", { p_bid_round_id: parsed.data.roundId });
   if (error) {
     const message = error.message.includes("bid_round_still_active")
       ? "De biedronde duurt exact 24 uur en kan nog niet worden afgerond."
@@ -64,7 +64,10 @@ export async function closeBidRoundAction(input: { applicationId: string; roundI
   revalidatePath("/beheer/aanvragen");
   revalidatePath("/beheer/veilingen");
   revalidatePath("/dealer");
-  return { ok: true, message: "De uitslag is vastgelegd. De hoogste bieder is gereserveerd; dit is nog geen koop." };
+  const outcome = z.object({ outcome_status: z.string() }).safeParse(data);
+  if (outcome.success && outcome.data.outcome_status === "closed_no_bids") return { ok: true, message: "De uitslag is vastgelegd. Er waren geen biedingen. Je vindt de auto bij Niet verkocht.", nextTab: "not_sold" };
+  if (outcome.success && ["closed_with_winner", "disputed"].includes(outcome.data.outcome_status)) return { ok: true, message: "De uitslag is vastgelegd. Je vindt de auto bij In afhandeling; dit is nog geen koop.", nextTab: "follow_up" };
+  return { ok: true, message: "De uitslag is vastgelegd. Controleer de nieuwe status bij Autoaanvragen." };
 }
 
 export async function restartBidRoundAction(input: z.input<typeof restartSchema>): Promise<MarketActionResult> {
