@@ -8,6 +8,9 @@ export const credentialsSchema = z.object({
     .max(128, "Het wachtwoord is te lang."),
 });
 
+// Existing passwords are verified by Supabase, not by the new-password policy.
+export const signInCredentialsSchema = credentialsSchema.extend({ password: z.string().min(1, "Vul je wachtwoord in.").max(128, "Het wachtwoord is te lang.") });
+
 export const recoveryEmailSchema = credentialsSchema.pick({ email: true });
 
 export const passwordUpdateSchema = z

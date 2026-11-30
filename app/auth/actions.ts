@@ -8,6 +8,7 @@ import {
   credentialsSchema,
   passwordUpdateSchema,
   recoveryEmailSchema,
+  signInCredentialsSchema,
 } from "@/lib/auth/validation";
 import { getAppUrl } from "@/lib/config/app-url";
 import { authEmailFailureMessage, isUnknownRecoveryAccount } from "@/lib/email/auth-email-error";
@@ -20,7 +21,7 @@ export async function signIn(
   _previousState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
-  const parsed = credentialsSchema.safeParse({
+  const parsed = signInCredentialsSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
   });

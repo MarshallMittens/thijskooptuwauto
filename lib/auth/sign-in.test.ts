@@ -36,6 +36,14 @@ describe("doorverwijzing van de inlogactie", () => {
     await expect(signIn({}, credentials())).rejects.toThrow("redirect:/dealer");
   });
 
+  it("laat Supabase bestaande kortere wachtwoorden verifiëren zonder de registratie-eisen te versoepelen", async () => {
+    const form = credentials();
+    form.set("password", "oudtest8");
+    mocks.getAccessContext.mockResolvedValue({ isStaff: false });
+    await expect(signIn({}, form)).rejects.toThrow("redirect:/dealer");
+    expect(mocks.signInWithPassword).toHaveBeenCalledWith({ email: "beheerder@example.test", password: "oudtest8" });
+  });
+
   it("wijst na geweigerde inloggegevens geen bestemming of rol toe", async () => {
     mocks.signInWithPassword.mockResolvedValue({ error: { message: "invalid_credentials" } });
     expect(await signIn({}, credentials("/beheer"))).toEqual({ error: "Inloggen is niet gelukt. Controleer je gegevens." });
