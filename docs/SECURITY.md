@@ -212,3 +212,5 @@ Wachtwoordherstel gebruikt de beveiligde e-mailroute; een wachtwoordwijziging tr
 - Verlopen, niet-afgeronde uploadobjecten moeten periodiek uit Storage worden verwijderd; de onderhoudstaak wordt bij de hostinginrichting geactiveerd en getest.
 - Rate limits moeten tijdens de besloten proef met realistische belasting worden geëvalueerd.
 - Juridische bewaartermijnen bepalen de uiteindelijke automatische verwijderregels.
+
+Wachtwoordwijziging en het opvragen van een extra verificatiecode vereisen de bestaande geverifieerde sessie. De nonce wordt alleen aan Supabase Auth doorgegeven; de clientstatus bepaalt geen autorisatie en de provider blijft de verificatie uitvoeren. Foutdiagnostiek bevat uitsluitend een willekeurige referentie, HTTP-status en toegestane foutcode; geen onbewerkte fouttekst, wachtwoord, OTP, e-mailadres of token. Er wijzigen geen rollen, grants, RLS of gehoste Auth-beveiligingsinstellingen.
