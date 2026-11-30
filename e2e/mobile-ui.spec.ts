@@ -46,7 +46,11 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
   await page.getByLabel("Kilometerstand", { exact: true }).fill("90000");
   await page.getByRole("group", { name: "Staat buitenkant", exact: true }).getByRole("button", { name: "Normale gebruikssporen", exact: true }).click();
   await page.getByRole("group", { name: "Staat interieur", exact: true }).getByRole("button", { name: "Zo goed als nieuw", exact: true }).click();
+  await page.getByRole("button", { name: "Volgende", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveText("Maak een keuze bij ophalen of brengen.");
+  await expect(page.getByText("Stap 3 van 6", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Transport regelen (kosten in overleg)", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
   await page.getByRole("button", { name: "Volgende", exact: true }).click();
   await expect(page.getByText("Nog slechts 2 stappen voor een volledige aanvraag.", { exact: false })).toBeVisible();

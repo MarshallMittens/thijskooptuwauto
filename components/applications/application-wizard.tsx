@@ -21,6 +21,11 @@ import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } fr
 const STORAGE_KEY = "thijskooptuauto.application.v1";
 const IDEMPOTENCY_KEY = "thijskooptuauto.application.idempotency.v1";
 const stepLabels = ["Kenteken", "Voertuig", "Staat", "Foto’s", "Contact", "Bevestigen"];
+const transportChoices = [{ label: "Zelf brengen", value: "zelf brengen" }, { label: "Transport regelen (kosten in overleg)", value: "transport regelen (kosten in overleg)" }, { label: "In overleg", value: "in overleg" }];
+const transportRequiredMessage = "Maak een keuze bij ophalen of brengen.";
+function hasTransportChoice(value: unknown) {
+  return transportChoices.some((choice) => choice.value === value);
+}
 const subscribeToHydration = () => () => undefined;
 const clientReady = () => true;
 const serverReady = () => false;
@@ -80,9 +85,9 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         if (parsed.vehicle) setVehicle({ ...parsed.vehicle, registration: normalizeRegistration(initialRegistration || parsed.vehicle.registration).slice(0, 6) });
         if (parsed.condition) {
           const customOptions = Array.isArray(parsed.condition.customOptions) ? parsed.condition.customOptions.filter((value): value is string => typeof value === "string").slice(0, MAX_CUSTOM_OPTIONS).map((value) => value.slice(0, MAX_CUSTOM_OPTION_LENGTH)) : [];
-          setCondition({ ...emptyCondition, ...parsed.condition, transport: parsed.condition.transport === "laten ophalen" ? "" : parsed.condition.transport ?? "", customOptions: customOptions.length ? customOptions : [""] });
+          setCondition({ ...emptyCondition, ...parsed.condition, transport: hasTransportChoice(parsed.condition.transport) ? parsed.condition.transport : "", customOptions: customOptions.length ? customOptions : [""] });
         }
-        if (parsed.step && parsed.step >= 1 && parsed.step <= 4) setStep(parsed.step);
+        if (parsed.step && parsed.step >= 1 && parsed.step <= 4) setStep(parsed.step === 4 && !hasTransportChoice(parsed.condition?.transport) ? 3 : parsed.step);
       } catch {
         sessionStorage.removeItem(STORAGE_KEY);
       }
@@ -152,6 +157,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     if (step === 3 && (!/^\d+$/.test(condition.mileageKm) || Number(condition.mileageKm) > 3_000_000)) return "Vul een geldige kilometerstand in.";
     if (step === 3 && (!/^\d+$/.test(condition.keyCount) || Number(condition.keyCount) > 10)) return "Vul een geldig aantal sleutels tussen 0 en 10 in.";
     if (step === 3 && (!/^[1-5]$/.test(condition.exteriorRating) || !/^[1-5]$/.test(condition.interiorRating))) return "Kies de staat van de buitenkant en het interieur.";
+    if (step === 3 && !hasTransportChoice(condition.transport)) return transportRequiredMessage;
     if (step === 3 && conditionRemarks.length > 2000) return "De opties en opmerkingen zijn samen te lang. Kort de toelichtingen of extra opties in.";
     if (step === 4 && photos.length < 1) return "Voeg minimaal één foto toe.";
     if (step === 5) {
@@ -199,6 +205,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step !== 6 || busy || preparingPhotos) return;
+    if (!hasTransportChoice(condition.transport)) { move(3); setError(transportRequiredMessage); return; }
     setBusy(true); setError("");
     try {
       const payloadResult = applicationPayloadSchema.safeParse({
@@ -332,8 +339,8 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
               <ChoiceButtons label="Rook- of dierenlucht" value={condition.smokeOrPets} choices={[{ label: "Nee", value: "niet aanwezig" }, { label: "Rooklucht", value: "rooklucht aanwezig" }, { label: "Dierenlucht", value: "dierenlucht aanwezig" }, { label: "Beide", value: "rook- en dierenlucht aanwezig" }]} onChange={(value) => setCondition({ ...condition, smokeOrPets: value })} />
             </QuestionCard>
 
-            <QuestionCard icon={<ChevronRight />} title="Ophalen of brengen?" description="Geef je voorkeur aan. We stemmen de afspraak en eventuele transportkosten vooraf met je af.">
-              <ChoiceButtons label="Ophalen of brengen" value={condition.transport ?? ""} choices={[{ label: "Zelf brengen", value: "zelf brengen" }, { label: "Transport regelen (kosten in overleg)", value: "transport regelen (kosten in overleg)" }, { label: "In overleg", value: "in overleg" }]} onChange={(value) => setCondition({ ...condition, transport: value })} />
+            <QuestionCard icon={<ChevronRight />} title="Ophalen of brengen? *" description="Kies één van de onderstaande opties (verplicht). We stemmen de afspraak en eventuele transportkosten vooraf met je af.">
+              <ChoiceButtons label="Ophalen of brengen" value={condition.transport ?? ""} choices={transportChoices} onChange={(value) => { setCondition({ ...condition, transport: value }); if (error === transportRequiredMessage) setError(""); }} />
             </QuestionCard>
             <QuestionCard icon={<MessageSquare />} title="Nog iets dat we moeten weten?" description="Bijzonderheden die hierboven niet zijn genoemd">
               <TextField label="Overige opmerkingen (optioneel)" id="remarks" value={condition.remarks} placeholder="Typ hier je aanvullende informatie" onChange={(value) => setCondition({ ...condition, remarks: value })} />

@@ -141,6 +141,7 @@ test("RDW-uitval laat handmatige invoer toe zonder contactgegevens op te slaan",
   await page.getByLabel("Toelichting interieur (optioneel)").fill("Fictieve slijtage aan stoel");
   await page.getByRole("button", { name: "Geen gebreken" }).click();
   await page.getByRole("button", { name: "Vakgarage" }).click();
+  await page.getByRole("button", { name: "Zelf brengen", exact: true }).click();
   await page.getByRole("button", { name: "Volgende" }).click();
 
   await page.locator("#photos").setInputFiles({

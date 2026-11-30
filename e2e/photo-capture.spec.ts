@@ -4,7 +4,7 @@ import sharp from "sharp";
 test.beforeEach(async ({ page }) => {
   // Start at the public photo step without submitting or storing an application.
   await page.addInitScript(() => {
-    sessionStorage.setItem("thijskooptuauto.application.v1", JSON.stringify({ step: 4 }));
+    sessionStorage.setItem("thijskooptuauto.application.v1", JSON.stringify({ step: 4, condition: { transport: "in overleg" } }));
   });
   await page.goto("/auto-aanmelden?kenteken=ZZZZZZ");
   await expect(page.getByRole("heading", { name: "Laat je auto duidelijk zien" })).toBeVisible();

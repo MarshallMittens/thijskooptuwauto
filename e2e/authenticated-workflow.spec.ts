@@ -216,7 +216,10 @@ async function submitApplication(page: Page, registration: string, sellerEmail: 
   await page.locator("#year").fill("2020");
   await page.getByRole("button", { name: "Volgende" }).click();
   await page.locator("#mileage").fill("42000");
-  await page.locator("#keys").fill("2");
+  await page.getByRole("button", { name: "2 sleutels", exact: true }).click();
+  await page.getByRole("group", { name: "Staat buitenkant" }).getByRole("button", { name: "Normale gebruikssporen" }).click();
+  await page.getByRole("group", { name: "Staat interieur" }).getByRole("button", { name: "Normale gebruikssporen" }).click();
+  await page.getByRole("button", { name: "In overleg", exact: true }).click();
   await page.getByRole("button", { name: "Volgende" }).click();
   await page.locator("#photos").setInputFiles(path.resolve("public/car-inspection-hero.png"));
   await page.getByRole("button", { name: "Volgende" }).click();
