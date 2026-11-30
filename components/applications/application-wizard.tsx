@@ -357,7 +357,11 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
             {error && <p className="mt-4 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
           </div>
           <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6">
+            <h4 className="text-lg font-bold">Wat wilt u zelf nog laten zien van de auto?</h4>
+            <p className="mt-1 text-sm text-slate-600">Voeg eventueel extra foto’s toe van bijzondere opties, accessoires of andere details.</p>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Maak een foto</span><span className="mt-1 text-xs text-slate-600">Op telefoon of tablet opent dit de camera</span><input id="camera-photo" disabled={preparingPhotos} aria-label="Maak een extra autofoto" type="file" accept={CAMERA_PHOTO_ACCEPT} capture="environment" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => void selectPhotos(event)} /></label>
 
             <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Kies foto’s uit je apparaat</span><span className="mt-1 text-xs text-slate-500">JPEG, PNG of WebP · grote foto’s worden automatisch verkleind</span></label>
