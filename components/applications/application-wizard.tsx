@@ -3,7 +3,7 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle, MessageSquare, ShieldCheck, Star, Wrench } from "lucide-react";
+import { Camera, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle, MessageSquare, Plus, ShieldCheck, Star, Wrench, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PhotoAnglePicker } from "@/components/applications/photo-angle-picker";
@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { applicationPayloadSchema, formatRegistration, MAX_PHOTOS, normalizeRegistration, sellerPayloadSchema } from "@/lib/applications/schema";
+import { collectVehicleOptions, MAX_CUSTOM_OPTIONS, MAX_CUSTOM_OPTION_LENGTH } from "@/lib/applications/vehicle-options";
 import { kentekenFont } from "@/lib/fonts";
 import { createClient } from "@/lib/supabase/browser";
 import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } from "@/lib/uploads/browser-image";
@@ -25,10 +26,10 @@ const clientReady = () => true;
 const serverReady = () => false;
 
 type VehicleState = { registration: string; make: string; model: string; variant: string; year: string; fuelType: string; color: string; vehicleType: string };
-type ConditionState = { mileageKm: string; damageDescription: string; damageNotes: string; technicalIssues: string; technicalNotes: string; maintenanceDescription: string; maintenanceNotes: string; keyCount: string; exteriorRating: string; interiorRating: string; interiorNotes: string; smokeOrPets: string; maintenanceRecords: string; vatStatus: string; privatelyDriven: string; transport: string; options: string[]; remarks: string };
+type ConditionState = { mileageKm: string; damageDescription: string; damageNotes: string; technicalIssues: string; technicalNotes: string; maintenanceDescription: string; maintenanceNotes: string; keyCount: string; exteriorRating: string; interiorRating: string; interiorNotes: string; smokeOrPets: string; maintenanceRecords: string; vatStatus: string; privatelyDriven: string; transport: string; options: string[]; customOptions: string[]; remarks: string };
 type SellerState = { fullName: string; email: string; phone: string; postalCode: string };
 
-const emptyCondition: ConditionState = { mileageKm: "", damageDescription: "", damageNotes: "", technicalIssues: "", technicalNotes: "", maintenanceDescription: "", maintenanceNotes: "", keyCount: "2", exteriorRating: "", interiorRating: "", interiorNotes: "", smokeOrPets: "", maintenanceRecords: "", vatStatus: "", privatelyDriven: "", transport: "", options: [], remarks: "" };
+const emptyCondition: ConditionState = { mileageKm: "", damageDescription: "", damageNotes: "", technicalIssues: "", technicalNotes: "", maintenanceDescription: "", maintenanceNotes: "", keyCount: "2", exteriorRating: "", interiorRating: "", interiorNotes: "", smokeOrPets: "", maintenanceRecords: "", vatStatus: "", privatelyDriven: "", transport: "", options: [], customOptions: [""], remarks: "" };
 const emptySeller: SellerState = { fullName: "", email: "", phone: "", postalCode: "" };
 
 function getIdempotencyKey() {
@@ -75,7 +76,10 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       try {
         const parsed = JSON.parse(stored) as { step?: number; vehicle?: VehicleState; condition?: ConditionState };
         if (parsed.vehicle) setVehicle({ ...parsed.vehicle, registration: normalizeRegistration(initialRegistration || parsed.vehicle.registration).slice(0, 6) });
-        if (parsed.condition) setCondition({ ...emptyCondition, ...parsed.condition });
+        if (parsed.condition) {
+          const customOptions = Array.isArray(parsed.condition.customOptions) ? parsed.condition.customOptions.filter((value): value is string => typeof value === "string").slice(0, MAX_CUSTOM_OPTIONS).map((value) => value.slice(0, MAX_CUSTOM_OPTION_LENGTH)) : [];
+          setCondition({ ...emptyCondition, ...parsed.condition, customOptions: customOptions.length ? customOptions : [""] });
+        }
         if (parsed.step && parsed.step >= 1 && parsed.step <= 4) setStep(parsed.step);
       } catch {
         sessionStorage.removeItem(STORAGE_KEY);
@@ -124,11 +128,15 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     void lookupRegistration(initialRegistration);
   }, [autoLookup, initialRegistration, lookupRegistration]);
 
+  const selectedOptions = collectVehicleOptions(condition.options ?? [], condition.customOptions);
+  const conditionRemarks = [`Interieur: ${conditionLabels[condition.interiorRating]}.`, condition.interiorNotes ? `Toelichting interieur: ${condition.interiorNotes}` : "", condition.smokeOrPets ? `Rook- of dierenlucht: ${condition.smokeOrPets}.` : "", condition.vatStatus ? `Btw-status: ${condition.vatStatus}.` : "", condition.privatelyDriven ? `Particulier gereden: ${condition.privatelyDriven}.` : "", selectedOptions.length ? `Opties (opgegeven door aanbieder): ${selectedOptions.join(", ")}.` : "", condition.transport ? `Ophalen of brengen: ${condition.transport}.` : "", condition.remarks].filter(Boolean).join("\n");
+
   function validateStep() {
     if (step === 2 && (!vehicle.make.trim() || !vehicle.model.trim())) return "Vul minimaal merk en model in.";
     if (step === 3 && (!/^\d+$/.test(condition.mileageKm) || Number(condition.mileageKm) > 3_000_000)) return "Vul een geldige kilometerstand in.";
     if (step === 3 && (!/^\d+$/.test(condition.keyCount) || Number(condition.keyCount) > 10)) return "Vul een geldig aantal sleutels tussen 0 en 10 in.";
     if (step === 3 && (!/^[1-5]$/.test(condition.exteriorRating) || !/^[1-5]$/.test(condition.interiorRating))) return "Kies de staat van de buitenkant en het interieur.";
+    if (step === 3 && conditionRemarks.length > 2000) return "De opties en opmerkingen zijn samen te lang. Kort de toelichtingen of extra opties in.";
     if (step === 4 && photos.length < 1) return "Voeg minimaal één foto toe.";
     if (step === 5) {
       const sellerResult = sellerPayloadSchema.safeParse(seller);
@@ -185,7 +193,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
           damageDescription: [`Buitenkant: ${conditionLabels[condition.exteriorRating]}.`, condition.damageDescription, condition.damageNotes].filter(Boolean).join("\n"),
           technicalIssues: [condition.technicalIssues, condition.technicalNotes].filter(Boolean).join("\n"),
           maintenanceDescription: [condition.maintenanceDescription, condition.maintenanceNotes, condition.maintenanceRecords ? `Onderhoudsregistratie: ${condition.maintenanceRecords}.` : ""].filter(Boolean).join("\n"),
-          remarks: [`Interieur: ${conditionLabels[condition.interiorRating]}.`, condition.interiorNotes ? `Toelichting interieur: ${condition.interiorNotes}` : "", condition.smokeOrPets ? `Rook- of dierenlucht: ${condition.smokeOrPets}.` : "", condition.vatStatus ? `Btw-status: ${condition.vatStatus}.` : "", condition.privatelyDriven ? `Particulier gereden: ${condition.privatelyDriven}.` : "", condition.options?.length ? `Opties (opgegeven door aanbieder): ${condition.options.join(", ")}.` : "", condition.transport ? `Ophalen of brengen: ${condition.transport}.` : "", condition.remarks].filter(Boolean).join("\n"),
+          remarks: conditionRemarks,
         },
         seller,
       });
@@ -236,7 +244,32 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         {step === 2 && <section aria-labelledby="step-2"><h3 id="step-2" className="text-xl font-bold">Controleer de voertuiggegevens</h3>{rdwMessage && <p className="mt-3 rounded-xl bg-orange-50 p-4 text-sm text-orange-950" role="status">{rdwMessage}</p>}<div className="mt-6 grid gap-5 sm:grid-cols-2"><Field label="Merk" id="make" value={vehicle.make} required onChange={(value) => setVehicle({ ...vehicle, make: value })} /><Field label="Model/handelsbenaming" id="model" value={vehicle.model} required onChange={(value) => setVehicle({ ...vehicle, model: value })} /><Field label="Uitvoering" id="variant" value={vehicle.variant} onChange={(value) => setVehicle({ ...vehicle, variant: value })} /><Field label="Voertuigtype" id="vehicleType" value={vehicle.vehicleType} onChange={(value) => setVehicle({ ...vehicle, vehicleType: value })} /><Field label="Bouwjaar" id="year" type="number" value={vehicle.year} onChange={(value) => setVehicle({ ...vehicle, year: value })} /><Field label="Brandstof" id="fuel" value={vehicle.fuelType} onChange={(value) => setVehicle({ ...vehicle, fuelType: value })} /><Field label="Kleur" id="color" value={vehicle.color} onChange={(value) => setVehicle({ ...vehicle, color: value })} /></div><div className="mt-6 grid gap-5 lg:grid-cols-2"><QuestionCard icon={<ShieldCheck />} title="Is er btw te berekenen over de verkoopprijs?" description="Kies ja als de auto met afzonderlijk vermelde btw wordt verkocht. Weet je het niet? Controleer dit bij je boekhouder."><ChoiceButtons label="Btw te berekenen" value={condition.vatStatus} choices={[{ label: "Ja, btw-auto", value: "btw-auto" }, { label: "Nee, marge-auto", value: "marge-auto" }, { label: "Weet ik niet", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, vatStatus: value })} /></QuestionCard><QuestionCard icon={<Gauge />} title="Is de auto particulier gereden?" description="Kies wat het beste bij het recente gebruik past."><ChoiceButtons label="Particulier gereden" value={condition.privatelyDriven} choices={[{ label: "Ja", value: "ja" }, { label: "Nee", value: "nee" }]} onChange={(value) => setCondition({ ...condition, privatelyDriven: value })} /></QuestionCard></div></section>}
 
 
-        {step === 2 && <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="vehicle-options"><h3 id="vehicle-options" className="text-xl font-bold">Welke opties heeft je auto?</h3><p className="mt-2 text-sm leading-6 text-slate-600">Vink aan wat aanwezig is. Opties zoals airco en navigatie worden niet door de openbare RDW-koppeling geleverd. Controleer ze daarom zelf; niet aangevinkt betekent niet automatisch afwezig.</p><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{["Airco", "Climate control", "Navigatie", "Cruise control", "Adaptieve cruise control", "Parkeersensoren", "Achteruitrijcamera", "Trekhaak", "Stoelverwarming", "Lederen bekleding", "Elektrische ramen", "Elektrische spiegels", "Lichtmetalen velgen", "Panoramadak / schuifdak", "Bluetooth", "Apple CarPlay / Android Auto", "Keyless entry", "LED-koplampen"].map((option) => <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 text-sm font-semibold transition-colors hover:bg-orange-50 ${condition.options?.includes(option) ? "border-orange-400 bg-orange-50" : "border-slate-200"}`}><input type="checkbox" className="size-5 shrink-0 accent-orange-500" checked={condition.options?.includes(option) ?? false} onChange={(event) => setCondition({ ...condition, options: event.target.checked ? [...(condition.options ?? []), option] : (condition.options ?? []).filter((value) => value !== option) })} />{option}</label>)}</div></section>}
+        {step === 2 && <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-5" aria-labelledby="vehicle-options"><h3 id="vehicle-options" className="text-xl font-bold">Welke opties heeft je auto?</h3><p className="mt-2 text-sm leading-6 text-slate-600">Vink aan wat aanwezig is. Opties zoals airco en navigatie worden niet door de openbare RDW-koppeling geleverd. Controleer ze daarom zelf; niet aangevinkt betekent niet automatisch afwezig.</p><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{["Airco", "Climate control", "Navigatie", "Cruise control", "Adaptieve cruise control", "Parkeersensoren", "Achteruitrijcamera", "Trekhaak", "Stoelverwarming", "Lederen bekleding", "Elektrische ramen", "Elektrische spiegels", "Lichtmetalen velgen", "Panoramadak / schuifdak", "Bluetooth", "Apple CarPlay / Android Auto", "Keyless entry", "LED-koplampen"].map((option) => <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 text-sm font-semibold transition-colors hover:bg-orange-50 ${condition.options?.includes(option) ? "border-orange-400 bg-orange-50" : "border-slate-200"}`}><input type="checkbox" className="size-5 shrink-0 accent-orange-500" checked={condition.options?.includes(option) ?? false} onChange={(event) => setCondition({ ...condition, options: event.target.checked ? [...(condition.options ?? []), option] : (condition.options ?? []).filter((value) => value !== option) })} />{option}</label>)}</div>
+          <div className="mt-6 border-t border-slate-200 pt-5">
+            <h4 className="font-bold">Overige opties</h4>
+            <p className="mt-1 text-sm text-slate-600">Staat een optie er niet tussen? Voeg deze zelf toe (optioneel).</p>
+            <div className="mt-3 space-y-3">
+              {condition.customOptions.map((option, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <Input
+                    aria-label={`Overige optie ${index + 1}`}
+                    placeholder="Bijv. Head-up display"
+                    maxLength={MAX_CUSTOM_OPTION_LENGTH}
+                    className="h-12 min-w-0 flex-1"
+                    value={option}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setCondition((current) => ({ ...current, customOptions: current.customOptions.map((item, itemIndex) => itemIndex === index ? value : item) }));
+                    }}
+                  />
+                  {condition.customOptions.length > 1 && <Button type="button" variant="outline" className="size-12 shrink-0" aria-label={`Overige optie ${index + 1} verwijderen`} onClick={() => setCondition((current) => ({ ...current, customOptions: current.customOptions.filter((_, itemIndex) => itemIndex !== index) }))}><X aria-hidden="true" /></Button>}
+                </div>
+              ))}
+            </div>
+            <Button type="button" variant="outline" className="mt-3 min-h-11 border-orange-400 text-[#a64b00]" disabled={condition.customOptions.length >= MAX_CUSTOM_OPTIONS} onClick={() => setCondition((current) => ({ ...current, customOptions: current.customOptions.length < MAX_CUSTOM_OPTIONS ? [...current.customOptions, ""] : current.customOptions }))}><Plus aria-hidden="true" />Nog een optie toevoegen</Button>
+            {condition.customOptions.length >= MAX_CUSTOM_OPTIONS && <p className="mt-2 text-sm text-slate-600">Je kunt maximaal {MAX_CUSTOM_OPTIONS} extra opties toevoegen.</p>}
+          </div>
+        </section>}
 
         {step === 3 && <section aria-labelledby="step-3">
           <h3 id="step-3" className="text-xl font-bold">Technische staat van je auto</h3>
@@ -314,7 +347,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
         {step === 5 && <section aria-labelledby="step-5"><h3 id="step-5" className="text-xl font-bold">Contactgegevens</h3><p className="mt-2 max-w-3xl leading-7 text-slate-600">Met deze gegevens kunnen we persoonlijk contact met je opnemen over een mogelijk bod. Je postcode helpt ons om de afstand tot een mogelijke koper te bepalen. Dealers krijgen je naam, e-mailadres, telefoonnummer en adres niet te zien.</p><p className="mt-3 text-sm font-semibold text-slate-700">Velden met een * zijn verplicht. Zonder deze gegevens kunnen we je niet bereiken.</p><div className="mt-6 grid gap-5 sm:grid-cols-2"><Field label="Naam" id="fullName" value={seller.fullName} required autoComplete="name" onChange={(value) => setSeller({ ...seller, fullName: value })} /><Field label="E-mailadres" id="email" type="email" value={seller.email} required autoComplete="email" onChange={(value) => setSeller({ ...seller, email: value })} /><Field label="Telefoonnummer" id="phone" type="tel" value={seller.phone} required autoComplete="tel" onChange={(value) => setSeller({ ...seller, phone: value })} /><Field label="Postcode" id="postalCode" value={seller.postalCode} required autoComplete="postal-code" onChange={(value) => setSeller({ ...seller, postalCode: value })} /></div><div className="mt-7 rounded-2xl border border-orange-200 bg-orange-50/70 p-5"><h4 className="font-black text-slate-950">Mis ons persoonlijke voorstel niet</h4><ul className="mt-4 grid gap-3 text-sm font-semibold text-slate-700 sm:grid-cols-3"><Benefit>Vrijblijvend</Benefit><Benefit>Persoonlijk voorstel</Benefit><Benefit>Helemaal gratis</Benefit></ul></div><div className="absolute -left-[10000px]" aria-hidden="true"><Label htmlFor="website">Website</Label><Input id="website" tabIndex={-1} autoComplete="off" value={website} onChange={(event) => setWebsite(event.target.value)} /></div></section>}
 
-        {step === 6 && <section aria-labelledby="step-6"><h3 id="step-6" className="text-xl font-bold">Klaar om je aanvraag te versturen?</h3><p className="mt-2 leading-7 text-slate-600">Bekijk je gegevens nog één keer rustig. Wil je iets aanpassen? Klik dan bij het onderdeel op ‘Wijzigen’.</p><div className="mt-6 grid gap-4 sm:grid-cols-2"><Summary title="Voertuig" onEdit={() => move(2)} lines={[vehicle.registration, `${vehicle.make} ${vehicle.model}`, [vehicle.year, vehicle.fuelType, vehicle.color].filter(Boolean).join(" · "), [condition.vatStatus, condition.privatelyDriven ? `particulier gereden: ${condition.privatelyDriven}` : ""].filter(Boolean).join(" · ")]} /><Summary title="Staat" onEdit={() => move(3)} lines={[`${condition.mileageKm} km`, `${condition.keyCount} sleutel(s)`, `Buitenkant: ${conditionLabels[condition.exteriorRating]} · Interieur: ${conditionLabels[condition.interiorRating]}`, condition.damageNotes ? `Buitenkant: ${condition.damageNotes}` : "", condition.interiorNotes ? `Interieur: ${condition.interiorNotes}` : "", condition.maintenanceRecords, condition.smokeOrPets, condition.transport ? `Ophalen of brengen: ${condition.transport}` : "", condition.options?.length ? `Opties: ${condition.options.join(", ")}` : ""]} /><Summary title="Foto’s" onEdit={() => move(4)} lines={[`${photos.length} foto(’s) geselecteerd`, "Foto’s worden privé opgeslagen en eerst gecontroleerd."]} /><Summary title="Contact" onEdit={() => move(5)} lines={[seller.fullName, seller.email, seller.phone, seller.postalCode]} /></div><div className="mt-6 rounded-2xl bg-slate-50 p-5"><p className="font-bold text-slate-950">Tevreden met wat je hebt ingevuld?</p><p className="mt-2 text-sm leading-6 text-slate-600">Klik dan hieronder op ‘Aanvraag versturen’. Je aanvraag is gratis en vrijblijvend. Versturen is geen marketingtoestemming en garandeert geen bod of verkoop. Lees de <Link href="/privacy-en-voorwaarden" className="font-bold text-[#a64b00] underline">concept privacy-informatie en voorwaarden</Link>.</p></div></section>}
+        {step === 6 && <section aria-labelledby="step-6"><h3 id="step-6" className="text-xl font-bold">Klaar om je aanvraag te versturen?</h3><p className="mt-2 leading-7 text-slate-600">Bekijk je gegevens nog één keer rustig. Wil je iets aanpassen? Klik dan bij het onderdeel op ‘Wijzigen’.</p><div className="mt-6 grid gap-4 sm:grid-cols-2"><Summary title="Voertuig" onEdit={() => move(2)} lines={[vehicle.registration, `${vehicle.make} ${vehicle.model}`, [vehicle.year, vehicle.fuelType, vehicle.color].filter(Boolean).join(" · "), [condition.vatStatus, condition.privatelyDriven ? `particulier gereden: ${condition.privatelyDriven}` : ""].filter(Boolean).join(" · "), selectedOptions.length ? `Opties: ${selectedOptions.join(", ")}` : ""]} /><Summary title="Staat" onEdit={() => move(3)} lines={[`${condition.mileageKm} km`, `${condition.keyCount} sleutel(s)`, `Buitenkant: ${conditionLabels[condition.exteriorRating]} · Interieur: ${conditionLabels[condition.interiorRating]}`, condition.damageNotes ? `Buitenkant: ${condition.damageNotes}` : "", condition.interiorNotes ? `Interieur: ${condition.interiorNotes}` : "", condition.maintenanceRecords, condition.smokeOrPets, condition.transport ? `Ophalen of brengen: ${condition.transport}` : ""]} /><Summary title="Foto’s" onEdit={() => move(4)} lines={[`${photos.length} foto(’s) geselecteerd`, "Foto’s worden privé opgeslagen en eerst gecontroleerd."]} /><Summary title="Contact" onEdit={() => move(5)} lines={[seller.fullName, seller.email, seller.phone, seller.postalCode]} /></div><div className="mt-6 rounded-2xl bg-slate-50 p-5"><p className="font-bold text-slate-950">Tevreden met wat je hebt ingevuld?</p><p className="mt-2 text-sm leading-6 text-slate-600">Klik dan hieronder op ‘Aanvraag versturen’. Je aanvraag is gratis en vrijblijvend. Versturen is geen marketingtoestemming en garandeert geen bod of verkoop. Lees de <Link href="/privacy-en-voorwaarden" className="font-bold text-[#a64b00] underline">concept privacy-informatie en voorwaarden</Link>.</p></div></section>}
       </div>
 
       {error && step !== 4 && <p className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
