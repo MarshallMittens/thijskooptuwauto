@@ -15,8 +15,27 @@ const callback = (next: string) => `${appUrl}/auth/callback?${new URLSearchParam
 function params(type = "email", next = "/dealer/registreren") {
   return new URLSearchParams({ token_hash: token, type, redirect_to: callback(next) });
 }
-function post(body = params(), origin: string | null = appUrl) {
-  return new Request(`${appUrl}/auth/confirm`, { method: "POST", body, headers: origin === null ? {} : { Origin: origin } });
+function post(body = params(), origin: string | null = appUrl, cookie?: string, fetchSite?: string) {
+  const headers = new Headers();
+  if (origin !== null) headers.set("Origin", origin);
+  if (cookie) headers.set("Cookie", cookie);
+  if (fetchSite) headers.set("Sec-Fetch-Site", fetchSite);
+  return new Request(`${appUrl}/auth/confirm`, { method: "POST", body, headers });
+}
+async function landingFor(body: URLSearchParams) {
+  const response = await GET(new Request(`${appUrl}/auth/confirm?${body}`));
+  expect(response.status).toBe(200);
+  const challenge = (await response.text()).match(/name="challenge" value="([a-f0-9]{64})"/)?.[1];
+  const cookie = response.headers.get("set-cookie")?.split(";")[0];
+  expect(challenge).toBeTruthy();
+  expect(cookie).toMatch(/^__Host-thijs-auth-confirm=[a-f0-9]{64}$/);
+  return { challenge: challenge!, cookie: cookie! };
+}
+async function confirmedPost(body = params(), origin: string | null = appUrl, fetchSite?: string) {
+  const { challenge, cookie } = await landingFor(body);
+  const submitted = new URLSearchParams(body);
+  submitted.set("challenge", challenge);
+  return post(submitted, origin, cookie, fetchSite);
 }
 
 describe("beveiligde e-mailbevestiging", () => {
@@ -38,6 +57,9 @@ describe("beveiligde e-mailbevestiging", () => {
     expect(mocks.createClient).not.toHaveBeenCalled();
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response.headers.get("set-cookie")).toMatch(/HttpOnly/i);
+    expect(response.headers.get("set-cookie")).toMatch(/Secure/i);
+    expect(response.headers.get("set-cookie")).toMatch(/SameSite=Strict/i);
     expect(response.headers.get("x-robots-tag")).toContain("noindex");
     expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   });
@@ -72,10 +94,58 @@ describe("beveiligde e-mailbevestiging", () => {
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
-  it.each([null, "null", "https://evil.example.test"])("weigert een POST zonder dezelfde origin: %s", async origin => {
+  it.each([null, "null", appUrl, "https://evil.example.test"])("weigert een POST zonder browserbevestiging: %s", async origin => {
     const response = await POST(post(params(), origin));
     expect(response.status).toBe(403);
     expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+
+  it.each([null, "null", appUrl])("accepteert een echte browserbevestiging ook zonder herkomstheader: %s", async origin => {
+    const response = await POST(await confirmedPost(params("recovery", "/wachtwoord-wijzigen"), origin, "same-origin"));
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(`${appUrl}/wachtwoord-wijzigen`);
+    expect(mocks.verifyOtp).toHaveBeenCalledExactlyOnceWith({ token_hash: token, type: "recovery" });
+  });
+
+  it.each(["https://evil.example.test", "https://sibling.example.test"])("weigert externe origins ook met geldige browserbevestiging: %s", async origin => {
+    expect((await POST(await confirmedPost(params(), origin))).status).toBe(403);
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it.each(["cross-site", "same-site"])("weigert vreemde browsercontext: %s", async fetchSite => {
+    expect((await POST(await confirmedPost(params(), "null", fetchSite))).status).toBe(403);
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("weigert een gekopieerd formulier zonder de bijbehorende browsercookie", async () => {
+    const body = params();
+    const { challenge } = await landingFor(body);
+    body.set("challenge", challenge);
+    const response = await POST(post(body, "null"));
+    expect(response.status).toBe(403);
+    expect(await response.text()).toContain("Open de link opnieuw");
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("weigert een aangepast token, bestemming of bevestigingstype", async () => {
+    const body = params();
+    const { challenge, cookie } = await landingFor(body);
+    body.set("challenge", challenge);
+    body.set("token_hash", "a".repeat(56));
+    expect((await POST(post(body, "null", cookie))).status).toBe(403);
+    body.set("token_hash", token);
+    body.set("type", "recovery");
+    body.set("redirect_to", callback("/wachtwoord-wijzigen"));
+    expect((await POST(post(body, appUrl, cookie))).status).toBe(403);
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("weigert een verkeerde cookie", async () => {
+    const body = params();
+    const { challenge } = await landingFor(body);
+    body.set("challenge", challenge);
+    expect((await POST(post(body, appUrl, "__Host-thijs-auth-confirm=" + "a".repeat(64)))).status).toBe(403);
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
   });
 
   it("weigert een externe redirect vóór tokenverificatie", async () => {
@@ -86,7 +156,7 @@ describe("beveiligde e-mailbevestiging", () => {
   });
 
   it("bevestigt een account op POST zonder afhankelijkheid van een PKCE-cookie", async () => {
-    const response = await POST(post());
+    const response = await POST(await confirmedPost());
     expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: token, type: "email" });
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe(`${appUrl}/dealer/registreren`);
@@ -100,20 +170,20 @@ describe("beveiligde e-mailbevestiging", () => {
     const landing = await GET(new Request(`${appUrl}/auth/confirm?${body}`));
     expect(landing.status).toBe(200);
     expect(mocks.verifyOtp).not.toHaveBeenCalled();
-    const response = await POST(post(body));
+    const response = await POST(await confirmedPost(body));
     expect(response.status).toBe(303);
     expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: `pkce_${token}`, type });
   });
 
   it("stuurt een geverifieerde herstellink naar het wachtwoordformulier", async () => {
-    const response = await POST(post(params("recovery", "/wachtwoord-wijzigen")));
+    const response = await POST(await confirmedPost(params("recovery", "/wachtwoord-wijzigen")));
     expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: token, type: "recovery" });
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe(`${appUrl}/wachtwoord-wijzigen`);
   });
 
   it("koppelt een verkopersdossier pas nadat Supabase de e-maillink geverifieerd heeft", async () => {
-    const response = await POST(post(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
+    const response = await POST(await confirmedPost(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
     expect(mocks.verifyOtp.mock.invocationCallOrder[0]).toBeLessThan(mocks.rpc.mock.invocationCallOrder[0]);
     expect(mocks.rpc).toHaveBeenCalledWith("claim_seller_application", { p_reference: reference });
     expect(response.headers.get("location")).toBe(`${appUrl}/mijn-aanvraag?geverifieerd=1`);
@@ -121,7 +191,7 @@ describe("beveiligde e-mailbevestiging", () => {
 
   it("behoudt een geweigerde dossierkoppeling als fout", async () => {
     mocks.rpc.mockResolvedValue({ error: { message: "niet toegestaan" } });
-    const response = await POST(post(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
+    const response = await POST(await confirmedPost(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
     expect(response.headers.get("location")).toBe(`${appUrl}/mijn-aanvraag?fout=koppelen`);
   });
 
@@ -130,7 +200,7 @@ describe("beveiligde e-mailbevestiging", () => {
     { data: { session: null }, error: { code: "otp_expired", message: "private provider detail" } },
   ])("meldt ongeldige of verlopen verificatie zonder sessie of providerinformatie", async result => {
     mocks.verifyOtp.mockResolvedValue(result);
-    const response = await POST(post());
+    const response = await POST(await confirmedPost());
     expect(response.status).toBe(400);
     expect(await response.text()).not.toContain("private provider detail");
     expect(mocks.rpc).not.toHaveBeenCalled();
@@ -138,7 +208,7 @@ describe("beveiligde e-mailbevestiging", () => {
 
   it("toont een tijdelijke storing zonder token of foutdetails te lekken", async () => {
     mocks.verifyOtp.mockRejectedValue(new Error("private auth config"));
-    const response = await POST(post());
+    const response = await POST(await confirmedPost());
     const html = await response.text();
     expect(response.status).toBe(503);
     expect(html).toContain("tijdelijk niet worden verwerkt");

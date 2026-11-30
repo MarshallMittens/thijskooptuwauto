@@ -37,7 +37,8 @@ export function CredentialsForm({
           name="password"
           type="password"
           autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-          minLength={12}
+          minLength={mode === "sign-up" ? 12 : undefined}
+          maxLength={128}
           required
           className="h-12"
         />
