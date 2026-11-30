@@ -5,7 +5,8 @@ import { DealerListingFilters, DealerListingGrid } from "@/components/dealer/lis
 import { DealerHeader } from "@/components/dealer/dealer-header";
 import { requireDealer } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
-import { DEALER_OFFER_STATUS, isLiveDealerOffer } from "@/lib/bids/offer-status";
+import { DEALER_OFFER_STATUS } from "@/lib/bids/offer-status";
+import { filterCurrentDealerOffers } from "@/lib/bids/dealer-live-offers";
 import { PortalAutoRefresh } from "@/components/portal/portal-auto-refresh";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -31,8 +32,7 @@ export default async function DealerPage({ searchParams }: { searchParams: Promi
   const { data, error } = await supabase.rpc("list_dealer_listings", { p_query: q || null, p_make: make || null, p_round_status: DEALER_OFFER_STATUS });
   const parsed = z.array(listingSchema).safeParse(data);
 
-  const observedAt = Date.now();
-  const listings = !error && parsed.success ? await Promise.all(parsed.data.filter(listing => isLiveDealerOffer(listing.round, observedAt)).map(async (listing) => {
+  const listings = !error && parsed.success ? await Promise.all(filterCurrentDealerOffers(parsed.data).map(async (listing) => {
     if (!listing.photoPath) return { ...listing, photoUrl: null };
     const { data: signed } = await supabase.storage.from("vehicle-photos").createSignedUrl(listing.photoPath, 300);
     return { ...listing, photoUrl: signed?.signedUrl ?? null };

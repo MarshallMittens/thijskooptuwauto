@@ -10,7 +10,7 @@ import { DealerPhotoGallery } from "@/components/dealer/dealer-photo-gallery";
 import { requireDealer } from "@/lib/auth/dal";
 import { DealerBidHistory } from "@/components/dealer/bid-overviews";
 import { getAdminBidderNames } from "@/lib/bids/admin-bidder-names";
-import { isLiveDealerOffer } from "@/lib/bids/offer-status";
+import { isCurrentDealerOffer } from "@/lib/bids/dealer-live-offers";
 import { createClient } from "@/lib/supabase/server";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
 
@@ -37,7 +37,7 @@ export default async function DealerListingPage({ params }: { params: Promise<{ 
   const parsed = detailSchema.safeParse(data);
   if (error || !parsed.success) notFound();
   const listing = parsed.data;
-  if (!isLiveDealerOffer(listing.round, Date.now())) redirect("/dealer?melding=veiling-afgelopen");
+  if (!isCurrentDealerOffer(listing.round)) redirect("/dealer?melding=veiling-afgelopen");
   const bidderNames = await getAdminBidderNames(listing.round.id);
   const photos = await Promise.all(listing.photos.map(async (photo) => {
     const { data: signed } = await supabase.storage.from("vehicle-photos").createSignedUrl(photo.storagePath, 300);
