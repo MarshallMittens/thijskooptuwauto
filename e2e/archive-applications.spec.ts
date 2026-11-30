@@ -31,9 +31,11 @@ test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ br
   check(await admin.from("seller_contacts").insert({ id: contactId, full_name: "Fictieve archiefverkoper", email: seller.email, phone: "0612345678", postal_code: "1234AB" }));
   const photo = await sharp({ create: { width: 320, height: 200, channels: 3, background: "#e2e8f0" } }).jpeg().toBuffer();
   const applications: string[] = [];
+  const listings: string[] = [];
   for (const [registration, status] of [["AR11AA", "active"], ["AR22AA", "closed"]] as const) {
     const applicationId = randomUUID(), vehicleId = randomUUID(), revisionId = randomUUID(), listingId = randomUUID();
     applications.push(applicationId);
+    listings.push(listingId);
     check(await admin.from("vehicles").insert({ id: vehicleId, registration_normalized: registration, make: "TEST", model: `ARCHIEF ${registration}` }));
     check(await admin.from("applications").insert({ id: applicationId, seller_contact_id: contactId, vehicle_id: vehicleId, status: "ready" }));
     check(await admin.from("seller_application_access").insert({ application_id: applicationId, user_id: seller.id }));
@@ -53,6 +55,15 @@ test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ br
     await signIn(dealerPage, dealer.email, password, "/dealer");
     await expect(dealerPage.getByRole("heading", { name: "Beschikbare auto’s" })).toBeVisible();
     await expect(dealerPage.getByRole("button", { name: /archiveren/ })).toHaveCount(0);
+    await expect(dealerPage.getByRole("heading", { name: "TEST ARCHIEF AR11AA" })).toBeVisible();
+    await expect(dealerPage.getByRole("heading", { name: "TEST ARCHIEF AR22AA" })).toHaveCount(0);
+    await expect(dealerPage.getByLabel("Biedstatus")).toHaveCount(0);
+    await dealerPage.goto("/dealer?status=closed");
+    await expect(dealerPage.getByRole("heading", { name: "TEST ARCHIEF AR11AA" })).toBeVisible();
+    await expect(dealerPage.getByRole("heading", { name: "TEST ARCHIEF AR22AA" })).toHaveCount(0);
+    await dealerPage.goto(`/dealer/aanbod/${listings[1]}`);
+    await expect(dealerPage).toHaveURL(`${baseURL}/dealer?melding=veiling-afgelopen`);
+    await expect(dealerPage.getByRole("status")).toContainText("Deze veiling is niet meer actief");
     await signIn(page, staff.email, password, "/beheer/aanvragen");
     const tabs = page.getByRole("navigation", { name: "Aanvraagstatus" });
     await expect(tabs.getByRole("link")).toHaveCount(6);
