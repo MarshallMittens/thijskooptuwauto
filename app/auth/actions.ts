@@ -17,7 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import { classifyPasswordUpdateError } from "@/lib/auth/password-update-error";
 
 export type AuthActionState = { error?: string };
-export type PasswordRecoveryState = { error?: string; message?: string; needsCode?: boolean; needsNewLink?: boolean };
+export type PasswordRecoveryState = { error?: string; message?: string; needsCode?: boolean; needsNewLink?: boolean; passwordChanged?: boolean };
 
 export async function signIn(
   _previousState: AuthActionState,
@@ -145,16 +145,31 @@ export async function updatePassword(
     return { error: "Vul de verificatiecode uit je e-mail in.", needsCode: true };
   }
 
+  let supabase: Awaited<ReturnType<typeof createClient>>;
   try {
-    const supabase = await createClient();
+    supabase = await createClient();
     const { error } = await supabase.auth.updateUser({
       password: parsed.data.password,
       ...(nonce ? { nonce } : {}),
     });
     if (error) return passwordUpdateFailure(error, needsCode);
-    await supabase.auth.signOut({ scope: "global" });
   } catch (error) {
     return passwordUpdateFailure(error, needsCode);
   }
-  redirect("/inloggen?wachtwoord=gewijzigd");
+
+  // A failure to revoke sessions must not be reported as a failed password save.
+  let signedOut = false;
+  try {
+    const { error } = await supabase.auth.signOut({ scope: "global" });
+    signedOut = !error;
+    if (error) {
+      const failure = classifyPasswordUpdateError(error);
+      console.warn("auth.password_signout_failed", { code: failure.code, status: failure.status });
+    }
+  } catch {
+    // Network errors during sign-out must not leak provider details.
+    console.warn("auth.password_signout_failed");
+  }
+  if (signedOut) redirect("/inloggen?wachtwoord=gewijzigd");
+  return { passwordChanged: true, message: "Je wachtwoord is gewijzigd.", error: "Het afmelden van alle apparaten kon niet worden bevestigd. Log opnieuw uit en daarna in met je nieuwe wachtwoord." };
 }
