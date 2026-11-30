@@ -110,10 +110,14 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
 
   await page.goto("/hoe-werkt-het");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zo werkt jouw auto aanmelden bij Thijskooptuwauto.");
-  await expect(page.getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
+  await expect(page.getByRole("main").getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
+  await expect(page.getByRole("contentinfo")).toContainText("Uw aanvraag garandeert geen bod of verkoop.");
 
   await page.goto("/over-ons#klantervaringen");
-  await expect(page.getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
+  await expect(page.getByRole("main").getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
+  await expect(page.getByRole("contentinfo")).toContainText("Uw aanvraag garandeert geen bod of verkoop.");
   await expect(page.getByRole("heading", { name: "Klanten over hun ervaring met Thijs." })).toBeVisible();
   await expect(page.locator("#klantervaringen").getByText("“Zeer vriendelijke man! Doet eerlijk zaken.”")).toBeVisible();
 });

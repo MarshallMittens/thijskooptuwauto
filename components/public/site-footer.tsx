@@ -15,7 +15,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1240px] gap-6 sm:grid-cols-2 sm:items-end">
         <div>
           <Image src="/tkua-logo.png" alt="Thijs koopt uw auto" width={220} height={222} className="h-24 w-auto" />
-          <p className="mt-4 max-w-lg leading-6">Een autoaanmelding is vrijblijvend en garandeert geen bod of verkoop. Bedrijfs- en juridische gegevens worden vóór livegang definitief gecontroleerd.</p>
+          <p className="mt-4 max-w-lg leading-6"><Link href="/auto-aanmelden" className="font-bold text-white underline underline-offset-4 hover:text-[#f7941e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]">Start uw taxatie</Link> geheel vrijblijvend. Uw aanvraag garandeert geen bod of verkoop. Bedrijfs- en juridische gegevens worden vóór livegang definitief gecontroleerd.</p>
           <div className="mt-6">
             <p className="font-bold text-white">Volg Thijskooptuauto</p>
             <div className="mt-3 flex flex-wrap gap-3">
