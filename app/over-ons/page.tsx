@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, Camera, CarFront, ClipboardCheck, MessagesSquare, ShieldCheck, UserRound } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, Building2, Camera, CarFront, ClipboardCheck, MessagesSquare, ShieldCheck } from "lucide-react";
 
 import { PublicPage } from "@/components/public/public-page";
 import { CustomerReviews } from "@/components/public/customer-reviews";
@@ -25,10 +26,10 @@ export default function AboutPage() {
       intro="Achter Thijskooptuauto staat Thijs. Hij is jouw vaste aanspreekpunt bij de controle van je aanvraag, mogelijke biedingen en de vervolgstappen."
     >
       <section className="grid overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white lg:grid-cols-[.78fr_1.22fr]">
-        <div className="flex min-h-72 flex-col justify-between bg-[#111111] p-8 text-white sm:p-10">
-          <div className="grid size-20 place-items-center rounded-full bg-[#f7941e] text-[#111111]"><UserRound className="size-10" aria-hidden="true" /></div>
-          <p className="mt-12 max-w-sm text-2xl font-black leading-tight">Duidelijke uitleg bij iedere volgende stap.</p>
-        </div>
+        <figure className="flex min-w-0 flex-col justify-center bg-[#111111] text-white">
+          <Image src="/thijs-portret.webp" alt="Portret met duim omhoog" width={840} height={1120} sizes="(min-width: 1024px) 390px, (min-width: 640px) 580px, calc(100vw - 40px)" className="mx-auto block h-auto max-h-[36rem] w-full object-contain" />
+          <figcaption className="p-6 text-xl font-black leading-tight sm:p-8">Duidelijke uitleg bij iedere volgende stap.</figcaption>
+        </figure>
         <div className="p-8 sm:p-10">
           <p className="eyebrow">Hoi, ik ben Thijs</p>
           <h2 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">Eén vast aanspreekpunt voor jouw aanvraag.</h2>
