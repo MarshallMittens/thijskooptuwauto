@@ -54,6 +54,10 @@ test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ br
     await expect(dealerPage.getByRole("heading", { name: "Beschikbare auto’s" })).toBeVisible();
     await expect(dealerPage.getByRole("button", { name: /archiveren/ })).toHaveCount(0);
     await signIn(page, staff.email, password, "/beheer/aanvragen");
+    const tabs = page.getByRole("navigation", { name: "Aanvraagstatus" });
+    await expect(tabs.getByRole("link")).toHaveCount(6);
+    await tabs.getByRole("link", { name: /In de veiling/ }).click();
+    await expect(tabs.getByRole("link", { name: /In de veiling/ })).toHaveAttribute("aria-current", "page");
     const activeRow = page.getByTestId(`application-${applications[0]}`);
     await expect(activeRow.getByTestId("application-thumbnail").getByRole("button")).toHaveCount(0);
     await expect(activeRow.getByRole("button", { name: "AR11AA archiveren" })).toHaveCount(1);
@@ -65,12 +69,13 @@ test("lokaal: beheer archiveert via overzicht; dealer kan dit niet", async ({ br
     await activeRow.getByRole("button", { name: "AR11AA archiveren" }).click();
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(activeRow).toHaveCount(0);
+    await tabs.getByRole("link", { name: /Niet verkocht/ }).click();
     const closedRow = page.getByTestId(`application-${applications[1]}`);
     await closedRow.getByRole("button", { name: "AR22AA archiveren" }).click();
     await page.getByLabel("Reden voor archiveren").fill("Fictieve afgeronde veiling archiveren.");
     await page.getByRole("button", { name: "Archiveren", exact: true }).click();
     await expect(closedRow).toHaveCount(0);
-    await page.getByRole("link", { name: "Bekijk archief" }).click();
+    await tabs.getByRole("link", { name: /Archief/ }).click();
     await expect(page.getByTestId(`application-${applications[0]}`)).toBeVisible();
     await expect(page.getByTestId(`application-${applications[1]}`)).toBeVisible();
     await expect(page.getByRole("button", { name: /archiveren/ })).toHaveCount(0);

@@ -54,10 +54,11 @@ test("lokaal: beheer herstart afgelopen en afgeronde veilingen voor 24 uur", asy
     await expect(dealerPage.getByRole("heading", { name: "Beschikbare auto’s" })).toBeVisible();
     await expect(dealerPage.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toHaveCount(0);
     await signIn(page, staff.email, password, "/beheer/aanvragen");
+    await page.getByRole("navigation", { name: "Aanvraagstatus" }).getByRole("link", { name: /Niet verkocht/ }).click();
     const expiredRow = page.getByTestId(`application-${applications[0]}`);
     await expect(expiredRow.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toBeVisible();
     await expiredRow.getByRole("link").first().click();
-    await expect(page).toHaveURL(`${baseURL}/beheer/aanvragen/${applications[0]}`);
+    await expect(page).toHaveURL(`${baseURL}/beheer/aanvragen/${applications[0]}?tab=not_sold`);
     await page.getByRole("button", { name: "Opnieuw starten voor 24 uur" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByLabel("Reden voor de nieuwe ronde")).toHaveValue(/opnieuw aanbieden/);
@@ -68,12 +69,14 @@ test("lokaal: beheer herstart afgelopen en afgeronde veilingen voor 24 uur", asy
     await page.getByRole("button", { name: "Start nieuwe ronde van 24 uur" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toHaveCount(0);
-    await page.goto("/beheer/aanvragen");
+    await page.goto("/beheer/aanvragen?tab=not_sold");
     const closedRow = page.getByTestId(`application-${applications[1]}`);
     await closedRow.getByRole("button", { name: "Opnieuw starten voor 24 uur" }).click();
     await page.getByRole("button", { name: "Start nieuwe ronde van 24 uur" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(closedRow.getByRole("button", { name: "Opnieuw starten voor 24 uur" })).toHaveCount(0);
+    await expect(closedRow).toHaveCount(0);
+    await page.getByRole("navigation", { name: "Aanvraagstatus" }).getByRole("link", { name: /In de veiling/ }).click();
+    await expect(closedRow).toBeVisible();
     for (const id of applications) {
       const { data: listing, error: listingError } = await admin.from("listings").select("id").eq("application_id", id).single();
       if (listingError) throw listingError;

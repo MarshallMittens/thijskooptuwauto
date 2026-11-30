@@ -20,6 +20,8 @@ import { formatEuroCents } from "@/lib/bids/amount";
 import { adminPaymentStateSchema } from "@/lib/payments/schemas";
 import { complaintsSchema } from "@/lib/operations/schemas";
 import { createClient } from "@/lib/supabase/server";
+import { loadAdminBidContacts } from "@/lib/applications/admin-bid-contacts";
+import { applicationOverviewHref, resolveApplicationOverviewTab } from "@/lib/applications/overview";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
 
 const detailSchema = z.object({
@@ -70,7 +72,7 @@ const phaseFourSchema = z.object({
   tasks: z.array(z.object({ id: z.string().uuid(), taskType: z.string(), status: z.string(), dueAt: z.string().nullable(), createdAt: z.string() })),
 });
 
-export default async function ApplicationDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ApplicationDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const context = await requireAdmin();
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) notFound();
@@ -95,6 +97,12 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
   const application = parsed.data;
   const market = parsedMarket.data;
   const caseState = parsedCase.data;
+  const { tab } = await searchParams;
+  const backTab = resolveApplicationOverviewTab(tab, application.archivedAt ? "1" : undefined);
+  const selectedBid = caseState.deal.selectedBidId;
+  const bidId = selectedBid ?? (market.roundStatus === "closed" || application.archivedAt || application.soldAt ? market.highestBidId : null);
+  const bidContacts = await loadAdminBidContacts(bidId ? [bidId] : []);
+  const buyer = bidId ? bidContacts.byBid.get(bidId) : undefined;
 
   const photos = await Promise.all(application.photos.map(async (photo) => {
     const { data: signed } = await supabase.storage.from("vehicle-photos").createSignedUrl(photo.storagePath, 300);
@@ -110,9 +118,11 @@ export default async function ApplicationDetailPage({ params }: { params: Promis
 
   return <main className="portal-page"><section className="portal-panel max-w-6xl">
     <PortalHeader area="beheer" />
-    <Button asChild variant="outline"><Link href="/beheer/aanvragen">← Alle aanvragen</Link></Button>
+    <Button asChild variant="outline"><Link href={applicationOverviewHref(backTab)}>← Terug naar overzicht</Link></Button>
     <div className="mt-5"><Button asChild><a href="#autogegevens-aanpassen">Autogegevens aanpassen</a></Button><p className="mt-2 text-sm text-slate-600">Pas de kilometerstand, sleutels, schade, techniek, onderhoud en opmerkingen van deze aanmelding aan.</p></div>
     <div className="mt-6 flex flex-wrap justify-between gap-4"><div><h1 className="mt-2"><LicensePlate registration={application.vehicle.registration} /></h1><p className="mt-2 text-slate-600">{application.vehicle.make} {application.vehicle.model} {application.vehicle.variant}</p></div><div className={`self-start rounded-xl px-4 py-3 font-bold ${application.soldAt ? "bg-emerald-100 text-emerald-900" : "bg-slate-100"}`}>Status: {getApplicationStatusLabel(application.status, application.soldAt)}</div></div>
+    {application.archivedAt && <p className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold">Dit dossier is gearchiveerd. Eerdere biedingen zijn historische gegevens; het archief start geen afhandeling.</p>}
+    {bidId && <section className="mt-6 rounded-2xl border border-orange-200 bg-orange-50/40 p-5 sm:p-6" aria-labelledby="buyer-title"><h2 id="buyer-title" className="text-xl font-black">{application.archivedAt ? "Eerder betrokken dealer" : "Bod en contactgegevens dealer"}</h2>{buyer ? <><div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Data label="Autobedrijf" value={buyer.companyName} /><Data label={application.archivedAt ? "Historisch bod" : selectedBid ? "Gekozen bod" : "Hoogste bod"} value={formatEuroCents(buyer.amountCents)} /><Data label="E-mail dealer" value={buyer.email} /><Data label="Telefoon dealer" value={buyer.phone} /></div>{buyer.companyStatus !== "approved" && <p className="mt-3 text-sm font-semibold text-amber-900">Let op: de dealer is momenteel niet goedgekeurd.</p>}</> : <p className="mt-3 text-sm text-slate-600">Bod- of contactgegevens zijn tijdelijk niet beschikbaar. Controleer de biedhistorie in dit dossier.</p>}{!application.archivedAt && !application.soldAt && <p className="mt-4 text-sm text-slate-600">Het hoogste bod is nog geen definitieve verkoop. Bespreek de uitkomst met de verkoper en de dealer en leg het contactmoment vast.</p>}</section>}
     <div className="mt-8 grid gap-6 lg:grid-cols-2"><Panel title="Verkoper"><Data label="Naam" value={application.seller.fullName} /><Data label="E-mail" value={application.seller.email} /><Data label="Telefoon" value={application.seller.phone} /><Data label="Postcode" value={application.seller.postalCode} /><Data label="Gewenste datum" value={application.seller.desiredSaleDate} /></Panel><Panel title="Voertuig en staat"><Data label="Bouwjaar" value={application.vehicle.year} /><Data label="Brandstof" value={application.vehicle.fuelType} /><Data label="Kleur" value={application.vehicle.color} /><Data label="Kilometerstand" value={application.condition.mileageKm === null ? null : `${application.condition.mileageKm} km`} /><Data label="Sleutels" value={application.condition.keyCount} /><Data label="Schade" value={application.condition.damageDescription} /><Data label="Techniek" value={application.condition.technicalIssues} /><Data label="Onderhoud" value={application.condition.maintenanceDescription} /><Data label="Opmerkingen" value={application.condition.remarks} /></Panel></div>
     {!application.archivedAt && !application.soldAt && ["submitted", "in_review", "needs_information", "ready"].includes(application.status) && market.listingStatus !== "published" && <ApproveApplicationButton applicationId={application.id} />}
     <ApplicationPhotoGallery applicationId={application.id} photos={photos} />
