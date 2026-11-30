@@ -8,10 +8,12 @@ vi.mock("@/lib/rdw/client", () => ({ lookupRdwVehicle: vi.fn() }));
 vi.mock("@/lib/uploads/image", () => ({ inspectAndNormalizePhoto: vi.fn() }));
 
 import { POST } from "./route";
+import { LEGAL_VERSION } from "@/lib/legal/documents";
 
 const draftId = "10000000-0000-4000-8000-000000000001";
 const input = {
   draftId,
+  termsVersion: LEGAL_VERSION,
   idempotencyKey: "20000000-0000-4000-8000-000000000002",
   draftToken: "a".repeat(64),
   photoPaths: [`temporary/${draftId}/0.jpg`],
@@ -30,6 +32,12 @@ function request(termsAccepted: unknown, photoPaths = input.photoPaths) {
 }
 
 describe("verplicht akkoord voor een openbare autoaanvraag", () => {
+  it.each([undefined, "old-version"])("weigert een ontbrekende of verouderde voorwaardenversie: %s", async version => {
+    const response=await POST(new Request("https://example.test/api/applications/finalize",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...input,termsAccepted:true,termsVersion:version})}));
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toContain("voorwaarden zijn bijgewerkt");
+    expect(mocks.createAdminClient).not.toHaveBeenCalled();
+  });
   beforeEach(() => vi.clearAllMocks());
 
   it.each([undefined, null, false, "true", 1])("weigert een aanvraag zonder expliciet boolean akkoord: %s", async value => {

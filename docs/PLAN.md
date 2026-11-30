@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Algemene voorwaarden bij indienen — 30 november 2026
+
+- Volledige voorwaarden voor de gratis aanmelding en bemiddeling, afzonderlijke koop/kosten/transport, bedenktijd, herroeping, aansprakelijkheid en klachten, met aparte privacyverklaring en het door de eigenaar verstrekte KvK-nummer 53076559. Onbekend btw-identificatienummer is niet verzonnen; offerte/factuurgegevens moeten vóór betaalde opdrachten worden verstrekt.
+- Versie 2026-11-30 is vooraf leesbaar en als onveranderlijk tekstbestand te bewaren. Het verplichte vinkje is geen privacy-, marketing-, betaal- of afstand-van-bedenktijdtoestemming.
+- De API vereist expliciet akkoord én de actuele versie. De bestaande transactionele finalisatie schrijft versie, tekst-SHA256 en PostgreSQL-tijd in het bestaande afgeschermde auditlog; oude aanvragen krijgen niet achteraf een akkoord toegeschreven.
+- 512 unit-tests, lint, TypeScript en build slagen. De nieuwe versie/auditsuite plus openbare-aanvraag- en wachtwoordregressies geven 107 geïsoleerde SQL-controles. Twee lokale browserproeven bevestigen leesbaarheid/download en verplicht akkoord zonder echte aanvraag. Docker is niet actief; volledige Docker/Auth/Storage-ketentests zijn overgeslagen.
+
 ## Eerste aanvraagfoto in de klantbevestiging — 30 november 2026
 
 De klantmail sluit de eerste beschikbare aanvraagfoto in als JPEG/CID, gecentreerd tot maximaal 320 pixels breed boven het kenteken. Selectie volgt sort_order en id; pending foto's zijn toegestaan voor de eigen verkoper, verwijderde/afgekeurde foto's niet. Zonder beschikbare foto blijft de mail herstelbaar in de wachtrij. Dezelfde inhoud geldt voor directe verzending en retries. 508 tests, lint, typecontrole en zes Chrome/WebKit-proeven slagen; Docker-databasetests zijn overgeslagen omdat de engine niet actief is.

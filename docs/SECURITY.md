@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Versiegebonden aanvraagakkoord — 30 november 2026
+
+De browser stuurt alleen expliciet boolean akkoord en de getoonde versie. Zod weigert ontbrekende of verouderde versies vóór enige gegevensopslag. De server bouwt de voorwaardenmetadata zelf op uit de versie en exacte downloadtekst; meegegeven extra payloadvelden worden niet vertrouwd. De finalisatie-RPC behoudt service_role-controle, draft-tokencontrole, locks, validatie en idempotentie. Het bestaande auditlog krijgt atomisch versie, SHA256 en database-tijd. Privérechten/grants worden niet verruimd. Negatieve tests weigeren onjuiste rollen, versies en hashes; bestaande oude aanroepen blijven compatibel zonder een nieuw akkoord te suggereren. Het akkoord activeert geen betaling, marketing of bijzondere privacytoestemming.
+
 ## Eigen aanvraagfoto in klantmail — 30 november 2026
 
 Alleen na controle van de actuele aanvraag en het verkopersadres wordt een eigen aanvraagfoto uit private Storage gedownload. Bestandsgrootte, opslagpad en beelddecodering zijn begrensd; JPEG-hercodering verwijdert metadata. Na verwerking worden ontvanger, aanvraagkoppeling en fotobeschikbaarheid opnieuw gecontroleerd. De mail bevat een CID-bijlage zonder opslagpad of signed URL. Dealergoedkeuringsregels blijven afzonderlijk gelden.

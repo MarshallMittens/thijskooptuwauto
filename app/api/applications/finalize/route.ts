@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { createHash } from "node:crypto";
+import { LEGAL_TEXT, LEGAL_VERSION } from "@/lib/legal/documents";
 
 import { applicationPayloadSchema, MAX_PHOTOS } from "@/lib/applications/schema";
 import { trySendApplicationConfirmation } from "@/lib/email/application-confirmation";
@@ -17,6 +19,7 @@ const requestSchema = z.object({
   photoPaths: z.array(z.string().max(120)).min(1).max(MAX_PHOTOS),
   payload: applicationPayloadSchema,
   termsAccepted: z.literal(true),
+  termsVersion: z.literal(LEGAL_VERSION),
   website: z.string().max(0).optional().default(""),
 });
 
@@ -30,7 +33,8 @@ export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     const missingAgreement = parsed.error.issues.some(issue => issue.path[0] === "termsAccepted");
-    return NextResponse.json({ error: missingAgreement ? "Ga eerst akkoord met de voorwaarden." : "Controleer de ingevulde gegevens." }, { status: 400 });
+    const staleTerms = parsed.error.issues.some(issue => issue.path[0] === "termsVersion");
+    return NextResponse.json({ error: missingAgreement ? "Ga eerst akkoord met de voorwaarden." : staleTerms ? "De voorwaarden zijn bijgewerkt. Vernieuw de pagina en lees de huidige versie voordat je akkoord gaat." : "Controleer de ingevulde gegevens." }, { status: 400 });
   }
 
   const actorKey = createRateLimitActorKey(request);
@@ -102,6 +106,7 @@ export async function POST(request: Request) {
 
     const payload = {
       ...parsed.data.payload,
+      legalAcceptance: { version: LEGAL_VERSION, sha256: createHash("sha256").update(LEGAL_TEXT).digest("hex") },
       vehicle: rdwVehicle
         ? {
             ...parsed.data.payload.vehicle,

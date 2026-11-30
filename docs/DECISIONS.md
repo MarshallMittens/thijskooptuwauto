@@ -1,5 +1,13 @@
 # Ontwerpkeuzes en open punten
 
+## Algemene voorwaarden voor de bestaande dienstverlening — 30 november 2026
+
+De eigenaar vraagt een volledige tekst en toepassing bij indienen, en geeft KvK 53076559 op. De huidige gratis aanmelding en bemiddelingswerkwijze zijn leidend; er worden geen vaste kosten, betaalprovider of koopverplichting geïntroduceerd. Afzonderlijke betaalde opdrachten vereisen vooraf een prijsafspraak en volledige factuurgegevens. Het ontbrekende btw-identificatienummer en een niet-bevestigde andere juridische bedrijfsnaam worden niet afgeleid of verzonnen. Privacy is afzonderlijke informatie, geen verplichte toestemming voor marketing. Deze redactie is geen onafhankelijke juridische goedkeuring van betaald commercieel beleid.
+
+Dezelfde versie is leesbaar en vooraf op te slaan. De API controleert het expliciete akkoord en de versie, voegt zelf de documenthash toe en laat het bestaande transactionele auditlog de tijd bepalen. Een nieuwe tekst vereist een nieuwe versie en behoud van het oude downloadbestand. Reeds gemaakte afspraken wijzigen niet met terugwerkende kracht.
+
+Bronnen: [ACM over vooraf beschikbaar stellen en downloaden](https://consument.acm.nl/algemene-voorwaarden), [ACM over bedenktijd](https://consument.acm.nl/aankoop-dienst-annuleren/bedenktijd), [AP over grondslagen](https://autoriteitpersoonsgegevens.nl/themas/basis-avg/avg-algemeen/grondslagen-avg-uitgelegd) en [AP over bewaartermijnen en criteria](https://autoriteitpersoonsgegevens.nl/nl/over-privacy/persoonsgegevens/bewaren-van-persoonsgegevens). Bewaarcriteria zijn geen nieuwe automatische verwijderfunctie; bestaande facturatie- en productiebeleidsblokkades blijven intact.
+
 ## Klantmail toont de eerste eigen foto — 30 november 2026
 
 De bedankmail gebruikt de eerste niet verwijderde, niet afgekeurde foto van de aanvraag, in uploadvolgorde met id als vaste tweede sortering. De eigen klant hoeft niet te wachten op staffbeoordeling. De JPEG wordt in de mail opgenomen zodat geen tijdelijke opslaglink nodig is. Ontbrekende of onleesbare foto's leiden tot een herstelbare mailfout in plaats van een verkeerde foto of een onvolledige bevestiging.

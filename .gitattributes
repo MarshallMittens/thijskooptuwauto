@@ -1,0 +1,2 @@
+# Keep the versioned legal download byte-identical across Windows and deployments.
+public/juridisch/*.txt text eol=lf
