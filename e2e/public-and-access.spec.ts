@@ -109,7 +109,8 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto("/hoe-werkt-het");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zo werkt jouw auto aanmelden bij Thijskooptuwauto.");
+  await expect(page.getByRole("link", { name: "Start uw taxatie", exact: true })).toHaveAttribute("href", "/auto-aanmelden");
 
   await page.goto("/over-ons#klantervaringen");
   await expect(page.getByRole("heading", { name: "Klanten over hun ervaring met Thijs." })).toBeVisible();
