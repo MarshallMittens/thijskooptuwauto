@@ -1,5 +1,7 @@
 import { formatRegistration } from "../applications/schema";
 
+export const APPLICATION_PHOTO_CID = "application-first-photo";
+
 export type ApplicationConfirmationDetails = {
   fullName: string;
   reference: string;
@@ -14,6 +16,7 @@ export type ApplicationConfirmationDetails = {
   };
   mileageKm: number | null;
   keyCount: number | null;
+  hasPhoto?: boolean;
 };
 
 function escapeHtml(value: string) {
@@ -66,6 +69,7 @@ export function buildApplicationConfirmationEmail(details: ApplicationConfirmati
         <p style="margin:0 0 16px">We hebben je gegevens en foto’s goed ontvangen. Ik bekijk je aanmelding en neem persoonlijk contact met je op zodra er nieuws is over je auto.</p>
         <p style="margin:0 0 24px">Je hoeft niets meer te bevestigen.</p>
         <h2 style="margin:0 0 12px;font-size:20px;line-height:1.3">Jouw aangemelde auto</h2>
+        ${details.hasPhoto ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="padding:0 0 20px"><img src="cid:${APPLICATION_PHOTO_CID}" alt="Eerste foto van jouw aangemelde auto" width="320" style="display:block;width:100%;max-width:320px;height:auto;border:0;border-radius:8px"></td></tr></table>` : ""}
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;border:2px solid #111111;border-radius:8px;background-color:#f9cf00"><tr>
           <td style="padding:8px;background-color:#003f8f;border-radius:5px 0 0 5px;color:#ffffff;font-size:13px;font-weight:bold;text-align:center">NL</td>
           <td style="padding:4px 16px;color:#111111;font-family:'Arial Black',Arial,sans-serif;font-size:28px;font-weight:900;letter-spacing:2px;line-height:1.5;white-space:nowrap">${escapeHtml(registration)}</td>

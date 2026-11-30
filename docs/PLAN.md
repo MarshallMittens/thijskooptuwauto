@@ -1,5 +1,9 @@
 # Bouwplan en voortgang
 
+## Eerste aanvraagfoto in de klantbevestiging — 30 november 2026
+
+De klantmail sluit de eerste beschikbare aanvraagfoto in als JPEG/CID, gecentreerd tot maximaal 320 pixels breed boven het kenteken. Selectie volgt sort_order en id; pending foto's zijn toegestaan voor de eigen verkoper, verwijderde/afgekeurde foto's niet. Zonder beschikbare foto blijft de mail herstelbaar in de wachtrij. Dezelfde inhoud geldt voor directe verzending en retries. 508 tests, lint, typecontrole en zes Chrome/WebKit-proeven slagen; Docker-databasetests zijn overgeslagen omdat de engine niet actief is.
+
 ## Kentekenlettertype in het aanmeldformulier — 30 november 2026
 
 - [x] Homepage en `/auto-aanmelden` laden dezelfde lokale fontdefinitie; ook rechtstreeks openen van het aanmeldformulier laadt het kentekenfont.

@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Klantmail toont de eerste eigen foto — 30 november 2026
+
+De bedankmail gebruikt de eerste niet verwijderde, niet afgekeurde foto van de aanvraag, in uploadvolgorde met id als vaste tweede sortering. De eigen klant hoeft niet te wachten op staffbeoordeling. De JPEG wordt in de mail opgenomen zodat geen tijdelijke opslaglink nodig is. Ontbrekende of onleesbare foto's leiden tot een herstelbare mailfout in plaats van een verkeerde foto of een onvolledige bevestiging.
+
 ## Hetzelfde kentekenfont in beide invoervelden — 30 november 2026
 
 Het aanmeldformulier gebruikte nog Impact-utilities die bovendien door de algemene `input { font: inherit; }`-regel werden overschreven. Homepage en aanmeldformulier delen nu één `next/font/local`-definitie van het bestaande `Kenteken.ttf` en de bestaande `.license-plate-text`-opmaak. De wizard houdt een eigen lettergrootte van 1.8rem zodat de letters binnen het 56 pixels hoge invoerveld passen. De fontvariabele is beperkt tot beide formulieren; de algemene inputreset en de kentekenweergave in de portalen wijzigen niet.

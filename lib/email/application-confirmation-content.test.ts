@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
+import sharp from "sharp";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/config/app-url", () => ({ getAppUrl: () => "https://autos.example.test" }));
@@ -14,24 +15,61 @@ function fixture() {
     seller_contacts: [{ id: sellerId, full_name: "Voorbeeld Verkoper", email: "SELLER@example.test" }],
     vehicles: [{ id: vehicleId, registration_normalized: "12AB34", make: "Kia", model: "Ceed", variant: "Voorbeeld", year: 2021, fuel_type: "Benzine", color: "Grijs" }],
     condition_reports: [{ application_id: applicationId, mileage_km: 85000, key_count: 2 }],
+    vehicle_photos: [{ id: "10000000-0000-4000-8000-000000000004", application_id: applicationId, removed_at: null, review_status: "pending", storage_path: "applications/example/first.jpg", size_bytes: 100, sort_order: 0 }],
   };
   const errors = new Set<string>(), queries: string[] = [];
   const from = vi.fn((table: string) => {
     queries.push(table);
     const filters: [string, unknown][] = [];
+    const excluded: [string, unknown][] = [];
+    const orders: string[] = [];
     const query = {
       select() { return query; },
       eq(field: string, value: unknown) { filters.push([field, value]); return query; },
+      is(field: string, value: unknown) { filters.push([field, value]); return query; },
+      neq(field: string, value: unknown) { excluded.push([field, value]); return query; },
+      order(field: string) { orders.push(field); return query; },
+      limit() { return query; },
       async maybeSingle() {
-        return errors.has(table) ? { data: null, error: { message: "PRIVATE-DATABASE-ERROR" } } : { data: tables[table]?.find(row => filters.every(([field, value]) => row[field] === value)) ?? null, error: null };
+        return errors.has(table) ? { data: null, error: { message: "PRIVATE-DATABASE-ERROR" } } : { data: [...(tables[table]??[])].sort((a,b)=>{ for(const field of orders){if(a[field]!==b[field])return a[field]!<b[field]!?-1:1;}return 0;}).find(row => filters.every(([field, value]) => row[field] === value) && excluded.every(([field,value])=>row[field]!==value)) ?? null, error: null };
       },
     };
     return query;
   });
-  return { tables, errors, queries, from, admin: { from } as unknown as SupabaseClient };
+  const download = vi.fn(async () => ({ data: new Blob([new Uint8Array(await sharp({ create: { width: 4, height: 3, channels: 3, background: "red" } }).jpeg().toBuffer())]), error: null }));
+  return { tables, errors, queries, from, download, admin: { from, storage: { from: () => ({ download }) } } as unknown as SupabaseClient };
 }
 
 describe("klantbevestiging gebruikt de huidige aanvraag en ontvanger", () => {
+  it.each(["photo", "recipient"])("controleert na downloaden opnieuw op intrekking van %s", async changed => {
+    const test=fixture(), original=test.download.getMockImplementation()!;
+    test.download.mockImplementationOnce(async()=>{
+      const result=await original();
+      if(changed==="photo")test.tables.vehicle_photos[0].removed_at=new Date().toISOString();
+      else test.tables.seller_contacts[0].email="another@example.test";
+      return result;
+    });
+    await expect(loadApplicationConfirmationEmail(test.admin,applicationId,{},"seller@example.test")).rejects.toThrow("application_confirmation_not_eligible");
+  });
+  it("sluit de eerste aanvraagfoto in, ook vóór beoordeling", async () => {
+    const test=fixture();
+    test.tables.vehicle_photos.unshift({ ...test.tables.vehicle_photos[0], id: "10000000-0000-4000-8000-000000000005", sort_order: 1, storage_path: "applications/example/second.jpg" });
+    const result=await loadApplicationConfirmationEmail(test.admin,applicationId,{},"seller@example.test");
+    expect(test.download).toHaveBeenCalledWith("applications/example/first.jpg");
+    expect(result.html).toContain("cid:application-first-photo");
+    expect(result.attachments[0].content_id).toBe("application-first-photo");
+    expect((await sharp(Buffer.from(result.attachments[0].content,"base64")).metadata()).format).toBe("jpeg");
+    expect(result.html).not.toContain("applications/example");
+  });
+  it.each(["removed", "rejected", "foreign", "missing"])("verstuurt geen vreemde of onbeschikbare foto: %s", async reason => {
+    const test=fixture();
+    if(reason==="removed")test.tables.vehicle_photos[0].removed_at=new Date().toISOString();
+    if(reason==="rejected")test.tables.vehicle_photos[0].review_status="rejected";
+    if(reason==="foreign")test.tables.vehicle_photos[0].application_id=sellerId;
+    if(reason==="missing")test.tables.vehicle_photos=[];
+    await expect(loadApplicationConfirmationEmail(test.admin,applicationId,{},"seller@example.test")).rejects.toThrow("application_confirmation_data_unavailable");
+    expect(test.download).not.toHaveBeenCalled();
+  });
   it("bouwt de bestaande huisstijl vanuit databasegegevens en de juiste verkoper", async () => {
     const test = fixture();
     const result = await loadApplicationConfirmationEmail(test.admin, applicationId, { full_name: "UNTRUSTED-OLD-NAME" }, "seller@EXAMPLE.TEST");

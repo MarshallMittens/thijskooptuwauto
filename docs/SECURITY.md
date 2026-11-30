@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Eigen aanvraagfoto in klantmail — 30 november 2026
+
+Alleen na controle van de actuele aanvraag en het verkopersadres wordt een eigen aanvraagfoto uit private Storage gedownload. Bestandsgrootte, opslagpad en beelddecodering zijn begrensd; JPEG-hercodering verwijdert metadata. Na verwerking worden ontvanger, aanvraagkoppeling en fotobeschikbaarheid opnieuw gecontroleerd. De mail bevat een CID-bijlage zonder opslagpad of signed URL. Dealergoedkeuringsregels blijven afzonderlijk gelden.
+
 ## Mailketen met begrensde achtergrondbezorging — 29 november 2026
 
 De algemene worker vereist een aparte CRON_SECRET voor GET of de bestaande OPERATIONS_JOB_SECRET voor POST. Vergelijking is constant-time; fouten zijn generiek en antwoorden worden niet gecachet. Een expliciete OUTBOX_DELIVERY_STARTED_AT begrenst selectie, leaseherstel en claim tot nieuwe meldingen. Concurrente directe en geplande pogingen delen een vergelijk-en-wijzig-claim en provider-idempotentie; afronden of annuleren vereist dezelfde lease-eigenaar. Een ingetrokken ontvanger of oud testevent wordt onder die lease geannuleerd. Transiente fouten blijven maximaal acht pogingen herstelbaar. Provideracceptatie is geen bewijs van inboxbezorging; er is geen bounce-webhook toegevoegd.

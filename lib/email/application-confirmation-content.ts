@@ -2,9 +2,18 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import sharp from "sharp";
 
 import { getAppUrl } from "@/lib/config/app-url";
-import { buildApplicationConfirmationEmail } from "@/lib/email/application-confirmation-template";
+import { APPLICATION_PHOTO_CID, buildApplicationConfirmationEmail } from "@/lib/email/application-confirmation-template";
+
+const photoSchema = z.object({
+  id: z.string().uuid(), application_id: z.string().uuid(), removed_at: z.null(),
+  review_status: z.enum(["pending", "approved"]),
+  storage_path: z.string().min(1).max(1024).regex(/^[a-zA-Z0-9_./-]+$/).refine(p => !p.startsWith("/") && !p.split("/").includes("..")),
+  size_bytes: z.number().int().positive().max(10 * 1024 * 1024),
+});
+const photoColumns = "id,application_id,removed_at,review_status,storage_path,size_bytes";
 
 const vehicleSchema = z.object({
   registration_normalized: z.string(), make: z.string().nullable(), model: z.string().nullable(),
@@ -36,7 +45,25 @@ async function loadContent(admin: SupabaseClient, applicationId: string, recipie
   const condition = conditionSchema.nullable().safeParse(conditionResult.data);
   if (vehicleResult.error || conditionResult.error || !vehicle.success || !condition.success) throw new Error("application_confirmation_data_unavailable");
 
-  return buildApplicationConfirmationEmail({
+  const firstPhoto = await admin.from("vehicle_photos").select(photoColumns).eq("application_id", applicationId)
+    .is("removed_at", null).neq("review_status", "rejected").order("sort_order", { ascending: true }).order("id", { ascending: true }).limit(1).maybeSingle();
+  const photo = photoSchema.safeParse(firstPhoto.data);
+  if (firstPhoto.error || !photo.success || photo.data.application_id !== applicationId) throw new Error("application_confirmation_data_unavailable");
+  const download = await admin.storage.from("vehicle-photos").download(photo.data.storage_path);
+  if (download.error || !download.data || download.data.size < 1 || download.data.size > 10 * 1024 * 1024) throw new Error("application_confirmation_data_unavailable");
+  const image = await sharp(Buffer.from(await download.data.arrayBuffer()), { failOn: "error", limitInputPixels: 40_000_000 })
+    .rotate().resize({ width: 1200, height: 900, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+  const [currentPhoto, currentSeller, currentApplication] = await Promise.all([
+    admin.from("vehicle_photos").select(photoColumns).eq("id", photo.data.id).maybeSingle(),
+    admin.from("seller_contacts").select("id,full_name,email").eq("id", seller.data.id).maybeSingle(),
+    admin.from("applications").select("id,vehicle_id,seller_contact_id,public_reference").eq("id", applicationId).maybeSingle(),
+  ]);
+  const checkedPhoto = photoSchema.safeParse(currentPhoto.data), checkedSeller = sellerSchema.safeParse(currentSeller.data);
+  const checkedApplication = applicationSchema.safeParse(currentApplication.data);
+  if (currentPhoto.error || !checkedPhoto.success || checkedPhoto.data.id !== photo.data.id || checkedPhoto.data.application_id !== applicationId || checkedPhoto.data.storage_path !== photo.data.storage_path
+    || currentSeller.error || !checkedSeller.success || checkedSeller.data.id !== seller.data.id || checkedSeller.data.email.toLowerCase() !== recipient.trim().toLowerCase()
+    || currentApplication.error || !checkedApplication.success || checkedApplication.data.seller_contact_id !== seller.data.id || checkedApplication.data.vehicle_id !== application.data.vehicle_id) throw new Error("application_confirmation_not_eligible");
+  return { ...buildApplicationConfirmationEmail({
     fullName: seller.data.full_name,
     reference: application.data.public_reference,
     vehicle: {
@@ -45,7 +72,8 @@ async function loadContent(admin: SupabaseClient, applicationId: string, recipie
     },
     mileageKm: condition.data?.mileage_km ?? null,
     keyCount: condition.data?.key_count ?? null,
-  }, getAppUrl());
+    hasPhoto: true,
+  }, getAppUrl()), attachments: [{ filename: "auto.jpg", content_type: "image/jpeg", content_id: APPLICATION_PHOTO_CID, content: image.toString("base64") }] };
 }
 
 export async function loadApplicationConfirmationEmail(admin: SupabaseClient, applicationId: string, _payload: unknown, recipient: string) {
