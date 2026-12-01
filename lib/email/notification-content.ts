@@ -39,6 +39,7 @@ const appointmentSchema = z.object({
 const inspectionSchema = z.object({ id: uuid, application_id: uuid, company_id: uuid, status: z.string() });
 const supportedEvents: Record<string, string> = {
   "bid.placed": "bid", "bid.outbid": "bid", "bid_round.closed": "bid_round",
+  "bid_round.outbid_digest": "bid_round", "bid_round.ending_reminder": "bid_round",
   "bid_round.winner_reserved": "bid_round", "bid_round.restarted": "bid_round",
   "bid_round.reservation_released": "winner_reservation", "appointment.proposed": "appointment",
   "appointment.seller_response": "appointment", "inspection.recorded": "inspection",
@@ -119,6 +120,42 @@ function message(subject: string, paragraphs: string[], pathname: string, button
   return { subject, html, text };
 }
 
+async function auctionProgressMessage(admin: SupabaseClient, item: Notification, context: Awaited<ReturnType<typeof roundContext>>, companyId: string, kind: "direct" | "digest" | "reminder") {
+  await liveRound(admin, context);
+  const participation = await admin.from("bids").select("id").eq("bid_round_id", context.round.id).eq("company_id", companyId).limit(1).maybeSingle();
+  if (participation.error) throw new Error("notification_data_unavailable");
+  eligible(participation.data && context.round.highest_bid_id);
+  const path = await companyPath(admin, item, companyId, `/dealer/aanbod/${context.listing.id}`);
+  const revision = await read(admin, "vehicle_revisions", context.listing.vehicle_revision_id, "id,snapshot", outbidVehicleSchema);
+  const latest = await roundContext(admin, context.round.id);
+  eligible(latest.listing.id === context.listing.id && latest.listing.application_id === context.listing.application_id
+    && latest.listing.vehicle_revision_id === revision.id);
+  await liveRound(admin, latest);
+  eligible(latest.round.highest_bid_id);
+  const highest = await bid(admin, latest.round.highest_bid_id);
+  eligible(highest.bid_round_id === latest.round.id && highest.company_id !== companyId);
+  await companyPath(admin, item, companyId, path);
+  const remaining = Date.parse(latest.round.ends_at) - Date.now();
+  eligible(remaining > 0);
+  // No digest in the final ten minutes; the one-time reminder is only in the
+  // final five minutes. Losing the lead is urgent throughout the auction.
+  if (kind === "digest") eligible(remaining > 10 * 60_000);
+  if (kind === "reminder") eligible(remaining <= 5 * 60_000);
+  const vehicle = revision.snapshot.vehicle;
+  const vehicleName = [vehicle.make, vehicle.model].filter(Boolean).join(" ").trim() || "Auto";
+  const subject = kind === "direct" ? "Je bent overboden" : kind === "digest" ? "Nieuw hoogste bod op jouw veiling" : "Laatste kans: jouw veiling loopt bijna af";
+  const intro = kind === "direct" ? `Een andere garage heeft een hoger bod geplaatst op ${vehicleName} (${vehicle.registration}).`
+    : kind === "digest" ? `Het hoogste bod op ${vehicleName} (${vehicle.registration}) is gewijzigd. Hier is één gebundelde update.`
+    : `De veiling voor ${vehicleName} (${vehicle.registration}) sluit binnen vijf minuten. Je hebt niet het hoogste bod.`;
+  return message(subject, [
+    intro,
+    `Hoogste bod: ${formatEuroCents(highest.amount_cents)}.`,
+    `Resterende looptijd: ${remainingAuctionTime(remaining)}.`,
+    `De veiling sluit op ${formatAmsterdamDateTime(latest.round.ends_at)} uur (Nederlandse tijd).`,
+    "Het bedrag en de resterende looptijd zijn een momentopname bij het opstellen van deze e-mail. Bekijk de actuele stand in het dealerportaal.",
+  ], path, "Bekijk veiling en bied opnieuw");
+}
+
 async function loadContent(admin: SupabaseClient, input: NotificationContentItem) {
   const parsed = notificationSchema.safeParse(input);
   if (!parsed.success) throw new Error("notification_invalid");
@@ -160,34 +197,27 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     const recipientCompany = uuid.safeParse(segments[2]);
     if (segments.length !== 3 || segments[0] !== "bid.outbid" || segments[1] !== currentBid.id || !recipientCompany.success) throw new Error("notification_invalid");
     eligible(recipientCompany.data !== currentBid.company_id);
-    const participation = await admin.from("bids").select("id").eq("bid_round_id", context.round.id).eq("company_id", recipientCompany.data).limit(1).maybeSingle();
-    if (participation.error) throw new Error("notification_data_unavailable");
-    eligible(participation.data && context.round.highest_bid_id);
-    const path = await companyPath(admin, item, recipientCompany.data, `/dealer/aanbod/${context.listing.id}`);
-    const revision = await read(admin, "vehicle_revisions", context.listing.vehicle_revision_id, "id,snapshot", outbidVehicleSchema);
-    // Refresh the round after reading the vehicle, so delayed queue items use the
-    // current highest bid, not the amount of the original triggering event.
-    const latest = await roundContext(admin, context.round.id);
-    eligible(latest.listing.id === context.listing.id && latest.listing.application_id === context.listing.application_id
-      && latest.listing.vehicle_revision_id === revision.id);
-    await liveRound(admin, latest);
-    eligible(latest.round.highest_bid_id);
-    const highest = await bid(admin, latest.round.highest_bid_id);
-    eligible(highest.bid_round_id === latest.round.id && highest.company_id !== recipientCompany.data);
-    // Check the recipient again after the asynchronous reads. Never include a
-    // competitor's identity or private proxy-bid maximum in this email.
-    await companyPath(admin, item, recipientCompany.data, path);
-    const remaining = Date.parse(latest.round.ends_at) - Date.now();
-    eligible(remaining > 0);
-    const vehicle = revision.snapshot.vehicle;
-    const vehicleName = [vehicle.make, vehicle.model].filter(Boolean).join(" ").trim() || "Auto";
-    return message("Je bent overboden", [
-      `Een andere garage heeft een hoger bod geplaatst op ${vehicleName} (${vehicle.registration}).`,
-      `Hoogste bod: ${formatEuroCents(highest.amount_cents)}.`,
-      `Resterende looptijd: ${remainingAuctionTime(remaining)}.`,
-      `De veiling sluit op ${formatAmsterdamDateTime(latest.round.ends_at)} uur (Nederlandse tijd).`,
-      "Het bedrag en de resterende looptijd zijn een momentopname bij het opstellen van deze e-mail. Wil je nog meebieden? Bekijk de actuele stand in het dealerportaal.",
-    ], path, "Bekijk veiling en bied opnieuw");
+    return auctionProgressMessage(admin, item, context, recipientCompany.data, "direct");
+  }
+
+  if (item.event_type === "bid_round.outbid_digest" || item.event_type === "bid_round.ending_reminder") {
+    const company = uuid.safeParse(item.payload.company_id);
+    if (!company.success) throw new Error("notification_invalid");
+    payloadId(item, "bid_round_id", item.entity_id);
+    const context = await roundContext(admin, item.entity_id);
+    payloadId(item, "listing_id", context.listing.id);
+    if (item.event_type === "bid_round.ending_reminder") {
+      keyIs(item, `bid_round.ending_reminder:${context.round.id}:${company.data}`);
+      return auctionProgressMessage(admin, item, context, company.data, "reminder");
+    }
+    const predecessor = item.payload.predecessor;
+    if (predecessor !== "first" && !uuid.safeParse(predecessor).success) throw new Error("notification_invalid");
+    keyIs(item, `bid_round.outbid_digest:${context.round.id}:${company.data}:${predecessor}`);
+    const sourceBid = uuid.safeParse(item.payload.source_bid_id);
+    if (!sourceBid.success) throw new Error("notification_invalid");
+    const trigger = await bid(admin, sourceBid.data);
+    eligible(trigger.bid_round_id === context.round.id && trigger.company_id !== company.data);
+    return auctionProgressMessage(admin, item, context, company.data, "digest");
   }
 
   if (["bid_round.closed", "bid_round.restarted", "bid_round.winner_reserved"].includes(item.event_type)) {
@@ -198,11 +228,27 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
       payloadId(item, "listing_id", context.listing.id);
       const reservedId = uuid.safeParse(item.payload.reservation_id);
       if (!reservedId.success) throw new Error("notification_invalid");
-      const reserved = await reservation(admin, reservedId.data);
-      eligible(context.application.sold_at === null && reserved.bid_round_id === context.round.id && reserved.status === "reserved" && context.round.status === "closed" && context.round.outcome_status === "closed_with_winner");
-      await isCurrentRound(admin, context.round);
+      const reserved = await read(admin, "winner_reservations", reservedId.data, "id,bid_round_id,company_id,status,bid_id,amount_cents", reservationSchema.extend({ bid_id: uuid, amount_cents: z.number().int().positive().safe() }));
+      eligible(context.application.sold_at === null && reserved.bid_round_id === context.round.id && reserved.status === "reserved" && context.round.status === "closed" && context.round.outcome_status === "closed_with_winner" && context.round.highest_bid_id === reserved.bid_id);
+      const winning = await bid(admin, reserved.bid_id);
+      eligible(winning.bid_round_id === context.round.id && winning.company_id === reserved.company_id && winning.amount_cents === reserved.amount_cents);
+      const revision = await read(admin, "vehicle_revisions", context.listing.vehicle_revision_id, "id,snapshot", outbidVehicleSchema);
+      const current = await roundContext(admin, context.round.id);
+      eligible(current.application.archived_at === null && current.application.sold_at === null
+        && current.round.status === "closed" && current.round.outcome_status === "closed_with_winner"
+        && current.round.highest_bid_id === reserved.bid_id && current.listing.vehicle_revision_id === revision.id);
+      await isCurrentRound(admin, current.round);
+      const currentReservation = await reservation(admin, reserved.id);
+      eligible(currentReservation.status === "reserved" && currentReservation.company_id === reserved.company_id && currentReservation.bid_round_id === current.round.id);
       const path = await companyPath(admin, item, reserved.company_id, "/dealer/gewonnen");
-      return message("Je bedrijf is geselecteerd voor de vervolgstap", ["De biedronde is afgerond en er is een reservering voor jouw bedrijf vastgelegd. Open het dealerportaal voor de vervolgstappen.", "De reservering is nog geen koopovereenkomst."], path);
+      const vehicle = revision.snapshot.vehicle;
+      const name = [vehicle.make, vehicle.model].filter(Boolean).join(" ").trim() || "Auto";
+      return message("Gefeliciteerd, je hebt de veiling gewonnen!", [
+        `Jouw bedrijf heeft het hoogste geldige bod uitgebracht op ${name} (${vehicle.registration}).`,
+        `Winnend bod: ${formatEuroCents(reserved.amount_cents)}.`,
+        "Thijs neemt contact op voor de verdere afhandeling. Bekijk het gewonnen dossier in het dealerportaal voor de volgende stappen, zoals de afspraak en inspectie.",
+        "Het winnen van de biedronde is een winnaarreservering en nog geen definitieve koopovereenkomst. De koopprijs en overdracht worden afzonderlijk overeengekomen.",
+      ], path, "Bekijk je gewonnen dossier");
     }
     payloadId(item, "application_id", context.application.id);
     keyIs(item, `${item.event_type}:seller:${context.round.id}`);

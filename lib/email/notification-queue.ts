@@ -7,8 +7,9 @@ export const queuedNotificationSchema = z.object({
   id: z.string().uuid(), event_type: z.string(), entity_type: z.string(), entity_id: z.string().uuid(),
   recipient: z.string().email(), payload: z.unknown(), attempt_count: z.number().int().min(0).max(8),
   idempotency_key: z.string().min(1), status: z.enum(["pending", "failed", "processing", "sent", "cancelled"]),
+  created_at: z.string().datetime({ offset: true }).optional(),
 });
-export const notificationColumns = "id,event_type,entity_type,entity_id,recipient,payload,attempt_count,idempotency_key,status";
+export const notificationColumns = "id,event_type,entity_type,entity_id,recipient,payload,attempt_count,idempotency_key,status,created_at";
 export type QueuedNotification = z.infer<typeof queuedNotificationSchema>;
 
 export function safeDeliveryError(error: unknown) {
@@ -17,7 +18,7 @@ export function safeDeliveryError(error: unknown) {
 }
 
 export function isPermanentDeliveryFailure(failure: string | null) {
-  return failure !== null && ["notification_invalid", "notification_unsupported", "notification_test_disabled", "notification_not_eligible", "dealer_listing_invalid_notification", "dealer_listing_not_eligible", "application_confirmation_invalid", "application_confirmation_not_eligible"].includes(failure);
+  return failure !== null && ["notification_bundled", "notification_duplicate_loss", "notification_invalid", "notification_unsupported", "notification_test_disabled", "notification_not_eligible", "dealer_listing_invalid_notification", "dealer_listing_not_eligible", "application_confirmation_invalid", "application_confirmation_not_eligible"].includes(failure);
 }
 
 export async function claimNotification(admin: SupabaseClient, row: QueuedNotification, workerId: string, dueAt: string, startedAt?: string) {

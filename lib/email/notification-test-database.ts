@@ -7,7 +7,7 @@ export type TestNotification = Record<string, unknown> & {
   id: string; event_type: string; entity_type: string; entity_id: string; recipient: string; payload: unknown;
   attempt_count: number; idempotency_key: string; status: string; next_attempt_at: string; created_at: string;
 };
-type Filter = { operation: "eq" | "in" | "lt" | "lte" | "gt" | "gte"; column: string; value: unknown };
+type Filter = { operation: "eq" | "in" | "not_in" | "lt" | "lte" | "gt" | "gte"; column: string; value: unknown };
 type Result = { data: unknown; error: { message: string } | null };
 
 export function testNotification(number = 1, overrides: Partial<TestNotification> = {}): TestNotification {
@@ -31,6 +31,7 @@ export function notificationTestDatabase(initial: TestNotification[], options: {
     update(patch: Record<string, unknown>) { this.patch = patch; return this; }
     eq(column: string, value: unknown) { this.filters.push({ operation: "eq", column, value }); return this; }
     in(column: string, value: unknown[]) { this.filters.push({ operation: "in", column, value }); return this; }
+    not(column: string, op: string, value: string) { if (op !== "in") throw new Error("Unexpected operator"); this.filters.push({ operation: "not_in", column, value: value.slice(1, -1).split(",") }); return this; }
     lt(column: string, value: unknown) { this.filters.push({ operation: "lt", column, value }); return this; }
     lte(column: string, value: unknown) { this.filters.push({ operation: "lte", column, value }); return this; }
     gt(column: string, value: unknown) { this.filters.push({ operation: "gt", column, value }); return this; }
@@ -48,6 +49,7 @@ export function notificationTestDatabase(initial: TestNotification[], options: {
         const current = row[column] as string | number;
         if (operation === "eq") return current === value;
         if (operation === "in") return (value as unknown[]).includes(current);
+        if (operation === "not_in") return !(value as unknown[]).includes(current);
         if (current === null || current === undefined) return false;
         if (operation === "lt") return current < (value as string | number);
         if (operation === "lte") return current <= (value as string | number);
