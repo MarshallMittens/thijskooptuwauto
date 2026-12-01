@@ -79,12 +79,15 @@ test("besloten dealer- en beheerroutes leiden gasten naar inloggen", async ({ pa
 
 test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("textbox", { name: "Vul je kenteken in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start je aanvraag" })).toBeVisible();
   await page.getByLabel("Hoofdmenu", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Voor bedrijven: inloggen" })).toHaveAttribute("href", "/inloggen?returnTo=%2Fdealer");
   await page.keyboard.press("Escape");
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  await expect(page.getByRole("link", { name: "Google-beoordeling: 4,5 van 5 uit 28 reviews" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Google-beoordeling: 4,5 van 5 uit 28 reviews" })).toContainText("4,5 / 5");
   await expect(page.getByRole("heading", { name: "Wil je meebieden op geselecteerd aanbod?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Bedrijfsaccount aanvragen" })).toHaveAttribute("href", "/registreren");
@@ -205,8 +208,10 @@ test("verkoopteller toont hele cijfers en een gedateerde wekelijkse stand op mob
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Al 15 jaar een betrouwbaar adres voor uw auto." })).toBeVisible();
   await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.298 verkochte auto’s");
-  expect(await page.getByTestId("sales-odometer-digit").evaluateAll(digits => digits.map(digit => digit.getAttribute("data-digit")))).toEqual(["4", "2", "9", "8"]);
-  await expect(page.locator("#ervaring")).toContainText("8 december 2026");
+  expect(await page.getByTestId("sales-odometer-digit").evaluateAll(digits => digits.map(digit => digit.getAttribute("data-digit")))).toEqual(["0", "0", "4", "2", "9", "8"]);
+  await expect(page.getByTestId("sales-odometer-digit").last()).toHaveAttribute("data-wheel", "white");
+  await expect(page.getByTestId("sales-odometer")).toHaveAttribute("title", "Stand per 8 december 2026");
+  await expect(page.getByRole("heading", { name: "Auto’s verkocht – ben jij de volgende?" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -214,7 +219,7 @@ test("verkoopteller behoudt een gedateerde startstand als het aggregaat niet ber
   await page.route("**/api/public/sales-count", route => route.fulfill({ status: 503, json: { error: "sales_count_unavailable" } }));
   await page.goto("/");
   await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.292 verkochte auto’s");
-  await expect(page.locator("#ervaring")).toContainText("1 december 2026");
+  await expect(page.getByTestId("sales-odometer")).toHaveAttribute("title", "Stand per 1 december 2026");
 });
 
 test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({ page }) => {
@@ -245,21 +250,44 @@ test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({
   }
 });
 
-test("mobiele voordelen schuiven horizontaal en kunnen worden gepauzeerd", async ({ page }) => {
+test("mobiele voordelen zijn gecentreerd, tonen er één tegelijk en kunnen worden gepauzeerd", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const ticker = page.getByTestId("trust-ticker-viewport");
-  await expect.poll(() => ticker.evaluate(el => el.scrollLeft)).toBeGreaterThan(10);
+  const slides = ticker.getByTestId("trust-slide");
+  await expect(slides.filter({ visible: true })).toHaveCount(1);
+  await expect(ticker).toHaveAttribute("data-active-slide", "1", { timeout: 6000 });
   await page.getByRole("button", { name: "USP-beweging pauzeren" }).click();
-  const stopped = await ticker.evaluate(el => el.scrollLeft);
-  await page.waitForTimeout(300);
-  expect(await ticker.evaluate(el => el.scrollLeft)).toBe(stopped);
-  await ticker.evaluate(el => { el.scrollLeft = el.scrollWidth; });
-  await expect(ticker.getByRole("link", { name: /Google-beoordeling/ })).toBeInViewport();
+  const stopped = await ticker.getAttribute("data-active-slide");
+  await page.waitForTimeout(4200);
+  await expect(ticker).toHaveAttribute("data-active-slide", stopped!);
+  for (let i = Number(stopped); i < 3; i++) await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  await expect(ticker.getByRole("link", { name: /Google-beoordeling/ })).toBeVisible();
+  await expect(slides.filter({ visible: true })).toHaveCount(1);
+  await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  await expect(ticker).toHaveAttribute("data-active-slide", "0");
   await page.getByRole("button", { name: "USP-beweging hervatten" }).click();
-  await expect.poll(() => ticker.evaluate(el => el.scrollLeft)).toBeLessThan(stopped);
+  await expect(ticker).toHaveAttribute("data-active-slide", "1", { timeout: 6000 });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(slides.filter({ visible: true })).toHaveCount(4);
   await expect(page.getByRole("button", { name: "USP-beweging pauzeren" })).toBeHidden();
-  await expect.poll(() => ticker.evaluate(el => el.scrollLeft)).toBe(0);
+});
+
+test("mechanische teller komt na de rolbeweging uit op het hele eindcijfer", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route("**/api/public/sales-count", route => route.fulfill({ json: { total: 4292, asOf: "2026-12-01T10:28:00.000Z" } }));
+  await page.goto("/");
+  const unit = page.getByTestId("sales-odometer-digit").last();
+  await expect(unit).toHaveAttribute("data-digit", "2");
+  await expect(unit).toHaveAttribute("data-wheel", "white");
+  const drum = unit.getByTestId("sales-wheel-drum");
+  await expect.poll(() => drum.evaluate(el => {
+    const bounds = el.getBoundingClientRect();
+    const last = el.lastElementChild!.getBoundingClientRect();
+    const window = el.parentElement!.getBoundingClientRect();
+    return Math.abs(last.top - window.top - 1) < 2 && bounds.height > 0;
+  })).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

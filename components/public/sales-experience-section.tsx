@@ -1,35 +1,34 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { odometerDigits, odometerWheelDigits } from "@/lib/public/odometer";
 import { BadgeCheck } from "lucide-react";
 import { formatSalesSnapshotDate, initialSalesSnapshot, isSalesSnapshot } from "@/lib/public/sales-counter";
 
 type CounterState = { snapshot: typeof initialSalesSnapshot; previous: number };
 
-function Odometer({ value, previous }: { value: number; previous: number }) {
-  const digits = String(value).split("");
-  const oldDigits = String(previous).padStart(digits.length, " ").split("");
-  return <div className="sales-odometer" data-testid="sales-odometer" role="img" aria-label={`${value.toLocaleString("nl-NL")} verkochte auto’s`}>
+function Odometer({ value, previous, asOf }: { value: number; previous: number; asOf: string }) {
+  const digits = odometerDigits(value);
+  const oldDigits = odometerDigits(previous, digits.length).slice(-digits.length);
+  return <div className="sales-odometer" data-testid="sales-odometer" role="img" aria-label={`${value.toLocaleString("nl-NL")} verkochte auto’s`} title={`Stand per ${formatSalesSnapshotDate(asOf)}`}>
     <div className="sales-odometer-display" aria-hidden="true">
       {digits.map((digit, index) => {
-        const old = oldDigits[index] ?? " ";
-        const changed = old !== digit;
-        return <span key={index} className="sales-odometer-digit" data-testid="sales-odometer-digit" data-digit={digit}>
-          <span className="sales-digit-face">{digit}</span>
-          {changed && <span key={`${old}-${digit}`} className="sales-flip-layers">
-            <span className="sales-digit-face sales-flip-old-top">{old}</span>
-            <span className="sales-digit-face sales-flip-old-bottom">{old}</span>
-            <span className="sales-digit-face sales-flip-new-bottom">{digit}</span>
+        const old = oldDigits[index] ?? "0";
+        const sequence = odometerWheelDigits(old, digit);
+        const unit = index === digits.length - 1;
+        return <span key={digits.length - index} className={`sales-odometer-digit ${unit ? "sales-odometer-unit" : ""}`} data-testid="sales-odometer-digit" data-digit={digit} data-wheel={unit ? "white" : "black"}>
+          <span className="sales-wheel-face">{digit}</span>
+          {sequence.length > 1 && <span key={`${old}-${digit}`} className="sales-wheel-drum" data-testid="sales-wheel-drum" style={{ "--wheel-travel": `${-100 * (sequence.length - 1)}%`, "--wheel-duration": `${Math.min(950, 340 + sequence.length * 60)}ms` } as CSSProperties}>
+            {sequence.map((step, stepIndex) => <span className="sales-wheel-face" key={stepIndex}>{step}</span>)}
           </span>}
         </span>;
       })}
     </div>
-    <p className="sales-odometer-label" aria-hidden="true">Verkochte auto’s</p>
   </div>;
 }
 
 export function SalesExperienceSection() {
-  const [{ snapshot, previous }, setCounter] = useState<CounterState>({ snapshot: initialSalesSnapshot, previous: initialSalesSnapshot.total });
+  const [{ snapshot, previous }, setCounter] = useState<CounterState>({ snapshot: initialSalesSnapshot, previous: 0 });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,9 +63,8 @@ export function SalesExperienceSection() {
         <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">Persoonlijk contact, duidelijke afspraken en een zorgvuldige afhandeling. Bij Thijskooptuwauto begeleiden we u van de eerste taxatie tot de mogelijke verkoop, geheel vrijblijvend.</p>
       </div>
       <div className="min-w-0 overflow-hidden rounded-[1.5rem] border border-[#272727] bg-[#111111] px-4 py-6 text-center text-white shadow-[0_18px_48px_rgba(7,19,39,.15)] sm:px-7 sm:py-8">
-        <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#f7941e]">Onze verkoopteller</p>
-        <Odometer value={snapshot.total} previous={previous} />
-        <p className="mt-4 text-xs leading-5 text-white/65">Stand per {formatSalesSnapshotDate(snapshot.asOf)} · wekelijks bijgewerkt op basis van afgeronde verkopen.</p>
+        <h3 className="text-base font-black leading-snug text-white sm:text-xl">Auto’s verkocht – ben jij de volgende?</h3>
+        <Odometer value={snapshot.total} previous={previous} asOf={snapshot.asOf} />
       </div>
     </div>
   </section>;

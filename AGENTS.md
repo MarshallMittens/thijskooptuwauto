@@ -38,7 +38,7 @@ Meld elke overgeslagen controle expliciet. Wijzig RLS, rollen of security-define
 - Gebruik alleen fictieve testgegevens.
 - Publiceer of maak betaalde resources uitsluitend na expliciete toestemming.
 - Houd `docs/PLAN.md`, `docs/DECISIONS.md` en `docs/SECURITY.md` actueel bij relevante wijzigingen.
-- Houd vanaf 1 december 2026 ook `docs/URENREGISTRATIE.csv` bij: voeg per uitgevoerde opdracht de datum, een korte werkomschrijving, de geschatte ontwikkeltijd van een ervaren programmeur in uren, en exact de helft van die schatting toe. Gebruik realistische schattingen inclusief normaal onderzoek, implementatie en tests; dit zijn geen gemeten of werkelijk gewerkte uren. Behoud eerdere regels en gebruik puntkomma’s en decimale komma’s voor Nederlands Excel. Registreer een reparatie van een eigen fout niet dubbel.
+- Houd vanaf 1 december 2026 ook `docs/URENREGISTRATIE.csv` bij: voeg per uitgevoerde opdracht de datum, een korte werkomschrijving, de geschatte ontwikkeltijd van een ervaren programmeur in uren, en exact een tiende (gedeeld door 10) van die schatting toe. Gebruik realistische schattingen inclusief normaal onderzoek, implementatie en tests; dit zijn geen gemeten of werkelijk gewerkte uren. Behoud eerdere regels en gebruik puntkomma’s en decimale komma’s voor Nederlands Excel. Registreer een reparatie van een eigen fout niet dubbel.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

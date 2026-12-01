@@ -19,19 +19,17 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
     <>
       <aside className="relative z-40 min-h-12 border-b border-[#f7941e]/25 bg-[#1a1a1a] text-white has-[details[open]]:z-[60]" aria-label="Waarom Thijskooptuauto">
         <div className="mx-auto flex max-w-[1440px] min-w-0 items-center gap-1 px-2 sm:gap-3 sm:px-5 lg:px-8">
-          <TrustTicker>
-          <div className="flex min-w-max items-center px-2 py-2.5 text-xs font-bold sm:px-3 xl:grid xl:min-w-0 xl:grid-cols-4 xl:text-sm">
-            <TrustItem>Veilig en vrijblijvend aanmelden</TrustItem>
-            <TrustItem>Persoonlijk begeleid door Thijs</TrustItem>
-            <TrustItem>Alleen gecontroleerde garages</TrustItem>
-            <Link href="/over-ons#klantervaringen" className="flex shrink-0 items-center gap-2 whitespace-nowrap border-l border-white/15 px-4 transition-colors hover:text-[#ffb45a] xl:justify-center xl:px-3" aria-label={`Google-beoordeling: ${googleReviewSummary.rating.toLocaleString("nl-NL")} van 5 uit ${googleReviewSummary.reviewCount} reviews`}>
-              <Star className="size-4 fill-[#f7941e] text-[#f7941e]" aria-hidden="true" />
+          <TrustTicker items={[
+            <TrustItem key="safe">Veilig en vrijblijvend aanmelden</TrustItem>,
+            <TrustItem key="personal">Persoonlijk begeleid door Thijs</TrustItem>,
+            <TrustItem key="garages">Alleen gecontroleerde garages</TrustItem>,
+            <Link key="reviews" href="/over-ons#klantervaringen" className="flex min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-center transition-colors hover:text-[#ffb45a]" aria-label={`Google-beoordeling: ${googleReviewSummary.rating.toLocaleString("nl-NL")} van 5 uit ${googleReviewSummary.reviewCount} reviews`}>
+              <Star className="size-4 shrink-0 fill-[#f7941e] text-[#f7941e]" aria-hidden="true" />
               <span className="text-white/70">Google</span>
               <strong>{googleReviewSummary.rating.toLocaleString("nl-NL")} / 5</strong>
               <span className="text-white/60">({googleReviewSummary.reviewCount} reviews)</span>
-            </Link>
-          </div>
-          </TrustTicker>
+            </Link>,
+          ]} />
           <div className="flex shrink-0 items-center border-l border-white/15 pl-2 sm:pl-3"><LanguageSwitch /></div>
         </div>
       </aside>
@@ -59,5 +57,5 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
 }
 
 function TrustItem({ children }: { children: React.ReactNode }) {
-  return <span className="flex shrink-0 items-center gap-2 whitespace-nowrap border-l border-white/15 px-4 first:border-l-0 first:pl-0 xl:min-w-0 xl:whitespace-normal xl:justify-center xl:px-3 xl:first:pl-3"><CheckCircle2 className="size-4 shrink-0 text-[#f7941e]" aria-hidden="true" />{children}</span>;
+  return <span className="inline-flex min-w-0 items-center justify-center gap-1.5 text-center"><CheckCircle2 className="size-4 shrink-0 text-[#f7941e]" aria-hidden="true" />{children}</span>;
 }
