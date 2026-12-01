@@ -19,7 +19,7 @@ test("de kentekenactie opent de aanmeldwizard met genormaliseerd kenteken", asyn
     body: JSON.stringify({ found: false }),
   }));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Je auto verkopen");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Benieuwd wat uw auto oplevert?");
   await expect(page.getByText("Veilig en vrijblijvend aanmelden")).toBeVisible();
   await expect(page.getByRole("link", { name: "Google-beoordeling: 4,5 van 5 uit 28 reviews" })).toBeVisible();
   const plateAndButton = await page.evaluate(() => {
@@ -250,7 +250,7 @@ test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({
   }
 });
 
-test("mobiele voordelen zijn gecentreerd, tonen er één tegelijk en kunnen worden gepauzeerd", async ({ page }) => {
+test("mobiele voordelen zijn gecentreerd en wisselen zonder zichtbare play- of pauzeknop", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -258,7 +258,8 @@ test("mobiele voordelen zijn gecentreerd, tonen er één tegelijk en kunnen word
   const slides = ticker.getByTestId("trust-slide");
   await expect(slides.filter({ visible: true })).toHaveCount(1);
   await expect(ticker).toHaveAttribute("data-active-slide", "1", { timeout: 6000 });
-  await page.getByRole("button", { name: "USP-beweging pauzeren" }).click();
+  await expect(page.getByRole("button", { name: /USP-beweging (pauzeren|hervatten)/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Volgend voordeel" }).click();
   const stopped = await ticker.getAttribute("data-active-slide");
   await page.waitForTimeout(4200);
   await expect(ticker).toHaveAttribute("data-active-slide", stopped!);
@@ -267,8 +268,7 @@ test("mobiele voordelen zijn gecentreerd, tonen er één tegelijk en kunnen word
   await expect(slides.filter({ visible: true })).toHaveCount(1);
   await page.getByRole("button", { name: "Volgend voordeel" }).click();
   await expect(ticker).toHaveAttribute("data-active-slide", "0");
-  await page.getByRole("button", { name: "USP-beweging hervatten" }).click();
-  await expect(ticker).toHaveAttribute("data-active-slide", "1", { timeout: 6000 });
+  await expect(page.getByRole("button", { name: /USP-beweging (pauzeren|hervatten)/ })).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(slides.filter({ visible: true })).toHaveCount(4);
   await expect(page.getByRole("button", { name: "USP-beweging pauzeren" })).toBeHidden();

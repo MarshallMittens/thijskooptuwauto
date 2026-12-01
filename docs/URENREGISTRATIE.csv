@@ -3,3 +3,5 @@ Datum;Onderdeel;Uitgevoerde werkzaamheden;Schatting ervaren programmeur (uren);S
 2026-12-01;Projectadministratie;Doorlopende urenregistratie met halve ontwikkeltijd en werkinstructie;1,00;0,10
 2026-12-01;Mobiele header;Taalkeuze zonder overlap, passend dropdownmenu en automatisch horizontaal bewegende USP-balk met pauze en tests;3,00;0,30
 2026-12-01;Homepage en mobiele header;Eén gecentreerde USP per keer, klassieke rollende kilometerteller met voorloopnullen en witte eenhedenrol, titel aangepast en urenfactor bijgewerkt;3,50;0,35
+2026-12-01;Homepage hero;Titel en introductietekst aangepast op verzoek;0,50;0,05
+2026-12-01;Mobiele header;Zichtbare play-pauzeknop verwijderd, handmatige bediening en automatische wisseling behouden, regressietest aangepast;0,50;0,05

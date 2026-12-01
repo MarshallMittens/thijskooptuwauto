@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { nextTrustSlide, TRUST_SLIDE_INTERVAL_MS } from "@/lib/public/trust-ticker";
 
@@ -39,6 +39,8 @@ export function TrustTicker({ items }: { items: ReactNode[] }) {
   }, [items.length, paused]);
 
   function move(direction = 1) {
+    // Manual navigation also stops autoplay, without an extra visible control.
+    setPaused(true);
     setActive(index => nextTrustSlide(index, items.length, direction));
   }
 
@@ -61,7 +63,6 @@ export function TrustTicker({ items }: { items: ReactNode[] }) {
         const end = event.changedTouches[0]?.clientX;
         if (start !== null && end !== undefined && Math.abs(end - start) >= 30 && window.matchMedia("(max-width: 1279px)").matches) {
           didSwipe.current = true;
-          setPaused(true);
           move(end < start ? 1 : -1);
         }
       }}
@@ -70,12 +71,10 @@ export function TrustTicker({ items }: { items: ReactNode[] }) {
       {items.map((item, index) => <div key={index} data-testid="trust-slide" data-active={index === active} className={`trust-carousel-slide min-w-0 items-center justify-center px-1 py-2 text-center xl:flex xl:border-l xl:border-white/15 xl:px-3 xl:first:border-l-0 ${index === active ? "flex trust-carousel-slide-active" : "hidden"}`}>{item}</div>)}
     </div>
     <div className="flex shrink-0 items-center xl:hidden">
-      <button type="button" className="grid min-h-11 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f7941e]" aria-label="Volgend voordeel" onClick={() => move()}>
+      <button type="button" className="grid min-h-11 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f7941e]" aria-label="Volgend voordeel" title="Volgend voordeel (stopt automatisch wisselen)" aria-describedby="trust-ticker-instructions" onClick={() => move()}>
         <ChevronRight className="size-4" aria-hidden="true" />
       </button>
-      <button type="button" className="grid min-h-11 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f7941e] motion-reduce:hidden" aria-label={paused ? "USP-beweging hervatten" : "USP-beweging pauzeren"} onClick={() => setPaused(current => !current)}>
-        {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
-      </button>
+      <span id="trust-ticker-instructions" className="sr-only">Met Volgend voordeel of een swipe stopt het automatisch wisselen. Daarna kunt u handmatig verder bladeren.</span>
     </div>
   </div>;
 }
