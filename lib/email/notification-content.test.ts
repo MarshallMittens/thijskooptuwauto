@@ -20,7 +20,7 @@ function fixture() {
     bid_rounds: [{ id: ids.round, listing_id: ids.listing, status: "active", outcome_status: "pending", starts_at: "2026-11-29T11:00:00Z", ends_at: "2026-11-30T11:00:00Z", highest_bid_id: ids.newBid, created_at: "2026-11-29T11:00:00Z" }],
     bids: [{ id: ids.ownBid, bid_round_id: ids.round, company_id: ids.company, amount_cents: 1234500 }, { id: ids.newBid, bid_round_id: ids.round, company_id: ids.competitor, amount_cents: 1300000 }],
     companies: [{ id: ids.company, email: companyEmail, status: "approved", updated_at: "2026-11-29T11:00:00.123456+00:00", status_email_version: statusVersion }, { id: ids.competitor, email: "OTHER-GARAGE@example.test", status: "approved" }],
-    winner_reservations: [{ id: ids.reservation, bid_round_id: ids.round, company_id: ids.company, status: "reserved" }],
+    winner_reservations: [{ id: ids.reservation, bid_round_id: ids.round, company_id: ids.company, status: "reserved", bid_id: ids.ownBid, amount_cents: 1234500 }],
     appointments: [{ id: ids.appointment, application_id: ids.application, winner_reservation_id: ids.reservation, status: "proposed", response_due_at: "2026-11-30T11:00:00Z", seller_responded_at: null }],
     appointment_proposals: [{ id: ids.proposal, appointment_id: ids.appointment, status: "active" }],
     inspections: [{ id: ids.inspection, application_id: ids.application, company_id: ids.company, status: "completed", findings: "PRIVATE-INSPECTION-NOTE" }],
@@ -57,6 +57,8 @@ function notification(event: string): NotificationContentItem {
   const items: Record<string, Pick<NotificationContentItem, "entity_type" | "entity_id" | "recipient" | "payload" | "idempotency_key">> = {
     "bid.placed": { entity_type: "bid", entity_id: ids.ownBid, recipient: companyEmail, payload: { listing_id: ids.listing, amount_cents: 9999999 }, idempotency_key: `bid.placed:${ids.ownBid}` },
     "bid.outbid": { entity_type: "bid", entity_id: ids.newBid, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round }, idempotency_key: `bid.outbid:${ids.newBid}:${ids.company}` },
+    "bid_round.outbid_digest": { entity_type: "bid_round", entity_id: ids.round, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round, company_id: ids.company, source_bid_id: ids.newBid, predecessor: "first" }, idempotency_key: `bid_round.outbid_digest:${ids.round}:${ids.company}:first` },
+    "bid_round.ending_reminder": { entity_type: "bid_round", entity_id: ids.round, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round, company_id: ids.company }, idempotency_key: `bid_round.ending_reminder:${ids.round}:${ids.company}` },
     "bid_round.closed": { entity_type: "bid_round", entity_id: ids.round, recipient: sellerEmail, payload: { application_id: ids.application }, idempotency_key: `bid_round.closed:seller:${ids.round}` },
     "bid_round.restarted": { entity_type: "bid_round", entity_id: ids.round, recipient: sellerEmail, payload: { application_id: ids.application, bid_round_id: ids.round }, idempotency_key: `bid_round.restarted:seller:${ids.round}` },
     "bid_round.winner_reserved": { entity_type: "bid_round", entity_id: ids.round, recipient: companyEmail, payload: { listing_id: ids.listing, reservation_id: ids.reservation }, idempotency_key: `bid_round.winner_reserved:${ids.round}` },
@@ -75,6 +77,7 @@ function notification(event: string): NotificationContentItem {
 }
 function prepare(test: ReturnType<typeof fixture>, event: string) {
   if (["bid_round.closed", "bid_round.winner_reserved"].includes(event)) Object.assign(test.tables.bid_rounds[0], { status: "closed", outcome_status: "closed_with_winner" });
+  if (event === "bid_round.winner_reserved") test.tables.bid_rounds[0].highest_bid_id = ids.ownBid;
   if (event === "bid_round.reservation_released") test.tables.winner_reservations[0].status = "released";
   if (event === "appointment.seller_response") Object.assign(test.tables.appointments[0], { status: "confirmed", seller_responded_at: "2026-11-29T11:02:00Z" });
 }
@@ -91,7 +94,7 @@ describe("inhoud en actuele ontvanger van transactionele meldingen", () => {
     ["bid.placed", "/dealer/biedingen", "Je bod van"], ["bid.outbid", `/dealer/aanbod/${ids.listing}`, "Je bent overboden"],
     ["bid_round.closed", `/mijn-aanvraag?referentie=${reference}`, "De biedronde voor je auto is afgerond"],
     ["bid_round.restarted", `/mijn-aanvraag?referentie=${reference}`, "opnieuw gestart"],
-    ["bid_round.winner_reserved", "/dealer/gewonnen", "geselecteerd voor de vervolgstap"],
+    ["bid_round.winner_reserved", "/dealer/gewonnen", "Gefeliciteerd, je hebt de veiling gewonnen!"],
     ["bid_round.reservation_released", "/dealer/gewonnen", "reservering is vervallen"],
     ["appointment.proposed", `/mijn-aanvraag?referentie=${reference}`, "afspraakvoorstel"],
     ["appointment.seller_response", "/dealer/gewonnen", "gereageerd op de afspraak"],
@@ -215,6 +218,48 @@ describe("inhoud en actuele ontvanger van transactionele meldingen", () => {
     Object.assign(test.tables.appointments[0], patch.appointment);
     Object.assign(test.tables.appointment_proposals[0], patch.proposal);
     await expect(loadNotificationContent(test.admin, notification("appointment.proposed"))).rejects.toThrow(/^notification_not_eligible$/);
+  });
+  it("bundelt eerdere bieders en stopt digestmeldingen in de laatste tien minuten", async () => {
+    const result = await loadNotificationContent(test.admin, notification("bid_round.outbid_digest"));
+    expect(result.subject).toBe("Nieuw hoogste bod op jouw veiling");
+    expect(result.text).toContain("13.000,00");
+    vi.setSystemTime(new Date("2026-11-30T10:50:00Z"));
+    await expect(loadNotificationContent(test.admin, notification("bid_round.outbid_digest"))).rejects.toThrow("notification_not_eligible");
+    expect((await loadNotificationContent(test.admin, notification("bid.outbid"))).subject).toBe("Je bent overboden");
+  });
+  it("stuurt een laatste herinnering alleen in de laatste vijf minuten en niet na afloop", async () => {
+    const item = notification("bid_round.ending_reminder");
+    vi.setSystemTime(new Date("2026-11-30T10:54:59Z"));
+    await expect(loadNotificationContent(test.admin, item)).rejects.toThrow("notification_not_eligible");
+    vi.setSystemTime(new Date("2026-11-30T10:55:00Z"));
+    const result = await loadNotificationContent(test.admin, item);
+    expect(result.subject).toContain("Laatste kans");
+    expect(result.text).toContain("Resterende looptijd: 5 minuten");
+    expect(result.text).toContain("13.000,00");
+    vi.setSystemTime(new Date("2026-11-30T11:00:00Z"));
+    await expect(loadNotificationContent(test.admin, item)).rejects.toThrow("notification_not_eligible");
+  });
+  it.each(["bid_round.outbid_digest", "bid_round.ending_reminder"])("weigert %s voor hoogste bieder, niet-deelnemers en verkeerde ontvangers", async event => {
+    if (event.endsWith("ending_reminder")) vi.setSystemTime(new Date("2026-11-30T10:56:00Z"));
+    const item = notification(event);
+    await expect(loadNotificationContent(test.admin, { ...item, recipient: "foreign@example.test" })).rejects.toThrow("notification_not_eligible");
+    test.tables.bid_rounds[0].highest_bid_id = ids.ownBid;
+    await expect(loadNotificationContent(test.admin, item)).rejects.toThrow("notification_not_eligible");
+    test.tables.bid_rounds[0].highest_bid_id = ids.newBid;
+    test.tables.bids = test.tables.bids.filter(row => row.id !== ids.ownBid);
+    await expect(loadNotificationContent(test.admin, item)).rejects.toThrow("notification_not_eligible");
+  });
+  it("feliciteert uitsluitend de vastgelegde winnaar met het bevroren bedrag en geen automatische koop", async () => {
+    prepare(test, "bid_round.winner_reserved");
+    const item = notification("bid_round.winner_reserved");
+    const result = await loadNotificationContent(test.admin, item);
+    expect(result.subject).toContain("Gefeliciteerd");
+    expect(result.text).toContain("Volkswagen Fox (TEST01)");
+    expect(result.text).toContain("12.345,00");
+    expect(result.text).toContain("nog geen definitieve koopovereenkomst");
+    expect(result.html).toContain("Bekijk je gewonnen dossier");
+    test.tables.winner_reservations[0].amount_cents = 1;
+    await expect(loadNotificationContent(test.admin, item)).rejects.toThrow("notification_not_eligible");
   });
   it("onderdrukt een vrijgegeven winnaarreservering", async () => {
     prepare(test, "bid_round.winner_reserved"); test.tables.winner_reservations[0].status = "released";

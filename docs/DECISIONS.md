@@ -241,3 +241,6 @@ Applicatie en SQL ondersteunen een geldige sessie zonder TOTP. Voor uitrol wordt
 - Definitief KvK-nummer, juridische bedrijfsidentiteit, privacy- en voorwaardeninhoud. Het vestigingsadres, telefoonnummer en algemene e-mailadres zijn door de ondernemer aangeleverd voor de contactpagina.
 - Productiebeheerder(s), gecontroleerd wachtwoord- en bevoegdheidsherstel en functiescheiding.
 - Bedrijfsdomein, e-mailafzenders en EU-regio’s voor Supabase en Vercel.
+
+## 1 december 2026 — gerichte biedmeldingen
+Op verzoek van de eigenaar worden oude fanoutmeldingen gebundeld en daadwerkelijke verliezen van de hoogste positie direct geprobeerd te bezorgen. De laatste vijf minuten krijgen deelnemers die niet bovenaan staan maximaal één herinnering per ronde; in de laatste tien minuten geen digest. De winnaar krijgt een felicitatie en het winnende bod pas nadat de bestaande databasefunctie een winnaarreservering heeft vastgelegd. Dit is geen definitieve koop. De bestaande wachtrij, privacy- en financiële regels blijven leidend. De vijfminutenplanning is geen garantie voor exact vijf minuten voor sluiting of onmiddellijke inboxbezorging.

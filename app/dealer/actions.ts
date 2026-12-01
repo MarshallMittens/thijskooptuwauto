@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { parseEuroAmountToCents } from "@/lib/bids/amount";
 import { trySendBidConfirmation } from "@/lib/email/bid-confirmation";
+import { trySendUrgentOutbidForRound } from "@/lib/email/urgent-auction-notifications";
 import { requireDealer } from "@/lib/auth/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +32,7 @@ export async function setProxyBidAction(input: z.input<typeof bidSchema>): Promi
   revalidatePath(`/dealer/aanbod/${parsed.data.listingId}`);
   revalidatePath("/dealer/biedingen");
   revalidatePath("/dealer");
+  after(() => trySendUrgentOutbidForRound(parsed.data.roundId));
   return { ok: true, message: `Automatisch bieden ingesteld tot ${new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(maximum / 100)}. Je maximum blijft afgeschermd.` };
 }
 
@@ -63,6 +66,7 @@ export async function placeBidAction(input: z.input<typeof bidSchema>): Promise<
   }
 
   const bidResult = z.object({ bid_id: z.string().uuid(), created: z.boolean() }).safeParse(data);
+  if (bidResult.success) after(() => trySendUrgentOutbidForRound(parsed.data.roundId));
   if (bidResult.success && bidResult.data.created) {
     try {
       await trySendBidConfirmation(createAdminClient(), bidResult.data.bid_id);

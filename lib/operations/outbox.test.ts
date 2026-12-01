@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ config: vi.fn(), admin: vi.fn(), customer: vi.fn(), dealer: vi.fn(), generic: vi.fn(), send: vi.fn(), wait: vi.fn() }));
+const mocks = vi.hoisted(() => ({ config: vi.fn(), admin: vi.fn(), customer: vi.fn(), dealer: vi.fn(), generic: vi.fn(), send: vi.fn(), wait: vi.fn(), reminders: vi.fn(), canonical: vi.fn(), bundle: vi.fn(), fanout: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getOperationsConfig: mocks.config }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.admin }));
 vi.mock("@/lib/email/application-confirmation-content", () => ({ loadApplicationConfirmationEmail: mocks.customer }));
 vi.mock("@/lib/email/dealer-listing-content", () => ({ loadDealerListingEmail: mocks.dealer }));
 vi.mock("@/lib/email/notification-content", () => ({ loadNotificationContent: mocks.generic }));
+vi.mock("@/lib/email/auction-notification-policy", () => ({ enqueueEndingReminders: mocks.reminders, assertCanonicalOutbidLoss: mocks.canonical, bundleParticipantOutbid: mocks.bundle, isParticipantFanout: mocks.fanout }));
 vi.mock("@/lib/email/resend", () => ({ sendResendEmail: mocks.send, waitForResendSlot: mocks.wait }));
 
 import { deliverNotificationEmail, runOutboxBatch } from "./outbox";
@@ -22,6 +23,10 @@ describe("scheduled forward-only mail recovery", () => {
     for (const load of [mocks.customer, mocks.dealer, mocks.generic]) load.mockResolvedValue({ subject: "Test", html: "<p>Test</p>", text: "Test" });
     mocks.send.mockResolvedValue("30000000-0000-4000-8000-000000000001");
     mocks.wait.mockResolvedValue(undefined);
+    mocks.reminders.mockResolvedValue(undefined);
+    mocks.canonical.mockResolvedValue(undefined);
+    mocks.bundle.mockResolvedValue(undefined);
+    mocks.fanout.mockImplementation(payload => payload?.participant_fanout === true);
   });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
 
@@ -37,6 +42,33 @@ describe("scheduled forward-only mail recovery", () => {
     expect(db.statements.filter(statement => statement.patch).every(statement => statement.patch?.status !== "processing" || statement.filters.some(filter => filter.operation === "gte" && filter.column === "created_at" && filter.value === cutoff))).toBe(true);
   });
 
+  it("bundles fanout events without a provider call and keeps direct losses immediate", async () => {
+    const db = notificationTestDatabase([
+      testNotification(1, { event_type: "bid.outbid", entity_type: "bid", payload: { participant_fanout: true } }),
+      testNotification(2, { event_type: "bid.outbid", entity_type: "bid", payload: {} }),
+    ]);
+    mocks.admin.mockReturnValue(db.admin);
+    expect(await runOutboxBatch()).toEqual({ processed: 2, failed: 0, cancelled: 1 });
+    expect(mocks.bundle).toHaveBeenCalledOnce();
+    expect(mocks.canonical).toHaveBeenCalledOnce();
+    expect(mocks.send).toHaveBeenCalledOnce();
+    expect(db.rows[0]).toMatchObject({ status: "cancelled", last_error: "notification_bundled" });
+    expect(db.rows[1].status).toBe("sent");
+  });
+  it("prioritizes ending reminders and winner messages over ordinary mail", async () => {
+    const db = notificationTestDatabase([testNotification(1), testNotification(2, { event_type: "bid_round.ending_reminder" }), testNotification(3, { event_type: "bid_round.winner_reserved" })]);
+    mocks.admin.mockReturnValue(db.admin);
+    expect(await runOutboxBatch(2)).toEqual({ processed: 2, failed: 0, cancelled: 0 });
+    expect(db.rows.map(row => row.status)).toEqual(["pending", "sent", "sent"]);
+  });
+  it("continues other mail if reminder generation fails", async () => {
+    mocks.reminders.mockRejectedValue(new Error("unavailable"));
+    const db = notificationTestDatabase([testNotification()]);
+    mocks.admin.mockReturnValue(db.admin);
+    await runOutboxBatch();
+    expect(mocks.send).toHaveBeenCalledOnce();
+    expect(db.rpc).toHaveBeenCalledWith("finish_operation_run", expect.objectContaining({ p_status: "completed_with_errors", p_details: expect.objectContaining({ reminderEnqueueFailed: true }) }));
+  });
   it("allows one send when two workers overlap", async () => {
     const db = notificationTestDatabase([testNotification()]); mocks.admin.mockReturnValue(db.admin);
     const results = await Promise.all([runOutboxBatch(), runOutboxBatch()]);
