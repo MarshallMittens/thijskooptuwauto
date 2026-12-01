@@ -5,6 +5,7 @@ import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, 
 
 import { LicensePlateStart } from "@/components/public/license-plate-start";
 import { CustomerReviews } from "@/components/public/customer-reviews";
+import { SalesExperienceSection } from "@/components/public/sales-experience-section";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 
@@ -47,6 +48,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <SalesExperienceSection />
       <section className="bg-[#f8f6f2] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-[1240px]">
           <p className="eyebrow">Zo werkt het</p>
