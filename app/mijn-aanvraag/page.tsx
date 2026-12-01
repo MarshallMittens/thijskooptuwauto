@@ -16,7 +16,7 @@ import { complaintsSchema } from "@/lib/operations/schemas";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
 
 export const metadata: Metadata = {
-  title: "Mijn autoaanvraag | Thijskooptuauto",
+  title: "Mijn autoaanvraag | Thijskooptuwauto",
   robots: { index: false, follow: false, noarchive: true },
 };
 

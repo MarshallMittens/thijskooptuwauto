@@ -17,7 +17,7 @@ const links = [
 export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
   return (
     <>
-      <aside className="relative z-40 min-h-12 border-b border-[#f7941e]/25 bg-[#1a1a1a] text-white has-[details[open]]:z-[60]" aria-label="Waarom Thijskooptuauto">
+      <aside className="relative z-40 min-h-12 border-b border-[#f7941e]/25 bg-[#1a1a1a] text-white has-[details[open]]:z-[60]" aria-label="Waarom Thijskooptuwauto">
         <div className="mx-auto flex max-w-[1440px] min-w-0 items-center gap-1 px-2 sm:gap-3 sm:px-5 lg:px-8">
           <TrustTicker items={[
             <TrustItem key="safe">Veilig en vrijblijvend aanmelden</TrustItem>,

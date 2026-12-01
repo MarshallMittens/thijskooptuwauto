@@ -6,15 +6,15 @@ import { ContactForm } from "@/components/public/contact-form";
 import { PublicPage } from "@/components/public/public-page";
 
 export const metadata: Metadata = {
-  title: "Contact Thijskooptuauto | Doetinchem",
-  description: "Neem contact op met Thijskooptuauto in Doetinchem. Bel, mail, bekijk het adres of plan een afspraak om jouw autoaanmelding te bespreken.",
+  title: "Contact Thijskooptuwauto | Doetinchem",
+  description: "Neem contact op met Thijskooptuwauto in Doetinchem. Bel, mail, bekijk het adres of plan een afspraak om jouw autoaanmelding te bespreken.",
 };
 
 export default function ContactPage() {
   return (
     <PublicPage
       eyebrow="Contact in Doetinchem"
-      title="Neem contact op met Thijskooptuauto."
+      title="Neem contact op met Thijskooptuwauto."
       intro="Heb je een vraag over het aanmelden of verkopen van je auto? Bel, mail of laat een bericht achter. Bezoek is mogelijk op afspraak."
     >
       <div className="grid gap-6 lg:grid-cols-[1.08fr_.92fr]">

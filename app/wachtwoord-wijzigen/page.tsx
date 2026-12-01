@@ -4,7 +4,7 @@ import { PasswordRecoveryForm } from "@/components/auth/password-recovery-form";
 import { requireUser } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
-  title: "Nieuw wachtwoord instellen | Thijskooptuauto",
+  title: "Nieuw wachtwoord instellen | Thijskooptuwauto",
   robots: { index: false, follow: false, noarchive: true },
 };
 
