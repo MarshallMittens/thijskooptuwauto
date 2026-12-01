@@ -36,7 +36,7 @@ export async function trySendUrgentOutbidForRound(roundId: string) {
       let sent = false;
       let failure: string | null = null;
       try {
-        await deliverNotificationEmail(item, config.resendApiKey, config.resendFromEmail, admin);
+        await deliverNotificationEmail({ ...item, payload: item.payload }, config.resendApiKey, config.resendFromEmail, admin);
         sent = true;
       } catch (error) {
         failure = safeDeliveryError(error);
