@@ -5,7 +5,7 @@ import { getVercelDeploymentEnvironmentErrors } from "./deployment-env";
 const validPreviewEnvironment = {
   VERCEL: "1",
   VERCEL_ENV: "preview",
-  APP_URL: "https://test-thijskooptuauto.vercel.app",
+  APP_URL: "https://test-thijskooptuwauto.vercel.app",
   NEXT_PUBLIC_SUPABASE_URL: "https://acceptatievoorbeeld.supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_fictieve_testwaarde",
   SUPABASE_SERVICE_ROLE_KEY: "service-role-fictief-12345678901234567890",

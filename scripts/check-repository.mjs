@@ -9,7 +9,7 @@ const findings = [];
 const forbiddenNames = /(^|\/)(\.env($|\.)|[^/]+\.(pem|key|p12|pfx))$/i;
 const allowedEnvironmentExample = ".env.example";
 const textExtensions = new Set([
-  "", ".css", ".html", ".js", ".json", ".jsx", ".md", ".mjs", ".sql", ".ts", ".tsx", ".txt", ".yaml", ".yml",
+  "", ".css", ".html", ".js", ".json", ".jsx", ".md", ".mjs", ".sql", ".ts", ".tsx", ".txt", ".yaml", ".yml", ".svg", ".xml", ".webmanifest",
 ]);
 const secretPatterns = [
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
@@ -28,10 +28,13 @@ for (const path of tracked) {
   if (!textExtensions.has(extname(normalized).toLowerCase()) || statSync(path).size > 2_000_000) continue;
   const lines = readFileSync(path, "utf8").split(/\r?\n/);
   lines.forEach((line, index) => {
-    // Existing storage identifiers are deliberately retained for old drafts.
+    // Existing storage identifiers and the local Docker container name
+    // are deliberately retained for compatibility.
     // Brand spelling must otherwise be correct in shipped source and tests.
     if (/^(app|components|lib|public|e2e|supabase\/templates)\//.test(normalized)) {
-      const visibleText = line.replace(/thijskooptuauto\.application\.(?:idempotency\.)?v1/g, "");
+      const withoutDraftKeys = line.replace(/thijskooptuauto\.application\.(?:idempotency\.)?v1/g, "");
+      const visibleText = normalized === "e2e/authenticated-workflow.spec.ts"
+        ? withoutDraftKeys.replaceAll("supabase_db_thijskooptuauto", "") : withoutDraftKeys;
       if (/thijs[ \t]*koopt[ \t]*u[ \t]*auto/i.test(visibleText)) {
         findings.push(`${normalized}:${index + 1}: merknaam mist de w (gebruik Thijskooptuwauto)`);
       }
