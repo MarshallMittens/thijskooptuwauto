@@ -30,7 +30,7 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
               <span className="text-white/60">({googleReviewSummary.reviewCount} reviews)</span>
             </Link>,
           ]} />
-          <div className="flex shrink-0 items-center border-l border-white/15 pl-2 sm:pl-3"><LanguageSwitch /></div>
+          <div data-testid="header-language-slot" className="flex shrink-0 items-center pl-1 sm:pl-3 xl:border-l xl:border-white/15"><LanguageSwitch /></div>
         </div>
       </aside>
       <header className={inverse ? "sticky top-0 z-50 border-b border-white/10 bg-[#090909]/95 text-white backdrop-blur-sm" : "sticky top-0 z-50 border-b border-white/10 bg-[#090909] text-white"}>

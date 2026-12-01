@@ -357,6 +357,10 @@ label:has(input[type="file"]):active {
   display: block;
   animation: sales-drum-roll var(--wheel-duration) cubic-bezier(.16,.66,.28,1) both;
 }
+/* Larger, bolder numerals for the smaller mobile counter. Keep wheel geometry. */
+@media (max-width: 767px) {
+  .sales-wheel-face { font-family: Arial, sans-serif; font-size: clamp(1.4rem, 7.3vw, 2.8rem); font-weight: 700; }
+}
 @keyframes sales-drum-roll {
   from { transform: translateY(0); }
   to { transform: translateY(var(--wheel-travel)); }
