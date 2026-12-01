@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { formatEuroCents } from "@/lib/bids/amount";
 import { getAppUrl } from "@/lib/config/app-url";
+import { formatAmsterdamDateTime } from "@/lib/time/format";
 
 const uuid = z.string().uuid().transform(value => value.toLowerCase());
 const timestamp = z.string().datetime({ offset: true });
@@ -23,7 +24,8 @@ const applicationSchema = z.object({
   archived_at: timestamp.nullable(), sold_at: timestamp.nullable(),
 });
 const companySchema = z.object({ id: uuid, email: z.string().trim().email(), status: z.string() });
-const listingSchema = z.object({ id: uuid, application_id: uuid, status: z.string() });
+const listingSchema = z.object({ id: uuid, application_id: uuid, vehicle_revision_id: uuid, status: z.string() });
+const outbidVehicleSchema = z.object({ id: uuid, snapshot: z.object({ vehicle: z.object({ registration: z.string().trim().min(1).max(16), make: z.string().max(160).nullable(), model: z.string().max(160).nullable() }) }) });
 const roundSchema = z.object({
   id: uuid, listing_id: uuid, status: z.string(), outcome_status: z.string(),
   starts_at: timestamp, ends_at: timestamp, highest_bid_id: uuid.nullable(),
@@ -73,7 +75,7 @@ const reservation = (admin: SupabaseClient, id: string) => read(admin, "winner_r
 
 async function roundContext(admin: SupabaseClient, id: string) {
   const currentRound = await round(admin, id);
-  const listing = await read(admin, "listings", currentRound.listing_id, "id,application_id,status", listingSchema);
+  const listing = await read(admin, "listings", currentRound.listing_id, "id,application_id,vehicle_revision_id,status", listingSchema);
   return { round: currentRound, listing, application: await application(admin, listing.application_id) };
 }
 async function sellerPath(admin: SupabaseClient, item: Notification, current: z.infer<typeof applicationSchema>) {
@@ -102,11 +104,18 @@ async function liveRound(admin: SupabaseClient, context: Awaited<ReturnType<type
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character] ?? character);
 }
-function message(subject: string, paragraphs: string[], pathname: string) {
+function remainingAuctionTime(milliseconds: number) {
+  const minutes = Math.floor(milliseconds / 60_000);
+  if (minutes < 1) return "Minder dan 1 minuut";
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return [hours ? `${hours} uur` : "", remainder ? `${remainder} ${remainder === 1 ? "minuut" : "minuten"}` : ""].filter(Boolean).join(" en ");
+}
+function message(subject: string, paragraphs: string[], pathname: string, buttonLabel = "Open het beveiligde portaal") {
   const url = new URL(pathname, getAppUrl()).toString();
   const logo = new URL("/tkua-logo.png", getAppUrl()).toString();
   const text = [subject, ...paragraphs, `Bekijk de actuele gegevens in het beveiligde portaal: ${url}`, "Met vriendelijke groet,", "Thijs Bongers", "Thijs koopt uw auto", "0314-642419", "info@thijskooptuwauto.nl"].join("\n\n");
-  const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#111111"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px"><tr><td style="padding:24px;background-color:#090909;border-bottom:4px solid #ff8a00;border-radius:16px 16px 0 0"><img src="${escapeHtml(logo)}" alt="Thijs koopt uw auto" width="96" height="97" style="display:block;width:96px;height:auto;border:0"></td></tr><tr><td style="padding:24px;font-size:16px;line-height:1.7"><h1 style="margin:0 0 20px;font-size:26px;line-height:1.3">${escapeHtml(subject)}</h1>${paragraphs.map(paragraph => `<p style="margin:0 0 16px">${escapeHtml(paragraph)}</p>`).join("")}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="border-radius:8px;background-color:#ff8a00"><a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 20px;color:#111111;font-weight:bold;text-decoration:none">Open het beveiligde portaal</a></td></tr></table><p style="margin:0">Met vriendelijke groet,<br><strong>Thijs Bongers</strong><br>Thijs koopt uw auto<br><a href="tel:+31314642419" style="color:#a64b00">0314-642419</a><br><a href="mailto:info@thijskooptuwauto.nl" style="color:#a64b00">info@thijskooptuwauto.nl</a></p></td></tr></table></td></tr></table></body></html>`;
+  const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#111111"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px"><tr><td style="padding:24px;background-color:#090909;border-bottom:4px solid #ff8a00;border-radius:16px 16px 0 0"><img src="${escapeHtml(logo)}" alt="Thijs koopt uw auto" width="96" height="97" style="display:block;width:96px;height:auto;border:0"></td></tr><tr><td style="padding:24px;font-size:16px;line-height:1.7"><h1 style="margin:0 0 20px;font-size:26px;line-height:1.3">${escapeHtml(subject)}</h1>${paragraphs.map(paragraph => `<p style="margin:0 0 16px">${escapeHtml(paragraph)}</p>`).join("")}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="border-radius:8px;background-color:#ff8a00"><a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 20px;color:#111111;font-weight:bold;text-decoration:none">${escapeHtml(buttonLabel)}</a></td></tr></table><p style="margin:0">Met vriendelijke groet,<br><strong>Thijs Bongers</strong><br>Thijs koopt uw auto<br><a href="tel:+31314642419" style="color:#a64b00">0314-642419</a><br><a href="mailto:info@thijskooptuwauto.nl" style="color:#a64b00">info@thijskooptuwauto.nl</a></p></td></tr></table></td></tr></table></body></html>`;
   return { subject, html, text };
 }
 
@@ -154,10 +163,31 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     const participation = await admin.from("bids").select("id").eq("bid_round_id", context.round.id).eq("company_id", recipientCompany.data).limit(1).maybeSingle();
     if (participation.error) throw new Error("notification_data_unavailable");
     eligible(participation.data && context.round.highest_bid_id);
-    const highest = await bid(admin, context.round.highest_bid_id);
-    eligible(highest.bid_round_id === context.round.id && highest.company_id !== recipientCompany.data);
     const path = await companyPath(admin, item, recipientCompany.data, `/dealer/aanbod/${context.listing.id}`);
-    return message("Je bent overboden", ["Een andere garage heeft een hoger bod geplaatst op een auto waarop jouw bedrijf heeft geboden.", "Wil je nog meebieden? Bekijk het actuele hoogste bod en de resterende tijd in het dealerportaal."], path);
+    const revision = await read(admin, "vehicle_revisions", context.listing.vehicle_revision_id, "id,snapshot", outbidVehicleSchema);
+    // Refresh the round after reading the vehicle, so delayed queue items use the
+    // current highest bid, not the amount of the original triggering event.
+    const latest = await roundContext(admin, context.round.id);
+    eligible(latest.listing.id === context.listing.id && latest.listing.application_id === context.listing.application_id
+      && latest.listing.vehicle_revision_id === revision.id);
+    await liveRound(admin, latest);
+    eligible(latest.round.highest_bid_id);
+    const highest = await bid(admin, latest.round.highest_bid_id);
+    eligible(highest.bid_round_id === latest.round.id && highest.company_id !== recipientCompany.data);
+    // Check the recipient again after the asynchronous reads. Never include a
+    // competitor's identity or private proxy-bid maximum in this email.
+    await companyPath(admin, item, recipientCompany.data, path);
+    const remaining = Date.parse(latest.round.ends_at) - Date.now();
+    eligible(remaining > 0);
+    const vehicle = revision.snapshot.vehicle;
+    const vehicleName = [vehicle.make, vehicle.model].filter(Boolean).join(" ").trim() || "Auto";
+    return message("Je bent overboden", [
+      `Een andere garage heeft een hoger bod geplaatst op ${vehicleName} (${vehicle.registration}).`,
+      `Hoogste bod: ${formatEuroCents(highest.amount_cents)}.`,
+      `Resterende looptijd: ${remainingAuctionTime(remaining)}.`,
+      `De veiling sluit op ${formatAmsterdamDateTime(latest.round.ends_at)} uur (Nederlandse tijd).`,
+      "Het bedrag en de resterende looptijd zijn een momentopname bij het opstellen van deze e-mail. Wil je nog meebieden? Bekijk de actuele stand in het dealerportaal.",
+    ], path, "Bekijk veiling en bied opnieuw");
   }
 
   if (["bid_round.closed", "bid_round.restarted", "bid_round.winner_reserved"].includes(item.event_type)) {
