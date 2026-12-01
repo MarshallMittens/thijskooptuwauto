@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ config: vi.fn(), admin: vi.fn(), customer: vi.fn(), dealer: vi.fn(), generic: vi.fn(), send: vi.fn(), wait: vi.fn(), reminders: vi.fn(), canonical: vi.fn(), bundle: vi.fn(), fanout: vi.fn() }));
+const mocks = vi.hoisted(() => ({ config: vi.fn(), admin: vi.fn(), customer: vi.fn(), dealer: vi.fn(), generic: vi.fn(), send: vi.fn(), wait: vi.fn(), reminders: vi.fn(), canonical: vi.fn(), bundle: vi.fn(), fanout: vi.fn(), enqueueWinner: vi.fn(), internalWinner: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getOperationsConfig: mocks.config }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.admin }));
 vi.mock("@/lib/email/application-confirmation-content", () => ({ loadApplicationConfirmationEmail: mocks.customer }));
 vi.mock("@/lib/email/dealer-listing-content", () => ({ loadDealerListingEmail: mocks.dealer }));
 vi.mock("@/lib/email/notification-content", () => ({ loadNotificationContent: mocks.generic }));
+vi.mock("@/lib/email/internal-winner", () => ({ INTERNAL_WINNER_EVENT: "bid_round.internal_winner_reserved", enqueueInternalWinnerNotification: mocks.enqueueWinner, loadInternalWinnerEmail: mocks.internalWinner }));
 vi.mock("@/lib/email/auction-notification-policy", () => ({ enqueueEndingReminders: mocks.reminders, assertCanonicalOutbidLoss: mocks.canonical, bundleParticipantOutbid: mocks.bundle, isParticipantFanout: mocks.fanout }));
 vi.mock("@/lib/email/resend", () => ({ sendResendEmail: mocks.send, waitForResendSlot: mocks.wait }));
 
@@ -20,12 +21,13 @@ describe("scheduled forward-only mail recovery", () => {
   beforeEach(() => {
     vi.resetAllMocks(); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(testNow);
     mocks.config.mockReturnValue(config);
-    for (const load of [mocks.customer, mocks.dealer, mocks.generic]) load.mockResolvedValue({ subject: "Test", html: "<p>Test</p>", text: "Test" });
+    for (const load of [mocks.customer, mocks.dealer, mocks.generic, mocks.internalWinner]) load.mockResolvedValue({ subject: "Test", html: "<p>Test</p>", text: "Test" });
     mocks.send.mockResolvedValue("30000000-0000-4000-8000-000000000001");
     mocks.wait.mockResolvedValue(undefined);
     mocks.reminders.mockResolvedValue(undefined);
     mocks.canonical.mockResolvedValue(undefined);
     mocks.bundle.mockResolvedValue(undefined);
+    mocks.enqueueWinner.mockResolvedValue(undefined);
     mocks.fanout.mockImplementation(payload => payload?.participant_fanout === true);
   });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
@@ -60,6 +62,35 @@ describe("scheduled forward-only mail recovery", () => {
     mocks.admin.mockReturnValue(db.admin);
     expect(await runOutboxBatch(2)).toEqual({ processed: 2, failed: 0, cancelled: 0 });
     expect(db.rows.map(row => row.status)).toEqual(["pending", "sent", "sent"]);
+  });
+  it("queues a separate internal winner message before attempting delivery to the dealer", async () => {
+    const row = testNotification(1, { event_type: "bid_round.winner_reserved", entity_type: "bid_round" });
+    const db = notificationTestDatabase([row]);
+    mocks.admin.mockReturnValue(db.admin);
+    const calls: string[] = [];
+    mocks.enqueueWinner.mockImplementation(async () => { calls.push("enqueue"); });
+    mocks.send.mockImplementation(async () => { calls.push("send"); throw new Error("resend_status_429"); });
+    expect(await runOutboxBatch()).toEqual({ processed: 1, failed: 1, cancelled: 0 });
+    expect(calls).toEqual(["enqueue", "send"]);
+    expect(mocks.enqueueWinner).toHaveBeenCalledWith(db.admin, expect.objectContaining({ id: row.id }));
+  });
+  it("retries the winner source if the internal outbox row cannot be saved", async () => {
+    const db = notificationTestDatabase([testNotification(1, { event_type: "bid_round.winner_reserved", entity_type: "bid_round" })]);
+    mocks.admin.mockReturnValue(db.admin);
+    mocks.enqueueWinner.mockRejectedValue(new Error("notification_internal_winner_enqueue_failed"));
+    expect(await runOutboxBatch()).toEqual({ processed: 1, failed: 1, cancelled: 0 });
+    expect(db.rows[0].last_error).toBe("notification_internal_winner_enqueue_failed");
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("uses the dedicated private renderer only for the separate internal message", async () => {
+    const item = testNotification(1, { event_type: "bid_round.internal_winner_reserved", entity_type: "bid_round", recipient: "info@thijskooptuwauto.nl" });
+    const db = notificationTestDatabase([item]);
+    mocks.admin.mockReturnValue(db.admin);
+    expect(await runOutboxBatch()).toEqual({ processed: 1, failed: 0, cancelled: 0 });
+    expect(mocks.internalWinner).toHaveBeenCalledOnce();
+    expect(mocks.generic).not.toHaveBeenCalled();
+    expect(mocks.enqueueWinner).not.toHaveBeenCalled();
+    expect(mocks.send).toHaveBeenCalledWith("test-key", item.idempotency_key, expect.objectContaining({ to: ["info@thijskooptuwauto.nl"] }));
   });
   it("continues other mail if reminder generation fails", async () => {
     mocks.reminders.mockRejectedValue(new Error("unavailable"));

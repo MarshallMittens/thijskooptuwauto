@@ -8,6 +8,7 @@ import { getOperationsConfig } from "@/lib/env";
 import { loadApplicationConfirmationEmail } from "@/lib/email/application-confirmation-content";
 import { loadDealerListingEmail } from "@/lib/email/dealer-listing-content";
 import { loadInternalApplicationEmail } from "@/lib/email/internal-application";
+import { enqueueInternalWinnerNotification, INTERNAL_WINNER_EVENT, loadInternalWinnerEmail } from "@/lib/email/internal-winner";
 import { loadNotificationContent } from "@/lib/email/notification-content";
 import { assertCanonicalOutbidLoss, bundleParticipantOutbid, enqueueEndingReminders, isParticipantFanout } from "@/lib/email/auction-notification-policy";
 import { claimNotification, completeNotification, isPermanentDeliveryFailure, notificationColumns, queuedNotificationSchema, safeDeliveryError } from "@/lib/email/notification-queue";
@@ -29,6 +30,10 @@ export async function deliverNotificationEmail(item: NotificationDeliveryItem, a
     }
     await assertCanonicalOutbidLoss(admin, item);
   }
+  // Persist the independent staff notice before attempting dealer delivery.
+  // If enqueue fails the source remains retryable; if dealer delivery fails the
+  // staff notice already exists and can be processed independently.
+  if (item.event_type === "bid_round.winner_reserved") await enqueueInternalWinnerNotification(admin, item);
   await waitForResendSlot();
   const content = item.event_type === "application.received"
     ? await loadApplicationConfirmationEmail(admin, item.entity_id, item.payload, item.recipient)
@@ -36,7 +41,9 @@ export async function deliverNotificationEmail(item: NotificationDeliveryItem, a
       ? await loadDealerListingEmail(admin, item)
       : item.event_type === "application.internal_received"
         ? await loadInternalApplicationEmail(admin,item)
-        : await loadNotificationContent(admin, item);
+        : item.event_type === INTERNAL_WINNER_EVENT
+          ? await loadInternalWinnerEmail(admin, item)
+          : await loadNotificationContent(admin, item);
   await sendResendEmail(apiKey, item.idempotency_key, {
     from, to: [item.recipient], ...content, reply_to: "info@thijskooptuwauto.nl",
   });
@@ -65,7 +72,7 @@ export async function runOutboxBatch(limit = 25) {
       .eq("status", "processing").lt("locked_at", new Date(Date.now() - 15 * 60 * 1000).toISOString())
       .gte("created_at", config.deliveryStartedAt);
     if (recoveryError) throw new Error("outbox_recovery_failed");
-    const priority = ["bid_round.ending_reminder", "bid_round.winner_reserved"];
+    const priority = ["bid_round.ending_reminder", "bid_round.winner_reserved", INTERNAL_WINNER_EVENT];
     const dueQuery = () => admin.from("notification_outbox").select(notificationColumns)
       .in("status", ["pending", "failed"]).lte("next_attempt_at", dueAt).lt("attempt_count", 8)
       .gte("created_at", config.deliveryStartedAt!).order("created_at", { ascending: true }).order("id", { ascending: true });
