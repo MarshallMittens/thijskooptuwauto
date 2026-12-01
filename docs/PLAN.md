@@ -435,3 +435,5 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 - [x] Het draaiboek voor een afzonderlijke acceptatieomgeving staat in `docs/VERCEL_PREVIEW.md`.
 - [~] Historische voorbereiding: bedrijfsaccounts, privérepository, acceptatie-Supabase en afgeschermde Vercel Preview. De publicatieopdracht is op 26 november expliciet gegeven; de actuele hostingstatus en resterende technische stappen staan bovenaan dit document.
 - [ ] Gebruikersproef, onafhankelijke beveiligingsreview, provideracceptatie en juridische/commerciële keuzes blijven livegangblokkades.
+
+- Interne winnaaroverdracht: afzonderlijk outboxrecord met gecontroleerde actuele winnaar en contactgegevens voor het geautoriseerde zakelijke info-adres. Hosted ontvangerconfiguratie en daadwerkelijke mailbezorging afzonderlijk controleren.

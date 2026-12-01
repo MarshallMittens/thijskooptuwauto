@@ -111,7 +111,7 @@ function render(sections: Section[], subject: string, path: string, warning: str
   return { subject, text, html };
 }
 
-export async function loadInternalWinnerEmail(admin: SupabaseClient, input: Item) {
+async function loadContent(admin: SupabaseClient, input: Item) {
   const parsed = itemSchema.safeParse(input);
   if (!parsed.success || parsed.data.event_type !== INTERNAL_WINNER_EVENT || parsed.data.recipient !== INTERNAL_WINNER_RECIPIENT
     || parsed.data.idempotency_key !== internalKey(parsed.data.entity_id)) throw new Error("notification_invalid");
@@ -159,4 +159,13 @@ export async function loadInternalWinnerEmail(admin: SupabaseClient, input: Item
   ];
   return render(sections, `Auto gewonnen: ${name} – ${plate}`, `/beheer/aanvragen/${current.application.id}?tab=follow_up`,
     company.status === "approved" ? null : "Let op: de winnende garage is momenteel niet goedgekeurd. Controleer het dossier voordat u verdere afspraken maakt.");
+}
+
+export async function loadInternalWinnerEmail(admin: SupabaseClient, input: Item) {
+  try {
+    return await loadContent(admin, input);
+  } catch (error) {
+    if (error instanceof Error && /^notification_(invalid|not_eligible|data_unavailable)$/.test(error.message)) throw error;
+    throw new Error("notification_data_unavailable");
+  }
 }
