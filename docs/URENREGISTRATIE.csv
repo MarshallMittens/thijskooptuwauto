@@ -6,3 +6,4 @@ Datum;Onderdeel;Uitgevoerde werkzaamheden;Schatting ervaren programmeur (uren);S
 2026-12-01;Homepage hero;Titel en introductietekst aangepast op verzoek;0,50;0,05
 2026-12-01;Mobiele header;Zichtbare play-pauzeknop verwijderd, handmatige bediening en automatische wisseling behouden, regressietest aangepast;0,50;0,05
 2026-12-01;Merknaam website;Spelling van Thijskooptuwauto in pagina’s, metadata, gedeelde componenten en tests gecorrigeerd en automatische controle toegevoegd;1,50;0,15
+2026-12-01;Algemene voorwaarden;Gemarkeerde zin in artikel 3 verwijderd, nieuwe versie en download voorbereid, compatibele databasemigratie en regressietests;1,50;0,15

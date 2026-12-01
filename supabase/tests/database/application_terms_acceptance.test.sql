@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select plan(28);
+select plan(31);
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -59,7 +59,7 @@ update phase2_state set final_result = public.finalize_public_application(
   repeat('b', 64),
   $$
   {
-    "legalAcceptance":{"version":"2026-11-30","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"},
+    "legalAcceptance":{"version":"2026-12-01","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"},
     "vehicle": {"registration":"12AB34","make":"VOLVO","model":"V60","variant":"","year":2020,"fuelType":"Benzine","color":"Blauw","rdwSourceData":null,"rdwFetchedAt":null},
     "condition": {"mileageKm":85000,"damageDescription":"Geen","technicalIssues":"Geen","maintenanceDescription":"Onderhouden","keyCount":2,"remarks":""},
     "seller": {"fullName":"Test Verkoper","email":"verkoper@example.test","phone":"0612345678","postalCode":"1234AB","desiredSaleDate":""}
@@ -193,7 +193,7 @@ select results_eq(
 reset role;
 
 
-select is((select after_data->>'termsVersion' from public.audit_log where entity_id=(select (final_result->>'application_id')::uuid from phase2_state) and action='application.submitted'), '2026-11-30', 'accepted version is recorded atomically');
+select is((select after_data->>'termsVersion' from public.audit_log where entity_id=(select (final_result->>'application_id')::uuid from phase2_state) and action='application.submitted'), '2026-12-01', 'accepted version is recorded atomically');
 select is((select after_data->>'termsSha256' from public.audit_log where entity_id=(select (final_result->>'application_id')::uuid from phase2_state) and action='application.submitted'), repeat('e',64), 'exact document hash is recorded');
 select ok((select (after_data->>'termsAcceptedAt')::timestamptz=now() from public.audit_log where entity_id=(select (final_result->>'application_id')::uuid from phase2_state) and action='application.submitted'), 'acceptance uses database time');
 set local role service_role;
@@ -201,6 +201,18 @@ select set_config('request.jwt.claims', '{"role":"service_role"}', true);
 select throws_ok($test$ select public.finalize_public_application('00000000-0000-4000-8000-000000000001', repeat('a',64), repeat('b',64), '{"legalAcceptance":{"version":"old","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}}'::jsonb, '[]'::jsonb) $test$, 'P0001', 'invalid_terms_acceptance', 'stale version cannot be attributed to current terms');
 select throws_ok($test$ select public.finalize_public_application('00000000-0000-4000-8000-000000000001', repeat('a',64), repeat('b',64), '{"legalAcceptance":{"version":"2026-11-30","sha256":"invalid"}}'::jsonb, '[]'::jsonb) $test$, 'P0001', 'invalid_terms_acceptance', 'malformed document hash fails before writing');
 reset role;
+
+-- The old app can still finish an idempotent request during rolling deployment.
+set local role service_role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select results_eq(
+  $ select (public.finalize_public_application((draft_result->>'draft_id')::uuid, repeat('a',64), repeat('b',64), '{"legalAcceptance":{"version":"2026-11-30","sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"}}'::jsonb, '[]'::jsonb)->>'application_id')::uuid from phase2_state $,
+  $ select (final_result->>'application_id')::uuid from phase2_state $,
+  'previous legal version remains compatible for rolling deployment'
+);
+reset role;
+select ok(not has_function_privilege('anon','public.finalize_public_application(uuid,text,text,jsonb,jsonb)','EXECUTE'),'anonymous cannot execute finalization');
+select ok(not has_function_privilege('authenticated','public.finalize_public_application(uuid,text,text,jsonb,jsonb)','EXECUTE'),'dealer cannot execute finalization');
 
 select * from finish();
 rollback;
