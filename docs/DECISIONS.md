@@ -259,3 +259,6 @@ Onder 1280 px staat telkens één USP gecentreerd in de beschikbare ruimte naast
 
 ## 1 december 2026 — vereenvoudigde USP-bediening en homepage-intro
 Op verzoek vervalt de zichtbare play-/pauzeknop. De volgende-knop en swipe blijven beschikbaar; handmatige bediening stopt automatisch wisselen tot de volgende paginalaad, zodat ook zonder een afzonderlijke pauzeknop rustig lezen mogelijk blijft. Verminderde beweging blijft gerespecteerd. De eerder aangevraagde hero-titel wordt 'Benieuwd wat uw auto oplevert?'. De begeleidende tekst vermeldt een vrijblijvend bod bij interesse, omdat een aanvraag geen bod garandeert.
+
+## 1 december 2026 — mobiele USP-balk zonder zichtbare bediening
+Verwijder de volgende-knop en mobiele verticale scheidingslijn naast de taalkeuze volledig uit de gedeelde headerweergave. Eén USP wisselt automatisch om de vier seconden; swipe en pijltjestoetsen blijven mogelijk en stoppen autoplay bij handmatige navigatie. De taalkeuzepijl zelf blijft als bediening van het taalmenu bestaan. Desktop behoudt de bestaande vier voordelen en scheidingslijnen. De tellercijfers zijn op telefoons circa 40% groter en vetter zonder de rolgeometrie of werkelijke verkooptelling te veranderen.

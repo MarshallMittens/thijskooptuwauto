@@ -86,7 +86,7 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
   await page.getByLabel("Hoofdmenu", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Voor bedrijven: inloggen" })).toHaveAttribute("href", "/inloggen?returnTo=%2Fdealer");
   await page.keyboard.press("Escape");
-  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  for (let i = 0; i < 3; i++) await page.getByTestId("trust-ticker-viewport").press("ArrowRight");
   await expect(page.getByRole("link", { name: "Google-beoordeling: 4,5 van 5 uit 28 reviews" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Google-beoordeling: 4,5 van 5 uit 28 reviews" })).toContainText("4,5 / 5");
   await expect(page.getByRole("heading", { name: "Wil je meebieden op geselecteerd aanbod?" })).toBeVisible();
@@ -232,6 +232,8 @@ test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({
     const tickerBox = (await ticker.boundingBox())!;
     const languageBox = (await language.boundingBox())!;
     expect(tickerBox.x + tickerBox.width).toBeLessThanOrEqual(languageBox.x);
+    if (width < 1280) await expect(page.getByTestId("header-language-slot")).toHaveCSS("border-left-width", "0px");
+    await expect(page.getByRole("button", { name: "Volgend voordeel" })).toHaveCount(0);
     expect(languageBox.x + languageBox.width).toBeLessThanOrEqual(width);
     await language.click();
     const menu = page.getByLabel("Kies een taal", { exact: true });
@@ -250,7 +252,7 @@ test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({
   }
 });
 
-test("mobiele voordelen zijn gecentreerd en wisselen zonder zichtbare play- of pauzeknop", async ({ page }) => {
+test("mobiele voordelen wisselen zonder pijl, play- of pauzeknop en zijn handmatig bereikbaar", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
@@ -259,14 +261,24 @@ test("mobiele voordelen zijn gecentreerd en wisselen zonder zichtbare play- of p
   await expect(slides.filter({ visible: true })).toHaveCount(1);
   await expect(ticker).toHaveAttribute("data-active-slide", "1", { timeout: 6000 });
   await expect(page.getByRole("button", { name: /USP-beweging (pauzeren|hervatten)/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  await expect(page.getByRole("button", { name: "Volgend voordeel" })).toHaveCount(0);
+  await ticker.press("ArrowRight");
   const stopped = await ticker.getAttribute("data-active-slide");
   await page.waitForTimeout(4200);
   await expect(ticker).toHaveAttribute("data-active-slide", stopped!);
-  for (let i = Number(stopped); i < 3; i++) await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  for (let i = Number(stopped); i < 3; i++) await ticker.press("ArrowRight");
   await expect(ticker.getByRole("link", { name: /Google-beoordeling/ })).toBeVisible();
   await expect(slides.filter({ visible: true })).toHaveCount(1);
-  await page.getByRole("button", { name: "Volgend voordeel" }).click();
+  await ticker.press("ArrowRight");
+  await expect(ticker).toHaveAttribute("data-active-slide", "0");
+  await ticker.press("ArrowLeft");
+  await expect(ticker).toHaveAttribute("data-active-slide", "3");
+  await ticker.evaluate(el => {
+    const start = new Touch({ identifier: 1, target: el, clientX: 180, clientY: 20 });
+    const end = new Touch({ identifier: 1, target: el, clientX: 80, clientY: 20 });
+    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [start] }));
+    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, changedTouches: [end] }));
+  });
   await expect(ticker).toHaveAttribute("data-active-slide", "0");
   await expect(page.getByRole("button", { name: /USP-beweging (pauzeren|hervatten)/ })).toHaveCount(0);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -290,4 +302,23 @@ test("mechanische teller komt na de rolbeweging uit op het hele eindcijfer", asy
     return Math.abs(last.top - window.top - 1) < 2 && bounds.height > 0;
   })).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("mobiele kilometerteller gebruikt grotere cijfers zonder de wielen te vergroten", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/public/sales-count", route => route.fulfill({ json: { total: 4292, asOf: "2026-12-01T10:28:00.000Z" } }));
+  for (const width of [320, 390, 600]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const wheels = page.getByTestId("sales-odometer-digit");
+    await expect(wheels).toHaveCount(6);
+    await expect(wheels.last()).toHaveAttribute("data-wheel", "white");
+    const dimensions = await wheels.first().evaluate(el => {
+      const face = el.querySelector(".sales-wheel-face")!;
+      return { font: parseFloat(getComputedStyle(face).fontSize), height: el.getBoundingClientRect().height };
+    });
+    expect(dimensions.font).toBeGreaterThanOrEqual(22);
+    expect(dimensions.font).toBeLessThan(dimensions.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
 });

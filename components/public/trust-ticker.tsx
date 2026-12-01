@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { nextTrustSlide, TRUST_SLIDE_INTERVAL_MS } from "@/lib/public/trust-ticker";
 
 export function TrustTicker({ items }: { items: ReactNode[] }) {
+  const instructionsId = useId();
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const hovered = useRef(false);
@@ -50,9 +50,19 @@ export function TrustTicker({ items }: { items: ReactNode[] }) {
       data-active-slide={active}
       role="region"
       aria-label="Voordelen"
-      className="trust-carousel min-w-0 flex-1 overflow-hidden text-xs font-bold xl:grid xl:grid-cols-4 xl:text-sm"
+      aria-describedby={instructionsId}
+      tabIndex={0}
+      className="trust-carousel min-w-0 flex-1 overflow-hidden text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#f7941e] xl:grid xl:grid-cols-4 xl:text-sm"
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget || !window.matchMedia("(max-width: 1279px)").matches) return;
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          move(event.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
       onPointerEnter={event => { if (event.pointerType === "mouse") hovered.current = true; }}
-      onPointerLeave={() => { hovered.current = false; touchStart.current = null; }}
+      onPointerLeave={event => { if (event.pointerType === "mouse") hovered.current = false; }}
+      onPointerDown={event => { if (event.pointerType === "mouse") didSwipe.current = false; }}
       onFocusCapture={() => { focused.current = true; }}
       onBlurCapture={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) focused.current = false; }}
       onTouchStart={event => { touchStart.current = event.touches[0]?.clientX ?? null; didSwipe.current = false; }}
@@ -66,15 +76,10 @@ export function TrustTicker({ items }: { items: ReactNode[] }) {
           move(end < start ? 1 : -1);
         }
       }}
-      onClickCapture={event => { if (didSwipe.current) { event.preventDefault(); didSwipe.current = false; } }}
+      onClickCapture={event => { if (didSwipe.current && event.detail > 0) { event.preventDefault(); didSwipe.current = false; } }}
     >
       {items.map((item, index) => <div key={index} data-testid="trust-slide" data-active={index === active} className={`trust-carousel-slide min-w-0 items-center justify-center px-1 py-2 text-center xl:flex xl:border-l xl:border-white/15 xl:px-3 xl:first:border-l-0 ${index === active ? "flex trust-carousel-slide-active" : "hidden"}`}>{item}</div>)}
     </div>
-    <div className="flex shrink-0 items-center xl:hidden">
-      <button type="button" className="grid min-h-11 w-9 place-items-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#f7941e]" aria-label="Volgend voordeel" title="Volgend voordeel (stopt automatisch wisselen)" aria-describedby="trust-ticker-instructions" onClick={() => move()}>
-        <ChevronRight className="size-4" aria-hidden="true" />
-      </button>
-      <span id="trust-ticker-instructions" className="sr-only">Met Volgend voordeel of een swipe stopt het automatisch wisselen. Daarna kunt u handmatig verder bladeren.</span>
-    </div>
+    <span id={instructionsId} className="sr-only">Veeg naar links of rechts, of gebruik de pijltjestoetsen als de voordelen focus hebben. Handmatig bladeren stopt het automatisch wisselen tot de volgende paginalaad.</span>
   </div>;
 }
