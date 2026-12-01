@@ -197,3 +197,22 @@ test("het aangeleverde portret is zichtbaar op de bedankpagina en Over ons", asy
     }
   }
 });
+
+test("verkoopteller toont hele cijfers en een gedateerde wekelijkse stand op mobiel", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/public/sales-count", route => route.fulfill({ json: { total: 4298, asOf: "2026-12-08T10:28:00.000Z" } }));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Al 15 jaar een betrouwbaar adres voor uw auto." })).toBeVisible();
+  await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.298 verkochte auto’s");
+  expect(await page.getByTestId("sales-odometer-digit").evaluateAll(digits => digits.map(digit => digit.getAttribute("data-digit")))).toEqual(["4", "2", "9", "8"]);
+  await expect(page.locator("#ervaring")).toContainText("8 december 2026");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("verkoopteller behoudt een gedateerde startstand als het aggregaat niet bereikbaar is", async ({ page }) => {
+  await page.route("**/api/public/sales-count", route => route.fulfill({ status: 503, json: { error: "sales_count_unavailable" } }));
+  await page.goto("/");
+  await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.292 verkochte auto’s");
+  await expect(page.locator("#ervaring")).toContainText("1 december 2026");
+});
