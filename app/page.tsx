@@ -37,8 +37,8 @@ export default function Home() {
         <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-20 lg:px-10 lg:py-28">
           <div className="max-w-[660px]">
             <p className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-semibold">Persoonlijk en duidelijk</p>
-            <h1 className="mt-6 text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em]">Je auto verkopen begint met één kenteken.</h1>
-            <p className="mt-5 max-w-[580px] text-base leading-7 text-white/75 sm:mt-7 sm:text-lg sm:leading-8">Meld je auto online aan met de belangrijkste voertuiggegevens en duidelijke foto’s. Wij controleren je aanvraag en bespreken persoonlijk welke vervolgstappen mogelijk zijn.</p>
+            <h1 className="mt-6 text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em]">Benieuwd wat uw auto oplevert?</h1>
+            <p className="mt-5 max-w-[580px] text-base leading-7 text-white/75 sm:mt-7 sm:text-lg sm:leading-8">Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs.</p>
             <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.32)] sm:mt-10"><LicensePlateStart /></div>
             <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen account nodig</li>

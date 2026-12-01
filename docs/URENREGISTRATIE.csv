@@ -1,4 +1,7 @@
-Datum;Onderdeel;Uitgevoerde werkzaamheden;Schatting ervaren programmeur (uren);Halve schatting (uren)
-2026-12-01;Homepage;Vertrouwenstekst en mechanische verkoopteller met wekelijkse werkelijke verkooptotalen, privacy en tests;5,00;2,50
-2026-12-01;Projectadministratie;Doorlopende urenregistratie met halve ontwikkeltijd en werkinstructie;1,00;0,50
-2026-12-01;Mobiele header;Taalkeuze zonder overlap, passend dropdownmenu en automatisch horizontaal bewegende USP-balk met pauze en tests;3,00;1,50
+Datum;Onderdeel;Uitgevoerde werkzaamheden;Schatting ervaren programmeur (uren);Schatting gedeeld door 10 (uren)
+2026-12-01;Homepage;Vertrouwenstekst en mechanische verkoopteller met wekelijkse werkelijke verkooptotalen, privacy en tests;5,00;0,50
+2026-12-01;Projectadministratie;Doorlopende urenregistratie met halve ontwikkeltijd en werkinstructie;1,00;0,10
+2026-12-01;Mobiele header;Taalkeuze zonder overlap, passend dropdownmenu en automatisch horizontaal bewegende USP-balk met pauze en tests;3,00;0,30
+2026-12-01;Homepage en mobiele header;Eén gecentreerde USP per keer, klassieke rollende kilometerteller met voorloopnullen en witte eenhedenrol, titel aangepast en urenfactor bijgewerkt;3,50;0,35
+2026-12-01;Homepage hero;Titel en introductietekst aangepast op verzoek;0,50;0,05
+2026-12-01;Mobiele header;Zichtbare play-pauzeknop verwijderd, handmatige bediening en automatische wisseling behouden, regressietest aangepast;0,50;0,05

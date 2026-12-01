@@ -279,100 +279,89 @@ label:has(input[type="file"]):active {
   }
 }
 
-/* Mechanical split-flap counter. The full current digit is always the
-   underlying face; temporary flaps finish at 100% and never stop half-way. */
-.sales-odometer { margin-top: 1.25rem; }
+/* One centered benefit at a time on mobile, all four on desktop. */
+@media (max-width: 1279px) {
+  .trust-carousel { min-height: 3.25rem; display: grid; align-items: center; touch-action: pan-y; }
+  .trust-carousel-slide-active { animation: trust-slide-enter 240ms ease-out both; }
+}
+@keyframes trust-slide-enter {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Classic dashboard-style mechanical number drums, not split flaps.
+   The final face always exists behind the clipped vertical drum. */
+.sales-odometer { margin-top: 1.15rem; }
 .sales-odometer-display {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: clamp(4px, 1.3vw, 10px);
-  min-width: 0;
-  padding: clamp(6px, 1.5vw, 12px);
-  border: 1px solid #444;
-  border-radius: 0.75rem;
+  gap: 2px;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: clamp(5px, 1.5vw, 9px);
+  border: 2px solid #444;
+  border-radius: 0.35rem;
   background: #070707;
-  box-shadow: inset 0 2px 6px #000, 0 1px 0 #353535;
+  box-shadow: inset 0 3px 8px #000, 0 2px 0 #333, 0 5px 15px #0009;
 }
 .sales-odometer-digit {
   position: relative;
-  flex: 0 1 clamp(2.4rem, 11vw, 5.2rem);
+  flex: 1 1 0;
+  max-width: 3.8rem;
   min-width: 0;
-  aspect-ratio: 0.72;
+  aspect-ratio: 0.8;
   overflow: hidden;
-  border-radius: 0.28rem;
-  border: 1px solid #515151;
-  background: #262626;
-  box-shadow: 0 3px 4px #000;
-  perspective: 320px;
-  animation: sales-digit-reveal 260ms ease-out both;
+  border: 1px solid #383838;
+  border-radius: 1px;
+  isolation: isolate;
+  --wheel-ink: #f0eee7;
+  --wheel-background: linear-gradient(to bottom, #0b0c0d 0%, #272a2c 25%, #222426 72%, #0c0d0e 100%);
+  --wheel-shadow: 0 1px 2px #000;
+  background: #17191a;
+}
+.sales-odometer-unit {
+  --wheel-ink: #242424;
+  --wheel-background: linear-gradient(to bottom, #a4a39e 0%, #f6f4eb 28%, #eeeae0 72%, #a9a69d 100%);
+  --wheel-shadow: 0 1px 1px #fff8;
+  background: #eeeae0;
 }
 .sales-odometer-digit::after {
   content: "";
   position: absolute;
-  z-index: 4;
-  inset: calc(50% - 1px) 0 auto;
-  height: 2px;
-  background: #090909;
-  box-shadow: 0 1px 0 #565656;
-  pointer-events: none;
-}
-.sales-digit-face {
-  position: absolute;
+  z-index: 3;
   inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 5px 5px -5px #000, inset 0 -5px 5px -5px #000;
+}
+.sales-wheel-face {
   display: grid;
   place-items: center;
-  color: #f7f5ef;
-  background: linear-gradient(to bottom, #393939 0%, #232323 49.8%, #171717 50%, #303030 100%);
-  font-family: "Arial Black", Arial, sans-serif;
-  font-size: clamp(1.7rem, 7.8vw, 4.2rem);
-  font-weight: 900;
+  height: 100%;
+  width: 100%;
+  color: var(--wheel-ink);
+  background: var(--wheel-background);
+  font-family: var(--font-kenteken), "Arial", sans-serif;
+  font-size: clamp(1.05rem, 5.2vw, 2.8rem);
+  font-weight: 400;
+  font-synthesis: none;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  letter-spacing: -0.035em;
-  text-shadow: 0 2px 2px #111;
+  text-shadow: var(--wheel-shadow);
 }
-.sales-flip-layers { position: absolute; inset: 0; pointer-events: none; }
-.sales-flip-old-top {
-  z-index: 3;
-  clip-path: inset(0 0 50% 0);
-  transform-origin: center;
-  animation: sales-flap-upper 140ms ease-in forwards;
-}
-.sales-flip-old-bottom {
+.sales-wheel-drum {
+  position: absolute;
   z-index: 1;
-  clip-path: inset(50% 0 0 0);
-  animation: sales-flap-hide 140ms steps(1, end) forwards;
+  inset: 0;
+  height: 100%;
+  display: block;
+  animation: sales-drum-roll var(--wheel-duration) cubic-bezier(.16,.66,.28,1) both;
 }
-.sales-flip-new-bottom {
-  z-index: 2;
-  clip-path: inset(50% 0 0 0);
-  transform-origin: center;
-  opacity: 0;
-  animation: sales-flap-lower 160ms 140ms ease-out forwards;
-}
-.sales-odometer-label {
-  margin-top: 1rem;
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.015em;
-}
-@keyframes sales-digit-reveal {
-  from { transform: perspective(320px) rotateX(-65deg); opacity: 0.5; }
-  to { transform: perspective(320px) rotateX(0deg); opacity: 1; }
-}
-@keyframes sales-flap-upper {
-  from { transform: rotateX(0deg); opacity: 1; }
-  99% { opacity: 1; }
-  to { transform: rotateX(-90deg); opacity: 0; }
-}
-@keyframes sales-flap-hide { from { opacity: 1; } to { opacity: 0; } }
-@keyframes sales-flap-lower {
-  from { transform: rotateX(90deg); opacity: 1; }
-  to { transform: rotateX(0deg); opacity: 1; }
+@keyframes sales-drum-roll {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--wheel-travel)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sales-odometer-digit { animation: none !important; }
-  .sales-flip-layers { display: none; }
+  .trust-carousel-slide-active { animation: none !important; }
+  .sales-wheel-drum { display: none; }
 }

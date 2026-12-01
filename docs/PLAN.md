@@ -441,3 +441,7 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 - Homepage: 15 jaar ervaring en mechanische verkoopteller met historische door de eigenaar opgegeven startstand 4.292, wekelijkse werkelijke verkoopmarkeringen, afgeschermd aggregaat, verminderde beweging en tests. Geen gefingeerde groei; historische startstand en ervaringsclaim nog door de eigenaar administratief te onderbouwen. Urenregistratie gestart in `docs/URENREGISTRATIE.csv`.
 
 - Mobiele header: taalkeuze in een eigen kolom, binnen viewport begrensd taalmenu, horizontale native USP-scroll met automatische beweging en pauze. Desktop statisch; bij verminderde beweging alleen handmatig scrollen. Browserproeven voor 320–1440 px toegevoegd.
+
+- Verkoopteller herontworpen als zes mechanische cijferrollen; mobiele USP-balk toont één gecentreerd voordeel tegelijk. Urenregistratie herberekend naar een tiende van de ervaren ontwikkeltijd. Unit- en browserproeven bijgewerkt.
+
+- Homepage-intro bijgewerkt en USP-bediening vereenvoudigd zonder zichtbare play-/pauzeknop. Handmatige navigatie stopt autoplay en de taalkeuze blijft vrij van overlap.
