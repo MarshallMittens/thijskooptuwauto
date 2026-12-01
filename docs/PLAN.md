@@ -439,3 +439,5 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 - Interne winnaaroverdracht: afzonderlijk outboxrecord met gecontroleerde actuele winnaar en contactgegevens voor het geautoriseerde zakelijke info-adres. Hosted ontvangerconfiguratie en daadwerkelijke mailbezorging afzonderlijk controleren.
 
 - Homepage: 15 jaar ervaring en mechanische verkoopteller met historische door de eigenaar opgegeven startstand 4.292, wekelijkse werkelijke verkoopmarkeringen, afgeschermd aggregaat, verminderde beweging en tests. Geen gefingeerde groei; historische startstand en ervaringsclaim nog door de eigenaar administratief te onderbouwen. Urenregistratie gestart in `docs/URENREGISTRATIE.csv`.
+
+- Mobiele header: taalkeuze in een eigen kolom, binnen viewport begrensd taalmenu, horizontale native USP-scroll met automatische beweging en pauze. Desktop statisch; bij verminderde beweging alleen handmatig scrollen. Browserproeven voor 320–1440 px toegevoegd.
