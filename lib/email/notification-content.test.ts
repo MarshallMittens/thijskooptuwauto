@@ -6,7 +6,7 @@ vi.mock("@/lib/config/app-url", () => ({ getAppUrl: () => "https://autos.example
 import { loadNotificationContent, type NotificationContentItem } from "./notification-content";
 
 const id = (value: number) => `10000000-0000-4000-8000-${String(value).padStart(12, "0")}`;
-const ids = { application: id(1), seller: id(2), listing: id(3), round: id(4), company: id(5), competitor: id(6), ownBid: id(7), newBid: id(8), reservation: id(9), appointment: id(10), proposal: id(11), inspection: id(12), adjustment: id(13), agreement: id(14), complaint: id(15), message: id(16), other: id(99) };
+const ids = { application: id(1), seller: id(2), listing: id(3), revision: id(18), round: id(4), company: id(5), competitor: id(6), ownBid: id(7), newBid: id(8), reservation: id(9), appointment: id(10), proposal: id(11), inspection: id(12), adjustment: id(13), agreement: id(14), complaint: id(15), message: id(16), other: id(99) };
 const reference = "abcdefabcdefabcdefabcdef";
 const statusVersion = id(17);
 const sellerEmail = "seller@example.test", companyEmail = "garage@example.test";
@@ -15,7 +15,8 @@ function fixture() {
   const tables: Record<string, Row[]> = {
     applications: [{ id: ids.application, seller_contact_id: ids.seller, public_reference: reference, archived_at: null, sold_at: null }],
     seller_contacts: [{ id: ids.seller, email: sellerEmail, full_name: "PRIVATE-SELLER-NAME" }],
-    listings: [{ id: ids.listing, application_id: ids.application, status: "published" }],
+    listings: [{ id: ids.listing, application_id: ids.application, vehicle_revision_id: ids.revision, status: "published" }],
+    vehicle_revisions: [{ id: ids.revision, snapshot: { vehicle: { registration: "TEST01", make: "Volkswagen", model: "Fox" }, private: "PRIVATE-VEHICLE-DATA" } }],
     bid_rounds: [{ id: ids.round, listing_id: ids.listing, status: "active", outcome_status: "pending", starts_at: "2026-11-29T11:00:00Z", ends_at: "2026-11-30T11:00:00Z", highest_bid_id: ids.newBid, created_at: "2026-11-29T11:00:00Z" }],
     bids: [{ id: ids.ownBid, bid_round_id: ids.round, company_id: ids.company, amount_cents: 1234500 }, { id: ids.newBid, bid_round_id: ids.round, company_id: ids.competitor, amount_cents: 1300000 }],
     companies: [{ id: ids.company, email: companyEmail, status: "approved", updated_at: "2026-11-29T11:00:00.123456+00:00", status_email_version: statusVersion }, { id: ids.competitor, email: "OTHER-GARAGE@example.test", status: "approved" }],
@@ -137,6 +138,52 @@ describe("inhoud en actuele ontvanger van transactionele meldingen", () => {
     const result = await loadNotificationContent(test.admin, notification("bid.placed"));
     expect(result.subject).toContain("12.345,00"); expect(result.subject).not.toContain("99.999,99");
     expect(result.text).not.toContain("besloten bod"); expect(result.html).not.toContain("besloten bod");
+  });
+  it("vermeldt voertuig, actueel hoogste bod, resterende looptijd, eindtijd en een directe biedlink", async () => {
+    const result = await loadNotificationContent(test.admin, notification("bid.outbid"));
+    for (const body of [result.html, result.text]) {
+      expect(body).toContain("Volkswagen Fox (TEST01)");
+      expect(body).toContain("13.000,00");
+      expect(body).toContain("Resterende looptijd: 23 uur");
+      expect(body).toContain("30 nov 2026");
+      expect(body).toContain("12:00");
+      expect(body).toContain("momentopname");
+      expect(body).toContain(`https://autos.example.test/dealer/aanbod/${ids.listing}`);
+      expect(body).not.toContain("OTHER-GARAGE");
+      expect(body).not.toContain("PRIVATE-VEHICLE-DATA");
+    }
+    expect(result.html).toContain("Bekijk veiling en bied opnieuw");
+  });
+  it("gebruikt de nieuwste databasebieding in plaats van een verouderd bedrag uit de wachtrij", async () => {
+    test.tables.bids.push({ id: ids.other, bid_round_id: ids.round, company_id: ids.competitor, amount_cents: 1450000 });
+    test.tables.bid_rounds[0].highest_bid_id = ids.other;
+    const item = notification("bid.outbid");
+    const result = await loadNotificationContent(test.admin, { ...item, payload: { ...(item.payload as object), amount_cents: 9999999 } });
+    expect(result.text).toContain("14.500,00");
+    expect(result.text).not.toContain("13.000,00");
+    expect(result.text).not.toContain("99.999,99");
+  });
+  it.each([
+    ["2026-11-30T09:32:00Z", "1 uur en 28 minuten"],
+    ["2026-11-30T10:59:00Z", "1 minuut"],
+    ["2026-11-30T10:59:30Z", "Minder dan 1 minuut"],
+  ])("berekent de resterende tijd op het moment van opstellen: %s", async (at, expected) => {
+    vi.setSystemTime(new Date(at));
+    expect((await loadNotificationContent(test.admin, notification("bid.outbid"))).text).toContain(`Resterende looptijd: ${expected}`);
+  });
+  it("onderdrukt een overbodenmelding als het bedrijf intussen weer het hoogste bod heeft", async () => {
+    test.tables.bids.push({ id: ids.other, bid_round_id: ids.round, company_id: ids.company, amount_cents: 1500000 });
+    test.tables.bid_rounds[0].highest_bid_id = ids.other;
+    await expect(loadNotificationContent(test.admin, notification("bid.outbid"))).rejects.toThrow(/^notification_not_eligible$/);
+  });
+  it("verstuurt geen oude overbodenmelding als de deadline tijdens het ophalen van de gegevens verstrijkt", async () => {
+    vi.setSystemTime(new Date("2026-11-30T10:59:59Z"));
+    const from = test.from.getMockImplementation()!;
+    test.from.mockImplementation(table => {
+      if (table === "vehicle_revisions") vi.setSystemTime(new Date("2026-11-30T11:00:00Z"));
+      return from(table);
+    });
+    await expect(loadNotificationContent(test.admin, notification("bid.outbid"))).rejects.toThrow(/^notification_not_eligible$/);
   });
   it("bevestigt een eigen opgeslagen bod ook na afloop zonder een actuele biedmogelijkheid te beloven", async () => {
     Object.assign(test.tables.bid_rounds[0], { status: "closed", outcome_status: "closed_with_winner" });
