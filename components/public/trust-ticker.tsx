@@ -44,7 +44,7 @@ export function TrustTicker({ children }: { children: ReactNode }) {
   }, [paused]);
 
   return <div className="flex min-w-0 flex-1 items-center gap-1">
-    <div ref={viewport} data-testid="trust-ticker-viewport" className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:overflow-visible" role="region" aria-label="Voordelen" tabIndex={0}
+    <div ref={viewport} data-testid="trust-ticker-viewport" className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="region" aria-label="Voordelen" tabIndex={0}
       onPointerEnter={event => { if (event.pointerType === "mouse") hovered.current = true; }}
       onPointerLeave={() => { hovered.current = false; }}
       onPointerDown={event => { if (event.pointerType !== "mouse") setPaused(true); }}

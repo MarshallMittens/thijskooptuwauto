@@ -238,7 +238,7 @@ test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
     await language.click();
-    await page.getByRole("heading", { level: 1 }).click();
+    await ticker.click({ position: { x: 5, y: 5 } });
     await expect(menu).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page.getByRole("button", { name: "USP-beweging pauzeren" })).toBeHidden();

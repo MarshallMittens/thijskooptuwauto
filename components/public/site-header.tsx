@@ -59,5 +59,5 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
 }
 
 function TrustItem({ children }: { children: React.ReactNode }) {
-  return <span className="flex shrink-0 items-center gap-2 whitespace-nowrap border-l border-white/15 px-4 first:border-l-0 first:pl-0 xl:justify-center xl:px-3 xl:first:pl-3"><CheckCircle2 className="size-4 shrink-0 text-[#f7941e]" aria-hidden="true" />{children}</span>;
+  return <span className="flex shrink-0 items-center gap-2 whitespace-nowrap border-l border-white/15 px-4 first:border-l-0 first:pl-0 xl:min-w-0 xl:whitespace-normal xl:justify-center xl:px-3 xl:first:pl-3"><CheckCircle2 className="size-4 shrink-0 text-[#f7941e]" aria-hidden="true" />{children}</span>;
 }

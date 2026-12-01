@@ -28,7 +28,7 @@ export function LanguageSwitch() {
         <span>NL</span>
         <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
-      <div className="absolute right-0 z-[70] mt-2 max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1.5rem))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 text-[#111111] shadow-2xl" aria-label="Kies een taal">
+      <div className="absolute right-0 z-[70] mt-2 max-h-[calc(100dvh-4rem)] w-[min(18rem,calc(100vw-1.5rem))] overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2 text-[#111111] shadow-2xl" role="group" aria-label="Kies een taal">
         <div className="flex items-center gap-3 rounded-xl bg-orange-50 px-3 py-3 text-sm"><CountryFlag country="nl" label="Vlag van Nederland" /><span className="min-w-0 flex-1"><strong className="block">Nederlands</strong><span className="mt-0.5 block text-xs font-medium text-slate-500">Nederland</span></span><Check className="size-4 text-[#a64b00]" aria-label="Actieve taal" /></div>
         <UnavailableLanguage countryCode="fr" flagLabel="Vlag van Frankrijk" name="Français" countryName="Frankrijk" />
         <UnavailableLanguage countryCode="de" flagLabel="Vlag van Duitsland" name="Deutsch" countryName="Duitsland" />
