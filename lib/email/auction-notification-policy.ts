@@ -75,7 +75,7 @@ export async function bundleParticipantOutbid(admin: SupabaseClient, item: Outbi
     payload: { company_id: scope.companyId, bid_round_id: scope.roundId, listing_id: scope.listingId, source_bid_id: item.entity_id, predecessor },
     idempotency_key: `bid_round.outbid_digest:${scope.roundId}:${scope.companyId}:${predecessor}`,
     next_attempt_at: new Date(due).toISOString(),
-  }, { onConflict: "idempotency_key", ignoreDuplicates: true });
+  }, { onConflict: "idempotency_key", ignoreDuplicates: true, defaultToNull: false });
   if (insertError) throw new Error("notification_digest_enqueue_failed");
 }
 
@@ -120,7 +120,7 @@ export async function enqueueEndingReminders(admin: SupabaseClient, startedAt: s
             payload: { company_id: company.id, bid_round_id: round.id, listing_id: round.listing_id },
             idempotency_key: `bid_round.ending_reminder:${round.id}:${company.id}`, next_attempt_at: due,
           }));
-          const { error } = await admin.from("notification_outbox").upsert(rows, { onConflict: "idempotency_key", ignoreDuplicates: true });
+          const { error } = await admin.from("notification_outbox").upsert(rows, { onConflict: "idempotency_key", ignoreDuplicates: true, defaultToNull: false });
           if (error) throw new Error("notification_reminder_enqueue_failed");
         }
         if (companies.data.length < PAGE_SIZE) break;
