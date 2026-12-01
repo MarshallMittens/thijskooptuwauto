@@ -216,3 +216,50 @@ test("verkoopteller behoudt een gedateerde startstand als het aggregaat niet ber
   await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.292 verkochte auto’s");
   await expect(page.locator("#ervaring")).toContainText("1 december 2026");
 });
+
+test("taalkeuze past op smalle schermen zonder de USP's te overlappen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const ticker = page.getByTestId("trust-ticker-viewport");
+    const language = page.getByLabel("Taal: Nederlands", { exact: true });
+    const tickerBox = (await ticker.boundingBox())!;
+    const languageBox = (await language.boundingBox())!;
+    expect(tickerBox.x + tickerBox.width).toBeLessThanOrEqual(languageBox.x);
+    expect(languageBox.x + languageBox.width).toBeLessThanOrEqual(width);
+    await language.click();
+    const menu = page.getByLabel("Kies een taal", { exact: true });
+    await expect(menu).toBeVisible();
+    const menuBox = (await menu.boundingBox())!;
+    expect(menuBox.x).toBeGreaterThanOrEqual(0);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(width);
+    await expect(page.getByRole("button", { name: /English/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await language.click();
+    await ticker.click({ position: { x: 5, y: 5 } });
+    await expect(menu).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(page.getByRole("button", { name: "USP-beweging pauzeren" })).toBeHidden();
+  }
+});
+
+test("mobiele voordelen schuiven horizontaal en kunnen worden gepauzeerd", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const ticker = page.getByTestId("trust-ticker-viewport");
+  await expect.poll(() => ticker.evaluate(el => el.scrollLeft)).toBeGreaterThan(10);
+  await page.getByRole("button", { name: "USP-beweging pauzeren" }).click();
+  const stopped = await ticker.evaluate(el => el.scrollLeft);
+  await page.waitForTimeout(300);
+  expect(await ticker.evaluate(el => el.scrollLeft)).toBe(stopped);
+  await ticker.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  await expect(ticker.getByRole("link", { name: /Google-beoordeling/ })).toBeInViewport();
+  await page.getByRole("button", { name: "USP-beweging hervatten" }).click();
+  await expect.poll(() => ticker.evaluate(el => el.scrollLeft)).toBeLessThan(stopped);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByRole("button", { name: "USP-beweging pauzeren" })).toBeHidden();
+  await expect.poll(() => ticker.evaluate(el => el.scrollLeft)).toBe(0);
+});
