@@ -134,7 +134,12 @@ test("RDW-uitval laat handmatige invoer toe zonder contactgegevens op te slaan",
   }));
 
   await page.goto("/auto-aanmelden?kenteken=ZZZZZZ");
+  await expect(page.getByRole("heading", { name: "Wat is het kenteken?" })).toBeVisible();
+  await expect(page.getByText("Goed begonnen!", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Nog slechts 5 stappen voor een volledige aanvraag.", { exact: false })).toHaveCount(0);
   await page.getByRole("button", { name: "Gegevens ophalen" }).click();
+  await expect(page.getByText("Goed bezig!", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nog slechts 4 stappen voor een volledige aanvraag.", { exact: false })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Vul de gegevens handmatig in");
   await page.locator("#make").fill("TESTMERK");
   await page.locator("#model").fill("TESTMODEL");
