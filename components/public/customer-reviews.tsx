@@ -22,15 +22,14 @@ export function CustomerReviews({ className = "" }: { className?: string }) {
           </a>
         </div>
         <div className="p-7 sm:p-10 lg:p-12">
-          <p className="eyebrow text-[#f7941e]">Echte klantervaringen</p>
+          <p className="eyebrow text-[#f7941e]">Geselecteerde klantervaringen</p>
           <h2 id="klantervaringen-titel" className="mt-3 max-w-2xl text-3xl font-black tracking-[-0.04em] sm:text-5xl">Klanten over hun ervaring met Thijs.</h2>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/65">Korte fragmenten uit openbare Google-reviews. We tonen alleen ervaringen met vier of vijf sterren; via Google kun je alle beoordelingen bekijken.</p>
         </div>
       </div>
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         {reviews.map((review) => <Review key={review.name} {...review} />)}
       </div>
-      <p className="mt-4 text-sm leading-6 text-slate-500">Bron: Google Maps. Openbare Google-reviews worden niet door Google geverifieerd. De waardering en het aantal reviews kunnen veranderen.</p>
+      <p className="mt-4 text-sm leading-6 text-slate-500">Bron: Google Maps.</p>
     </section>
   );
 }
