@@ -57,7 +57,7 @@ test("het hoofdmenu blijft staan terwijl de voordelenbalk uit beeld schuift", as
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
 
-  const benefits = page.locator('aside[aria-label="Waarom Thijskooptuauto"]');
+  const benefits = page.locator('aside[aria-label="Waarom Thijskooptuwauto"]');
   const navigation = page.locator("header").first();
   await expect(benefits).toBeVisible();
   await expect(navigation).toHaveCSS("position", "sticky");
@@ -107,7 +107,7 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
   await expect(page.locator("#klantervaringen").getByText("4,5", { exact: true })).toBeVisible();
   await expect(page.locator("#klantervaringen").getByRole("link", { name: "Bekijk alle reviews" })).toHaveAttribute("href", /google\.com\/maps/);
   await expect(page.locator("#klantervaringen").getByRole("img", { name: "4 van 5 sterren" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Volg Thijskooptuauto op Facebook" })).toHaveAttribute("href", "https://www.facebook.com/thijskooptuwauto.nl");
+  await expect(page.getByRole("link", { name: "Volg Thijskooptuwauto op Facebook" })).toHaveAttribute("href", "https://www.facebook.com/thijskooptuwauto.nl");
   await expect(page.getByLabel("Instagram-link nog instellen")).toContainText("Instagram");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 

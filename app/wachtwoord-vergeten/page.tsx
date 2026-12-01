@@ -5,7 +5,7 @@ import { PasswordRecoveryForm } from "@/components/auth/password-recovery-form";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Wachtwoord herstellen | Thijskooptuauto",
+  title: "Wachtwoord herstellen | Thijskooptuwauto",
   robots: { index: false, follow: false, noarchive: true },
 };
 

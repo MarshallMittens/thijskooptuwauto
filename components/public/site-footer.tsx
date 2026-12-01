@@ -17,9 +17,9 @@ export function SiteFooter() {
           <Image src="/tkua-logo.png" alt="Thijs koopt uw auto" width={220} height={222} className="h-24 w-auto" />
           <p className="mt-4 max-w-lg leading-6"><Link href="/auto-aanmelden" className="font-bold text-white underline underline-offset-4 hover:text-[#f7941e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]">Start uw taxatie</Link> geheel vrijblijvend. Uw aanvraag garandeert geen bod of verkoop. Bedrijfs- en juridische gegevens worden vóór livegang definitief gecontroleerd.</p>
           <div className="mt-6">
-            <p className="font-bold text-white">Volg Thijskooptuauto</p>
+            <p className="font-bold text-white">Volg Thijskooptuwauto</p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <a href="https://www.facebook.com/thijskooptuwauto.nl" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuauto op Facebook">
+              <a href="https://www.facebook.com/thijskooptuwauto.nl" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Facebook">
                 <FacebookIcon className="size-5" /> Facebook
               </a>
               <span className="inline-flex min-h-11 cursor-not-allowed items-center gap-2 rounded-xl border border-white/10 px-4 py-2 font-semibold text-white/45" aria-label="Instagram-link nog instellen" title="Instagram-link nog instellen">

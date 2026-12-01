@@ -23,7 +23,7 @@ const companySteps = [
 ] as const;
 
 export const metadata: Metadata = {
-  title: "Auto verkopen? Meld je auto online aan | Thijskooptuauto",
+  title: "Auto verkopen? Meld je auto online aan | Thijskooptuwauto",
   description: "Wil je jouw auto verkopen? Meld je auto online aan met kenteken, voertuiggegevens en foto’s. Wij controleren de aanvraag en bespreken mogelijke biedingen persoonlijk met je.",
 };
 
