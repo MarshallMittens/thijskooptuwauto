@@ -445,3 +445,5 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 - Verkoopteller herontworpen als zes mechanische cijferrollen; mobiele USP-balk toont één gecentreerd voordeel tegelijk. Urenregistratie herberekend naar een tiende van de ervaren ontwikkeltijd. Unit- en browserproeven bijgewerkt.
 
 - Homepage-intro bijgewerkt en USP-bediening vereenvoudigd zonder zichtbare play-/pauzeknop. Handmatige navigatie stopt autoplay en de taalkeuze blijft vrij van overlap.
+
+- Voorwaardenversie 2026-12-01: gemarkeerde slotzin van artikel 3 verwijderd op verzoek. Oude download bewaard; hosted versieguard eerst migreren vóór productiepublicatie. Juridische toets blijft nodig.

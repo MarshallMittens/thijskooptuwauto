@@ -7,6 +7,12 @@ describe("de voorwaardenversie bij aanvraag en download",()=>{
     expect(readFileSync(`public${LEGAL_DOWNLOAD}`,"utf8")).toBe(LEGAL_TEXT);
     expect(LEGAL_DOWNLOAD).toContain(LEGAL_VERSION);
   });
+  it("publiceert de nieuwe versie zonder de gemarkeerde zin en behoudt de vorige download",()=>{
+    expect(LEGAL_VERSION).toBe("2026-12-01");
+    expect(terms.find(([heading])=>heading==="3. Onze rol")?.[1]).not.toContain("dezelfde partij wordt niet ongemerkt");
+    expect(terms.find(([heading])=>heading==="3. Onze rol")?.[1]).toContain("Wij mogen niet zonder afzonderlijke machtiging namens de verkoper een koop sluiten.");
+    expect(readFileSync("public/juridisch/voorwaarden-en-privacy-2026-11-30.txt","utf8")).toContain("dezelfde partij wordt niet ongemerkt als onafhankelijke bemiddelaar voorgesteld.");
+  });
   it("behoudt gratis aanmelding, aparte koop en privacygrondslagen",()=>{
     expect(terms).toHaveLength(18);
     expect(privacy).toHaveLength(10);

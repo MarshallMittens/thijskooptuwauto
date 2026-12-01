@@ -259,3 +259,6 @@ Onder 1280 px staat telkens één USP gecentreerd in de beschikbare ruimte naast
 
 ## 1 december 2026 — vereenvoudigde USP-bediening en homepage-intro
 Op verzoek vervalt de zichtbare play-/pauzeknop. De volgende-knop en swipe blijven beschikbaar; handmatige bediening stopt automatisch wisselen tot de volgende paginalaad, zodat ook zonder een afzonderlijke pauzeknop rustig lezen mogelijk blijft. Verminderde beweging blijft gerespecteerd. De eerder aangevraagde hero-titel wordt 'Benieuwd wat uw auto oplevert?'. De begeleidende tekst vermeldt een vrijblijvend bod bij interesse, omdat een aanvraag geen bod garandeert.
+
+## 1 december 2026 — aanpassing artikel 3
+Op verzoek van de eigenaar vervalt de slotzin over de situatie waarin Thijskooptuwauto zelf koper is en onafhankelijke bemiddeling. De overige bepalingen, inclusief de aanwijzing van de koper en de machtigingsregel, blijven intact. De nieuwe versie wordt apart gepubliceerd; oudere acceptaties en downloads blijven ongewijzigd. De database accepteert beide versies tijdens een gefaseerde uitrol, de actuele server vereist de actuele versie. De verwijdering verandert geen wettelijke informatieplichten of feitelijke contractpartijen en is geen juridische goedkeuring.
