@@ -82,7 +82,7 @@ async function roundContext(admin: SupabaseClient, id: string) {
 async function sellerPath(admin: SupabaseClient, item: Notification, current: z.infer<typeof applicationSchema>) {
   const seller = await read(admin, "seller_contacts", current.seller_contact_id, "id,email", z.object({ id: uuid, email: z.string().trim().email() }));
   eligible(seller.email.toLowerCase() === item.recipient);
-  return `/mijn-aanvraag?referentie=${current.public_reference}`;
+  return "/contact";
 }
 async function companyPath(admin: SupabaseClient, item: Notification, id: string, pathname: string) {
   const company = await read(admin, "companies", id, "id,email,status", companySchema);
@@ -115,8 +115,9 @@ function remainingAuctionTime(milliseconds: number) {
 function message(subject: string, paragraphs: string[], pathname: string, buttonLabel = "Open het beveiligde portaal") {
   const url = new URL(pathname, getAppUrl()).toString();
   const logo = new URL("/tkua-logo.png", getAppUrl()).toString();
-  const text = [subject, ...paragraphs, `Bekijk de actuele gegevens in het beveiligde portaal: ${url}`, "Met vriendelijke groet,", "Thijs Bongers", "Thijs koopt uw auto", "0314-642419", "info@thijskooptuwauto.nl"].join("\n\n");
-  const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#111111"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px"><tr><td style="padding:24px;background-color:#090909;border-bottom:4px solid #ff8a00;border-radius:16px 16px 0 0"><img src="${escapeHtml(logo)}" alt="Thijs koopt uw auto" width="96" height="97" style="display:block;width:96px;height:auto;border:0"></td></tr><tr><td style="padding:24px;font-size:16px;line-height:1.7"><h1 style="margin:0 0 20px;font-size:26px;line-height:1.3">${escapeHtml(subject)}</h1>${paragraphs.map(paragraph => `<p style="margin:0 0 16px">${escapeHtml(paragraph)}</p>`).join("")}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="border-radius:8px;background-color:#ff8a00"><a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 20px;color:#111111;font-weight:bold;text-decoration:none">${escapeHtml(buttonLabel)}</a></td></tr></table><p style="margin:0">Met vriendelijke groet,<br><strong>Thijs Bongers</strong><br>Thijs koopt uw auto<br><a href="tel:+31314642419" style="color:#a64b00">0314-642419</a><br><a href="mailto:info@thijskooptuwauto.nl" style="color:#a64b00">info@thijskooptuwauto.nl</a></p></td></tr></table></td></tr></table></body></html>`;
+  const sellerContact = pathname === "/contact";
+  const text = [subject, ...paragraphs, sellerContact ? `Neem contact op met Thijs voor de verdere afhandeling: ${url}` : `Bekijk de actuele gegevens in het beveiligde portaal: ${url}`, "Met vriendelijke groet,", "Thijs Bongers", "Thijs koopt uw auto", "0314-642419", "info@thijskooptuwauto.nl"].join("\n\n");
+  const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(subject)}</title></head><body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#111111"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" style="width:100%;max-width:640px;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px"><tr><td style="padding:24px;background-color:#090909;border-bottom:4px solid #ff8a00;border-radius:16px 16px 0 0"><img src="${escapeHtml(logo)}" alt="Thijs koopt uw auto" width="96" height="97" style="display:block;width:96px;height:auto;border:0"></td></tr><tr><td style="padding:24px;font-size:16px;line-height:1.7"><h1 style="margin:0 0 20px;font-size:26px;line-height:1.3">${escapeHtml(subject)}</h1>${paragraphs.map(paragraph => `<p style="margin:0 0 16px">${escapeHtml(paragraph)}</p>`).join("")}<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="border-radius:8px;background-color:#ff8a00"><a href="${escapeHtml(url)}" style="display:inline-block;padding:14px 20px;color:#111111;font-weight:bold;text-decoration:none">${escapeHtml(sellerContact ? "Contact met Thijs" : buttonLabel)}</a></td></tr></table><p style="margin:0">Met vriendelijke groet,<br><strong>Thijs Bongers</strong><br>Thijs koopt uw auto<br><a href="tel:+31314642419" style="color:#a64b00">0314-642419</a><br><a href="mailto:info@thijskooptuwauto.nl" style="color:#a64b00">info@thijskooptuwauto.nl</a></p></td></tr></table></td></tr></table></body></html>`;
   return { subject, html, text };
 }
 
@@ -254,11 +255,11 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     keyIs(item, `${item.event_type}:seller:${context.round.id}`);
     if (item.event_type === "bid_round.restarted") {
       await liveRound(admin, context);
-      return message("De biedronde voor je auto is opnieuw gestart", ["Thijs heeft een nieuwe biedronde voor je auto geopend. Bekijk de actuele status in je aanvraag."], await sellerPath(admin, item, context.application));
+      return message("De biedronde voor je auto is opnieuw gestart", ["Thijs heeft een nieuwe biedronde voor je auto geopend. Neem contact op met Thijs als je vragen hebt."], await sellerPath(admin, item, context.application));
     }
     eligible(context.round.status === "closed" && ["closed_no_bids", "closed_with_winner"].includes(context.round.outcome_status));
     await isCurrentRound(admin, context.round);
-    return message("De biedronde voor je auto is afgerond", ["De biedronde is gesloten. Bekijk de uitkomst en eventuele vervolgstappen in je aanvraag."], await sellerPath(admin, item, context.application));
+    return message("De biedronde voor je auto is afgerond", ["De biedronde is gesloten. Thijs bespreekt de uitkomst en eventuele vervolgstappen persoonlijk met je."], await sellerPath(admin, item, context.application));
   }
 
   if (item.event_type === "bid_round.reservation_released") {
@@ -282,7 +283,7 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     keyIs(item, `${item.event_type}:${proposal.id}`);
     if (item.event_type === "appointment.proposed") {
       eligible(currentApplication.sold_at === null && current.status === "proposed" && proposal.status === "active" && (current.response_due_at === null || Date.parse(current.response_due_at) > Date.now()));
-      return message("Er staat een afspraakvoorstel voor je klaar", ["Er zijn momenten voorgesteld voor de afspraak over je auto. Open je aanvraag om de mogelijkheden te bekijken en te reageren."], await sellerPath(admin, item, currentApplication));
+      return message("Er staat een afspraakvoorstel voor je klaar", ["Er zijn momenten voorgesteld voor de afspraak over je auto. Reageer op deze e-mail of neem contact op met Thijs om de mogelijkheden te bespreken."], await sellerPath(admin, item, currentApplication));
     }
     eligible(current.seller_responded_at !== null);
     const reserved = await reservation(admin, current.winner_reservation_id);
@@ -301,7 +302,7 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     const currentApplication = await application(admin, current.application_id);
     eligible(currentApplication.archived_at === null);
     payloadId(item, "application_id", currentApplication.id);
-    if (item.event_type === "inspection.recorded") return message("De inspectie van je auto is verwerkt", ["De uitkomst van de inspectie staat in je aanvraag. Bekijk daar de gegevens en eventuele vervolgstappen."], await sellerPath(admin, item, currentApplication));
+    if (item.event_type === "inspection.recorded") return message("De inspectie van je auto is verwerkt", ["De inspectie is verwerkt. Neem contact op met Thijs om de uitkomst en eventuele vervolgstappen te bespreken."], await sellerPath(admin, item, currentApplication));
     return message("De verkoper heeft gereageerd op het prijsvoorstel", ["De reactie op het prijsvoorstel staat in het dossier. Open het dealerportaal voor de actuele status."], await companyPath(admin, item, current.company_id, "/dealer/gewonnen"));
   }
 
@@ -320,7 +321,7 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     const path = sellerResponse
       ? await companyPath(admin, item, (await reservation(admin, agreement.winner_reservation_id)).company_id, "/dealer/gewonnen")
       : await sellerPath(admin, item, currentApplication);
-    return message(sellerResponse ? "De verkoper heeft gereageerd op de koopafhandeling" : "De garage heeft gereageerd op de koopafhandeling", ["Er staat een reactie in het dossier. Bekijk de actuele status en eventuele vervolgstappen in het beveiligde portaal."], path);
+    return message(sellerResponse ? "De verkoper heeft gereageerd op de koopafhandeling" : "De garage heeft gereageerd op de koopafhandeling", [sellerResponse ? "Er staat een reactie in het dossier. Bekijk de actuele status en eventuele vervolgstappen in het beveiligde portaal." : "De garage heeft gereageerd. Neem contact op met Thijs voor de verdere afhandeling."], path);
   }
 
   const complaint = await read(admin, "complaints", item.entity_id, "id,application_id,complainant_kind,complainant_company_id,buyer_company_id",
@@ -351,7 +352,7 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
   const companyId = item.event_type === "complaint.received" ? complaint.complainant_company_id : complaint.buyer_company_id;
   if (recipientKind === "dealer") eligible(companyId);
   const path = recipientKind === "seller" ? await sellerPath(admin, item, currentApplication) : await companyPath(admin, item, companyId!, "/dealer/klachten");
-  return message(item.event_type === "complaint.received" ? "Je klachtendossier is ontvangen" : "Je klachtendossier is bijgewerkt", ["Bekijk de actuele status en berichten in het beveiligde klachtendossier."], path);
+  return message(item.event_type === "complaint.received" ? "Je klachtendossier is ontvangen" : "Je klachtendossier is bijgewerkt", [recipientKind === "seller" ? "Neem contact op met Thijs voor de actuele status en verdere afhandeling van je klacht." : "Bekijk de actuele status en berichten in het beveiligde klachtendossier."], path);
 }
 
 export async function loadNotificationContent(admin: SupabaseClient, item: NotificationContentItem) {
