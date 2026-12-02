@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, ShieldCheck, UserRoundPlus } from "lucide-react";
 
@@ -32,7 +31,9 @@ export default function Home() {
     <div className="min-h-screen bg-white text-[#111111]">
       <SiteHeader inverse />
       <section className="relative isolate overflow-hidden bg-[#111111] text-white">
-        <Image src="/car-inspection-hero.png" alt="Donkergrijze auto klaar voor inspectie" fill priority sizes="100vw" className="-z-20 object-cover object-[64%_center]" />
+        <video autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[64%_center] motion-reduce:hidden">
+          <source src="/mercedes-homepage-loop-v3-10s.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(4,13,28,.98)_0%,rgba(4,13,28,.90)_42%,rgba(4,13,28,.25)_100%)]" />
         <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-20 lg:px-10 lg:py-28">
           <div className="max-w-[660px]">
