@@ -11,9 +11,9 @@ describe("bestemming van een beveiligde e-maillink", () => {
     expect(resolveEmailConfirmationDestination("recovery", redirectTo("/wachtwoord-wijzigen"), origin)).toBe("/wachtwoord-wijzigen");
   });
 
-  it("behoudt uitsluitend de gevalideerde aanvraagreferentie voor dossierkoppeling", () => {
+  it("weigert oude verkoperslinks en maakt geen nieuwe verkoperstoegang mogelijk", () => {
     const next = `/mijn-aanvraag/activeren?referentie=${reference}`;
-    expect(resolveEmailConfirmationDestination("email", redirectTo(next), origin)).toBe(next);
+    expect(resolveEmailConfirmationDestination("email", redirectTo(next), origin)).toBeNull();
   });
 
   it.each([null, `${origin}/`, `${origin}/auth/callback`])("gebruikt een vaste terugval zonder aangeleverde bestemming: %s", target => {
