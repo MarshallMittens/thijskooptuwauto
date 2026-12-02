@@ -29,7 +29,7 @@ export function CustomerReviews({ className = "" }: { className?: string }) {
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         {reviews.map((review) => <Review key={review.name} {...review} />)}
       </div>
-      <p className="mt-4 text-sm leading-6 text-slate-500">Bron: Google Maps.</p>
+      <p className="mt-4 text-sm leading-6 text-slate-500">Bron: Google Reviews.</p>
     </section>
   );
 }
