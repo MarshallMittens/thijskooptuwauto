@@ -92,17 +92,17 @@ describe("inhoud en actuele ontvanger van transactionele meldingen", () => {
 
   it.each([
     ["bid.placed", "/dealer/biedingen", "Je bod van"], ["bid.outbid", `/dealer/aanbod/${ids.listing}`, "Je bent overboden"],
-    ["bid_round.closed", `/mijn-aanvraag?referentie=${reference}`, "De biedronde voor je auto is afgerond"],
-    ["bid_round.restarted", `/mijn-aanvraag?referentie=${reference}`, "opnieuw gestart"],
+    ["bid_round.closed", "/contact", "De biedronde voor je auto is afgerond"],
+    ["bid_round.restarted", "/contact", "opnieuw gestart"],
     ["bid_round.winner_reserved", "/dealer/gewonnen", "Gefeliciteerd, je hebt de veiling gewonnen!"],
     ["bid_round.reservation_released", "/dealer/gewonnen", "reservering is vervallen"],
-    ["appointment.proposed", `/mijn-aanvraag?referentie=${reference}`, "afspraakvoorstel"],
+    ["appointment.proposed", "/contact", "afspraakvoorstel"],
     ["appointment.seller_response", "/dealer/gewonnen", "gereageerd op de afspraak"],
-    ["inspection.recorded", `/mijn-aanvraag?referentie=${reference}`, "inspectie"],
+    ["inspection.recorded", "/contact", "inspectie"],
     ["price_adjustment.seller_response", "/dealer/gewonnen", "prijsvoorstel"],
     ["sale_agreement.seller_response", "/dealer/gewonnen", "koopafhandeling"],
-    ["sale_agreement.dealer_response", `/mijn-aanvraag?referentie=${reference}`, "koopafhandeling"],
-    ["complaint.received", `/mijn-aanvraag?referentie=${reference}`, "klachtendossier is ontvangen"],
+    ["sale_agreement.dealer_response", "/contact", "koopafhandeling"],
+    ["complaint.received", "/contact", "klachtendossier is ontvangen"],
     ["complaint.updated", "/dealer/klachten", "klachtendossier is bijgewerkt"],
     ["company.status_changed", "/dealer", "dealeraccount is goedgekeurd"],
   ])("bouwt %s met de juiste onderwerptekst en het juiste portaal", async (event, path, title) => {
@@ -273,7 +273,7 @@ describe("inhoud en actuele ontvanger van transactionele meldingen", () => {
   });
   it.each(["2026-11-29T11:50:00.123456+00", "2026-11-29T12:50:00+01:00"])("accepteert de werkelijke SQL-klachtstatussleutel met tijdstempel %s", async timestamp => {
     const result = await loadNotificationContent(test.admin, { ...notification("complaint.updated"), recipient: sellerEmail, idempotency_key: `complaint.status:${ids.complaint}:${timestamp}:seller` });
-    expect(result.text).toContain(`/mijn-aanvraag?referentie=${reference}`);
+    expect(result.text).toContain("/contact");
   });
   it("weigert een klachtbericht uit een ander dossier", async () => {
     test.tables.complaint_messages[0].complaint_id = ids.other;
