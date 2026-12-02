@@ -54,7 +54,6 @@ export function buildApplicationConfirmationEmail(details: ApplicationConfirmati
     "Thijs koopt uw auto",
     "0314-642419",
     "info@thijskooptuwauto.nl",
-    `Aanvraagnummer: ${details.reference}`,
   ].join("\n\n");
 
   const html = `<!doctype html>
@@ -83,7 +82,6 @@ export function buildApplicationConfirmationEmail(details: ApplicationConfirmati
         <p style="margin:0;font-size:22px;font-weight:bold;color:#a64b00">Thijs Bongers</p>
         <p style="margin:0 0 12px;font-weight:bold">Thijs koopt uw auto</p>
         <p style="margin:0;font-size:14px;line-height:1.8"><a href="tel:+31314642419" style="color:#a64b00;text-decoration:none">0314-642419</a><br><a href="mailto:info@thijskooptuwauto.nl" style="color:#a64b00;text-decoration:none">info@thijskooptuwauto.nl</a></p>
-        <p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;overflow-wrap:anywhere">Aanvraagnummer: ${escapeHtml(details.reference)}</p>
       </td></tr>
     </table>
   </td></tr></table>
