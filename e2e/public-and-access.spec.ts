@@ -216,7 +216,8 @@ test("verkoopteller toont hele cijfers en een gedateerde wekelijkse stand op mob
   expect(await page.getByTestId("sales-odometer-digit").evaluateAll(digits => digits.map(digit => digit.getAttribute("data-digit")))).toEqual(["0", "0", "4", "2", "9", "8"]);
   await expect(page.getByTestId("sales-odometer-digit").last()).toHaveAttribute("data-wheel", "white");
   await expect(page.getByTestId("sales-odometer")).toHaveAttribute("title", "Stand per 8 december 2026");
-  await expect(page.getByRole("heading", { name: "Auto’s verkocht – ben jij de volgende?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Auto’s verkocht", exact: true })).toBeVisible();
+  await expect(page.getByText("Ben jij de volgende?", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
