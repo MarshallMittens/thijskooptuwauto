@@ -20,7 +20,7 @@ function Odometer({ value, previous, asOf }: { value: number; previous: number; 
           display: "grid", placeItems: "center", width: "100%", height: "100%",
           color: unit ? "#111111" : "#ffffff",
           background: unit ? "#f4f4f4" : "#262626",
-          fontFamily: "Arial, sans-serif", fontSize: "clamp(1.35rem, 6vw, 3.2rem)", fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1,
+          fontFamily: "Arial, sans-serif", fontSize: "clamp(1.4rem, 6vw, 3.2rem)", fontWeight: 700, fontVariantNumeric: "tabular-nums", lineHeight: 1,
           textShadow: "none"
         };
         return <span key={digits.length - index} className={`sales-odometer-digit ${unit ? "sales-odometer-unit" : ""}`} style={{ position: "relative", flex: "1 1 0", maxWidth: "4rem", minWidth: 0, aspectRatio: "0.8", overflow: "hidden", border: "none", borderRadius: 6, isolation: "isolate", background: unit ? "#f4f4f4" : "#262626" }} data-testid="sales-odometer-digit" data-digit={digit} data-wheel={unit ? "white" : "black"}>
@@ -28,7 +28,7 @@ function Odometer({ value, previous, asOf }: { value: number; previous: number; 
           {sequence.length > 1 && <span key={`${old}-${digit}`} className="sales-wheel-drum" data-testid="sales-wheel-drum" style={{ position: "absolute", zIndex: 1, inset: 0, height: "100%", display: "block", visibility: "hidden", animation: "none" }} ref={(node) => {
             if (!node || typeof node.animate !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
             node.getAnimations().forEach(animation => animation.cancel());
-            node.animate([{ transform: "translateY(0)", visibility: "visible" }, { transform: `translateY(${-100 * (sequence.length - 1)}%)`, visibility: "visible" }], { duration: Math.min(950, 340 + sequence.length * 60), easing: "cubic-bezier(.16,.66,.28,1)" });
+            node.animate([{ transform: "translateY(0)", visibility: "visible" }, { transform: `translateY(${-100 * (sequence.length - 1)}%)`, visibility: "visible" }], { duration: Math.min(950, 340 + sequence.length * 60), easing: "cubic-bezier(.16,.66,.28,1)", fill: "forwards" });
           }}>
             {sequence.map((step, stepIndex) => <span className="sales-wheel-face" style={faceStyle} key={stepIndex}>{step}</span>)}
           </span>}
