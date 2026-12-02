@@ -37,6 +37,7 @@ export default async function DealerListingPage({ params }: { params: Promise<{ 
   const parsed = detailSchema.safeParse(data);
   if (error || !parsed.success) notFound();
   const listing = parsed.data;
+  const conditionDetails = extractConditionDetails(listing.condition.technicalIssues);
   if (!isCurrentDealerOffer(listing.round)) redirect("/dealer?melding=veiling-afgelopen");
   const bidderNames = await getAdminBidderNames(listing.round.id);
   const photos = await Promise.all(listing.photos.map(async (photo) => {
@@ -54,8 +55,8 @@ export default async function DealerListingPage({ params }: { params: Promise<{ 
     </div>
     <DealerPhotoGallery photos={photos} />
     <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-2">
-      <section className="min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-6"><h2 className="text-xl font-black">Voertuiggegevens</h2><dl className="mt-4 space-y-3"><Data label="Type" value={listing.vehicle.vehicleType} /><Data label="Bouwjaar" value={listing.vehicle.year} /><Data label="Kleur" value={listing.vehicle.color} /><Data label="Kilometerstand" value={listing.condition.mileageKm === null ? null : `${listing.condition.mileageKm.toLocaleString("nl-NL")} km`} /><Data label="Aantal sleutels" value={listing.condition.keyCount} /></dl></section>
-      <section className="min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-6"><h2 className="text-xl font-black">Staat</h2><dl className="mt-4 space-y-3"><Data label="Schade" value={listing.condition.damageDescription} /><Data label="Technische gebreken" value={listing.condition.technicalIssues} /><Data label="Onderhoud" value={listing.condition.maintenanceDescription} /><Data label="Opmerkingen" value={listing.condition.remarks} /></dl></section>
+      <section className="min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-6 lg:col-span-2"><h2 className="text-xl font-black">Voertuiggegevens</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><Data label="Type" value={listing.vehicle.vehicleType} /><Data label="Bouwjaar" value={listing.vehicle.year} /><Data label="Kleur" value={listing.vehicle.color} /><Data label="Kilometerstand" value={listing.condition.mileageKm === null ? null : `${listing.condition.mileageKm.toLocaleString("nl-NL")} km`} /><Data label="Aantal sleutels" value={listing.condition.keyCount} /></dl></section>
+      <section className="min-w-0 rounded-2xl border border-slate-200 p-5 sm:p-8 lg:col-span-2"><h2 className="text-2xl font-black">Staat</h2><dl className="mt-6 grid gap-5 sm:grid-cols-2"><Data label="Schade" value={listing.condition.damageDescription} /><Data label="Schadeverleden" value={conditionDetails.damageHistory} /><Data label="Technische gebreken" value={conditionDetails.technicalIssues} /><Data label="Accucapaciteit (%)" value={conditionDetails.batteryCapacity} /><Data label="Bandenprofiel (mm)" value={conditionDetails.tireDepth} /><Data label="Remmen" value={conditionDetails.brakes} /><Data label="Onderhoud" value={listing.condition.maintenanceDescription} /><Data label="Opmerkingen" value={listing.condition.remarks} /></dl></section>
     </div>
     <div className="mt-8">{listing.round.status === "active" ? <BidForm listingId={listing.id} roundId={listing.round.id} highestBidCents={listing.highestBidCents} nextMinimumBidCents={listing.nextMinimumBidCents} minimumIncrementCents={listing.round.minimumIncrementCents} /> : <p className="rounded-2xl bg-amber-50 p-5 font-semibold text-amber-900">Op dit moment kan niet op deze auto worden geboden. Een gesloten winnaarreservering is nog geen definitieve koop.</p>}</div>
     <section className="mt-8 rounded-2xl border border-slate-200 p-6">
@@ -67,5 +68,22 @@ export default async function DealerListingPage({ params }: { params: Promise<{ 
 }
 
 function Data({ label, value }: { label: string; value: string | number | null }) {
-  return <div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt><dd className="mt-1 whitespace-pre-wrap">{value ?? "—"}</dd></div>;
+  return <div className="min-w-0 rounded-xl bg-slate-50 p-4"><dt className="text-sm font-bold text-slate-600">{label}</dt><dd className="mt-2 whitespace-pre-wrap break-words leading-relaxed">{value ?? "—"}</dd></div>;
+}
+
+function extractConditionDetails(technicalIssues: string | null) {
+  const values = { batteryCapacity: "Onbekend", tireDepth: "Onbekend", brakes: "Onbekend", damageHistory: "Onbekend" };
+  const notes: string[] = [];
+  for (const line of (technicalIssues ?? "").split(/\r?\n/)) {
+    const battery = line.match(/^Accucapaciteit:\s*(100%|[0-9]{1,2}%|n\.v\.t\.|onbekend)\s*$/i);
+    const tire = line.match(/^Bandenprofiel:\s*(\d{1,2}(?:[.,]\d{1,2})? mm|onbekend)\s*$/i);
+    const brakes = line.match(/^Remmen:\s*(goed|matig|versleten|onbekend)\s*$/i);
+    const damage = line.match(/^Schadeverleden:\s*(ja|nee|onbekend)\s*$/i);
+    if (battery) values.batteryCapacity = battery[1];
+    else if (tire) values.tireDepth = tire[1];
+    else if (brakes) values.brakes = brakes[1][0].toUpperCase() + brakes[1].slice(1);
+    else if (damage) values.damageHistory = damage[1][0].toUpperCase() + damage[1].slice(1);
+    else notes.push(line);
+  }
+  return { ...values, technicalIssues: notes.join("\n").trim() || null };
 }
