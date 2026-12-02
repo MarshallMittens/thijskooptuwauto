@@ -18,6 +18,8 @@ describe("bevestigingsmail voor particuliere autoaanmelding", () => {
     }
     expect(result.html).not.toContain("/mijn-aanvraag");
     expect(result.html).not.toContain("/auth/");
+    expect(result.html).not.toContain("Aanvraagnummer:");
+    expect(result.text).not.toContain("Aanvraagnummer:");
     expect(result.text).toContain("Je hoeft niets meer te bevestigen");
   });
 
