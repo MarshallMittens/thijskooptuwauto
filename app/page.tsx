@@ -43,7 +43,7 @@ export default function Home() {
             <p className="mt-5 max-w-[580px] text-base leading-7 text-white/75 sm:mt-7 sm:text-lg sm:leading-8">Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs.</p>
             <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.32)] sm:mt-10"><LicensePlateStart /></div>
             <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80">
-              <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen account nodig</li>
+              <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen gegarandeerde verkoop</li>
               <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#f7941e]" /> Gegevens afgeschermd</li>
             </ul>
