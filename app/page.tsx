@@ -32,7 +32,7 @@ export default function Home() {
       <SiteHeader inverse />
       <section className="relative isolate overflow-hidden bg-[#040d1c] text-white">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 aspect-video overflow-hidden lg:inset-0 lg:aspect-auto" aria-hidden="true">
-          <video autoPlay muted loop playsInline preload="auto" tabIndex={-1} className="h-full w-full object-cover object-right lg:object-contain motion-reduce:hidden">
+          <video autoPlay muted loop playsInline preload="auto" tabIndex={-1} className="block h-full w-full object-cover object-right lg:object-[right_bottom] motion-reduce:hidden">
             <source src="/mercedes-homepage-loop-v3-10s%20(7).mp4" type="video/mp4" />
           </video>
           <div className="absolute inset-0 bg-[linear-gradient(180deg,#040d1c_0%,rgba(4,13,28,.2)_28%,transparent_60%)] lg:bg-[linear-gradient(90deg,#040d1c_0%,rgba(4,13,28,.96)_25%,rgba(4,13,28,.72)_43%,rgba(4,13,28,.12)_68%,rgba(4,13,28,.04)_100%)]" />
