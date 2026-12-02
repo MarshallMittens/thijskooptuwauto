@@ -328,3 +328,13 @@ test("mobiele kilometerteller gebruikt grotere cijfers zonder de wielen te vergr
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
+
+
+test("particuliere verkopers hebben geen accountportaal of verificatielink nodig", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Mijn aanvraag", exact: true })).toHaveCount(0);
+  await page.goto("/mijn-aanvraag");
+  await expect(page).toHaveURL(/\/contact$/);
+  const retired = await request.post("/api/seller/access", { data: {} });
+  expect(retired.status()).toBe(410);
+});
