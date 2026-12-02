@@ -32,10 +32,10 @@ const clientReady = () => true;
 const serverReady = () => false;
 
 type VehicleState = { registration: string; make: string; model: string; variant: string; year: string; fuelType: string; color: string; vehicleType: string };
-type ConditionState = { mileageKm: string; damageDescription: string; damageNotes: string; technicalIssues: string; technicalNotes: string; maintenanceDescription: string; maintenanceNotes: string; keyCount: string; exteriorRating: string; interiorRating: string; interiorNotes: string; smokeOrPets: string; maintenanceRecords: string; vatStatus: string; privatelyDriven: string; transport: string; options: string[]; customOptions: string[]; remarks: string };
+type ConditionState = { batteryCapacity: string; tireDepth: string; brakeCondition: string; damageHistory: string; mileageKm: string; damageDescription: string; damageNotes: string; technicalIssues: string; technicalNotes: string; maintenanceDescription: string; maintenanceNotes: string; keyCount: string; exteriorRating: string; interiorRating: string; interiorNotes: string; smokeOrPets: string; maintenanceRecords: string; vatStatus: string; privatelyDriven: string; transport: string; options: string[]; customOptions: string[]; remarks: string };
 type SellerState = { fullName: string; email: string; phone: string; postalCode: string };
 
-const emptyCondition: ConditionState = { mileageKm: "", damageDescription: "", damageNotes: "", technicalIssues: "", technicalNotes: "", maintenanceDescription: "", maintenanceNotes: "", keyCount: "2", exteriorRating: "", interiorRating: "", interiorNotes: "", smokeOrPets: "", maintenanceRecords: "", vatStatus: "", privatelyDriven: "", transport: "", options: [], customOptions: [""], remarks: "" };
+const emptyCondition: ConditionState = { batteryCapacity: "", tireDepth: "", brakeCondition: "onbekend", damageHistory: "onbekend", mileageKm: "", damageDescription: "", damageNotes: "", technicalIssues: "", technicalNotes: "", maintenanceDescription: "", maintenanceNotes: "", keyCount: "2", exteriorRating: "", interiorRating: "", interiorNotes: "", smokeOrPets: "", maintenanceRecords: "", vatStatus: "", privatelyDriven: "", transport: "", options: [], customOptions: [""], remarks: "" };
 const emptySeller: SellerState = { fullName: "", email: "", phone: "", postalCode: "" };
 
 function getIdempotencyKey() {
@@ -161,6 +161,8 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     if (step === 3 && (!/^\d+$/.test(condition.keyCount) || Number(condition.keyCount) > 10)) return "Vul een geldig aantal sleutels tussen 0 en 10 in.";
     if (step === 3 && (!/^[1-5]$/.test(condition.exteriorRating) || !/^[1-5]$/.test(condition.interiorRating))) return "Kies de staat van de buitenkant en het interieur.";
     if (step === 3 && !hasTransportChoice(condition.transport)) return transportRequiredMessage;
+    if (step === 3 && condition.batteryCapacity !== "" && condition.batteryCapacity !== "n.v.t." && (!/^\d{1,3}$/.test(condition.batteryCapacity) || Number(condition.batteryCapacity) > 100)) return "Vul een accucapaciteit tussen 0 en 100 procent in.";
+    if (step === 3 && condition.tireDepth !== "" && (!/^\d{1,2}([.,]\d{1,2})?$/.test(condition.tireDepth) || Number(condition.tireDepth.replace(",", ".")) > 30)) return "Vul een geldig bandenprofiel tussen 0 en 30 mm in.";
     if (step === 3 && conditionRemarks.length > 2000) return "De opties en opmerkingen zijn samen te lang. Kort de toelichtingen of extra opties in.";
     if (step === 4 && photos.length < 1) return "Voeg minimaal één foto toe.";
     if (step === 5) {
@@ -218,7 +220,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
           mileageKm: Number(condition.mileageKm),
           keyCount: Number(condition.keyCount),
           damageDescription: [`Buitenkant: ${conditionLabels[condition.exteriorRating]}.`, condition.damageDescription, condition.damageNotes].filter(Boolean).join("\n"),
-          technicalIssues: [condition.technicalIssues, condition.technicalNotes].filter(Boolean).join("\n"),
+          technicalIssues: [condition.technicalIssues, condition.technicalNotes, `Accucapaciteit: ${condition.batteryCapacity === "n.v.t." ? "n.v.t." : condition.batteryCapacity === "" ? "Onbekend" : `${condition.batteryCapacity}%`}`, `Bandenprofiel: ${condition.tireDepth === "" ? "Onbekend" : `${condition.tireDepth} mm`}`, `Remmen: ${condition.brakeCondition}`, `Schadeverleden: ${condition.damageHistory}`].filter(Boolean).join("\n"),
           maintenanceDescription: [condition.maintenanceDescription, condition.maintenanceNotes, condition.maintenanceRecords ? `Onderhoudsregistratie: ${condition.maintenanceRecords}.` : ""].filter(Boolean).join("\n"),
           remarks: conditionRemarks,
         },
@@ -330,6 +332,19 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
               <TextField label="Toelichting (optioneel)" id="technical" value={condition.technicalNotes} placeholder="Bijvoorbeeld: motorlampje brandt" onChange={(value) => setCondition({ ...condition, technicalNotes: value })} />
             </QuestionCard>
 
+            <QuestionCard icon={<Gauge />} title="Accucapaciteit" description="Resterende capaciteit van de aandrijfaccu (State of Health), indien bekend.">
+              <label className="mt-4 flex items-center gap-2"><input type="checkbox" checked={condition.batteryCapacity === "n.v.t."} onChange={(event) => setCondition({ ...condition, batteryCapacity: event.target.checked ? "n.v.t." : "" })} /> Niet van toepassing</label>
+              <div className="mt-3"><Label htmlFor="battery-capacity">Accucapaciteit (%)</Label><Input id="battery-capacity" type="number" min={0} max={100} step={1} disabled={condition.batteryCapacity === "n.v.t."} value={condition.batteryCapacity === "n.v.t." ? "" : condition.batteryCapacity} onChange={(event) => setCondition({ ...condition, batteryCapacity: event.target.value })} placeholder="Onbekend" className="mt-2 h-12" /></div>
+            </QuestionCard>
+            <QuestionCard icon={<Gauge />} title="Bandenprofiel" description="Vul de laagste bekende profieldiepte in millimeters in.">
+              <div className="mt-4"><Label htmlFor="tire-depth">Bandenprofiel (mm)</Label><Input id="tire-depth" type="number" min={0} max={30} step="0.1" value={condition.tireDepth} onChange={(event) => setCondition({ ...condition, tireDepth: event.target.value })} placeholder="Onbekend" className="mt-2 h-12" /></div>
+            </QuestionCard>
+            <QuestionCard icon={<Wrench />} title="Staat van de remmen" description="Kies de bekende staat van de remmen.">
+              <ChoiceButtons label="Remmen" value={condition.brakeCondition} choices={[{ label: "Goed", value: "goed" }, { label: "Matig", value: "matig" }, { label: "Versleten", value: "versleten" }, { label: "Onbekend", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, brakeCondition: value })} />
+            </QuestionCard>
+            <QuestionCard icon={<ShieldCheck />} title="Schadeverleden" description="Heeft de auto voor zover bekend eerder schade gehad?">
+              <ChoiceButtons label="Schadeverleden" value={condition.damageHistory} choices={[{ label: "Ja", value: "ja" }, { label: "Nee", value: "nee" }, { label: "Onbekend", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, damageHistory: value })} />
+            </QuestionCard>
             <QuestionCard icon={<ShieldCheck />} title="Hoe is de auto onderhouden?" description="Kies de optie die het beste past">
               <ChoiceButtons label="Onderhoudshistorie" value={condition.maintenanceDescription} choices={[{ label: "Dealer", value: "Dealeronderhouden" }, { label: "Vakgarage", value: "Onderhouden door vakgarage" }, { label: "Zelf/anders", value: "Zelf of anders onderhouden" }, { label: "Onbekend", value: "Onderhoudshistorie onbekend" }]} onChange={(value) => setCondition({ ...condition, maintenanceDescription: value })} />
               <TextField label="Toelichting (optioneel)" id="maintenance" value={condition.maintenanceNotes} placeholder="Bijvoorbeeld: laatste beurt uitgevoerd in mei" onChange={(value) => setCondition({ ...condition, maintenanceNotes: value })} />
