@@ -5,7 +5,6 @@ import { PublicPage } from "@/components/public/public-page";
 export const metadata: Metadata = { title: "Veelgestelde vragen | Thijs koopt uw auto", description: "Antwoorden over auto aanmelden, voertuiggegevens, foto’s en biedingen." };
 
 const questions = [
-  ["Moet ik een account maken of mijn e-mailadres bevestigen?", "Nee. Als particulier meld je je auto zonder account aan. Je hoeft je e-mailadres niet te bevestigen. Je krijgt een ontvangstbevestiging op het ingevulde e-mailadres. Controleer daarom of het adres klopt."],
   ["Hoe meld ik mijn auto aan?", "Vul je kenteken in, controleer de voertuiggegevens en vertel over de staat van je auto. Voeg duidelijke foto’s en je contactgegevens toe. Controleer alles nog één keer voordat je de aanvraag verstuurt."],
   ["Wat gebeurt er na mijn aanvraag?", "Je ziet een bedankmelding en ontvangt een bevestigingsmail met je kenteken en aanvraaggegevens. Thijs controleert je aanmelding voordat de auto aan goedgekeurde garages wordt aangeboden. Als er informatie ontbreekt, nemen we contact met je op."],
   ["Ik heb geen bevestigingsmail ontvangen. Wat nu?", "Controleer je spammap. Een e-mailstoring betekent niet dat je aanvraag verloren is. Neem bij twijfel contact op met Thijs en vermeld je kenteken. Meld je auto niet meteen opnieuw aan."],
