@@ -11,23 +11,16 @@ export async function GET(request: Request) {
   const next = getSafeInternalPath(requestedNext, "/dealer");
   const appUrl = getAppUrl();
 
+  const targetPath = new URL(next, appUrl).pathname;
+  if (targetPath === "/mijn-aanvraag" || targetPath.startsWith("/mijn-aanvraag/")) {
+    return NextResponse.redirect(new URL("/contact", appUrl));
+  }
+
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
       const target = new URL(next, appUrl);
-      if (target.pathname === "/mijn-aanvraag/activeren") {
-        const reference = target.searchParams.get("referentie");
-        if (!reference || !/^[0-9a-f]{24}$/.test(reference)) {
-          return NextResponse.redirect(new URL("/mijn-aanvraag?fout=ongeldige-link", appUrl));
-        }
-        const { error: claimError } = await supabase.rpc("claim_seller_application", {
-          p_reference: reference,
-        });
-        return NextResponse.redirect(
-          new URL(claimError ? "/mijn-aanvraag?fout=koppelen" : "/mijn-aanvraag?geverifieerd=1", appUrl),
-        );
-      }
       return NextResponse.redirect(target);
     }
   }
