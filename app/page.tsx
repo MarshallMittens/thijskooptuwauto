@@ -30,12 +30,14 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-[#111111]">
       <SiteHeader inverse />
-      <section className="relative isolate overflow-hidden bg-[#111111] text-white">
-        <video autoPlay muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1} className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[64%_center] motion-reduce:hidden">
-          <source src="/mercedes-homepage-loop-v3-10s.mp4" type="video/mp4" />
-        </video>
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(4,13,28,.98)_0%,rgba(4,13,28,.90)_42%,rgba(4,13,28,.25)_100%)]" />
-        <div className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-20 lg:px-10 lg:py-28">
+      <section className="relative isolate overflow-hidden bg-[#040d1c] text-white">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 aspect-video overflow-hidden lg:inset-0 lg:aspect-auto" aria-hidden="true">
+          <video autoPlay muted loop playsInline preload="auto" tabIndex={-1} className="h-full w-full object-cover object-right lg:object-contain motion-reduce:hidden">
+            <source src="/mercedes-homepage-loop-v3-10s.mp4" type="video/mp4" />
+          </video>
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#040d1c_0%,rgba(4,13,28,.2)_28%,transparent_60%)] lg:bg-[linear-gradient(90deg,#040d1c_0%,rgba(4,13,28,.96)_25%,rgba(4,13,28,.72)_43%,rgba(4,13,28,.12)_68%,rgba(4,13,28,.04)_100%)]" />
+        </div>
+        <div className="mx-auto max-w-[1240px] px-5 pt-12 pb-[53vw] sm:px-8 sm:pt-20 lg:px-10 lg:py-28">
           <div className="max-w-[660px]">
             <h1 className="mt-6 text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em]">Benieuwd wat uw auto oplevert?</h1>
             <p className="mt-5 max-w-[580px] text-base leading-7 text-white/75 sm:mt-7 sm:text-lg sm:leading-8">Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs.</p>
