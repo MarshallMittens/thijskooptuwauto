@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  ["1", "Meld je auto online aan", "Je vult het kenteken, de voertuiggegevens, kilometerstand, staat van de auto en je contactgegevens in. Met duidelijke foto’s laat je ook eventuele schade zien. Je hebt hiervoor geen account nodig."],
+  ["1", "Meld je auto online aan", "Je vult het kenteken, de voertuiggegevens, kilometerstand, staat van de auto en je contactgegevens in. Met duidelijke foto’s laat je ook eventuele schade zien."],
   ["2", "Wij controleren je autoaanmelding", "We controleren of de gegevens en foto’s compleet en bruikbaar zijn. We nemen contact met je op als er informatie ontbreekt. Ook controleren we foto’s op zichtbare persoonsgegevens voordat dealers ze kunnen bekijken."],
   ["3", "Wij publiceren je auto gecontroleerd", "Is je aanvraag geschikt voor een biedronde, dan publiceren we een gecontroleerde versie voor goedgekeurde autobedrijven. Dealers zien geen naam, telefoonnummer, e-mailadres of exact adres van jou."],
   ["4", "Garages bieden 24 uur", "Goedgekeurde garages kunnen precies 24 uur bieden. Zij zien dezelfde biedbedragen, zonder elkaars bedrijfsnaam, en kunnen het hoogste bod met minimaal de ingestelde biedstap verhogen."],
