@@ -57,7 +57,7 @@ function htmlResponse(appUrl: string, title: string, content: string, status = 2
 }
 
 function invalidLink(appUrl: string, status = 400, temporary = false) {
-  return htmlResponse(appUrl, temporary ? "Probeer het later opnieuw" : "Vraag een nieuwe link aan", `<p style="line-height:1.7">${temporary ? "De beveiligde link kon tijdelijk niet worden verwerkt. Probeer het later opnieuw." : "Deze link is ongeldig, verlopen of al gebruikt. Vraag een nieuwe link aan om verder te gaan."}</p><p style="line-height:1.8"><a href="${escapeHtml(appUrl)}/wachtwoord-vergeten" style="color:#a64b00">Nieuwe herstellink aanvragen</a><br><a href="${escapeHtml(appUrl)}/mijn-aanvraag" style="color:#a64b00">Mijn autoaanvraag openen</a><br><a href="${escapeHtml(appUrl)}/inloggen" style="color:#a64b00">Naar inloggen</a></p>`, status);
+  return htmlResponse(appUrl, temporary ? "Probeer het later opnieuw" : "Vraag een nieuwe link aan", `<p style="line-height:1.7">${temporary ? "De beveiligde link kon tijdelijk niet worden verwerkt. Probeer het later opnieuw." : "Deze link is ongeldig, verlopen of al gebruikt. Vraag een nieuwe link aan om verder te gaan."}</p><p style="line-height:1.8"><a href="${escapeHtml(appUrl)}/wachtwoord-vergeten" style="color:#a64b00">Nieuwe herstellink aanvragen</a><br><a href="${escapeHtml(appUrl)}/contact" style="color:#a64b00">Contact met Thijs</a><br><a href="${escapeHtml(appUrl)}/inloggen" style="color:#a64b00">Naar inloggen</a></p>`, status);
 }
 
 function browserConfirmationRequired(appUrl: string) {
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
   if (url.origin !== appUrl || !parsed.success) return invalidLink(appUrl);
   const destination = resolveEmailConfirmationDestination(parsed.data.type, parsed.data.redirect_to, appUrl);
   if (!destination) return invalidLink(appUrl);
-  const label = parsed.data.type === "recovery" ? "Nieuw wachtwoord kiezen" : destination.startsWith("/mijn-aanvraag/") ? "Mijn aanvraag openen" : "E-mailadres bevestigen";
+  const label = parsed.data.type === "recovery" ? "Nieuw wachtwoord kiezen" : "E-mailadres bevestigen";
   const nonce = readConfirmationNonce(request, appUrl) ?? randomBytes(32).toString("hex");
   const inputs = Object.entries({ ...parsed.data, challenge: formChallenge(nonce, parsed.data) }).filter(([, value]) => value !== null).map(([name, value]) => `<input type="hidden" name="${name}" value="${escapeHtml(value ?? "")}">`).join("");
   // Opening or scanning an email link must not consume its one-time token.
@@ -99,10 +99,6 @@ export async function POST(request: Request) {
     const { data, error } = await supabase.auth.verifyOtp({ token_hash: parsed.data.token_hash, type: parsed.data.type });
     if (error || !data.session) return invalidLink(appUrl);
     const target = new URL(destination, appUrl);
-    if (target.pathname === "/mijn-aanvraag/activeren") {
-      const { error: claimError } = await supabase.rpc("claim_seller_application", { p_reference: target.searchParams.get("referentie")! });
-      return NextResponse.redirect(new URL(claimError ? "/mijn-aanvraag?fout=koppelen" : "/mijn-aanvraag?geverifieerd=1", appUrl), { status: 303, headers: headers(appUrl) });
-    }
     return NextResponse.redirect(target, { status: 303, headers: headers(appUrl) });
   } catch {
     return invalidLink(appUrl, 503, true);
