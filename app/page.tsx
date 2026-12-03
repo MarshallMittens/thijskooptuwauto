@@ -31,16 +31,17 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-[#111111]">
       <SiteHeader inverse />
-      <section className="relative isolate overflow-hidden bg-[#f8f6f2] text-[#111111]">
+      <section className="relative isolate overflow-hidden bg-[#080b10] text-white">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-20 aspect-[4/3] overflow-hidden sm:aspect-[2/1] xl:inset-0 xl:aspect-auto" aria-hidden="true">
           <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 150vw, 100vw" className="object-cover object-right xl:object-center" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,#080b10_0%,rgba(8,11,16,.25)_32%,transparent_65%)] xl:bg-[linear-gradient(90deg,rgba(8,11,16,.98)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
         </div>
-        <div className="mx-auto max-w-[1240px] px-5 pt-12 pb-[calc(75vw+2rem)] sm:px-8 sm:pt-16 sm:pb-[calc(50vw+3rem)] xl:flex xl:min-h-[50vw] xl:items-center xl:px-10 xl:py-6">
-          <div className="max-w-[660px] xl:max-w-[540px] xl:rounded-[1.75rem] xl:bg-white/95 xl:p-6">
-            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] xl:text-[3.5rem]">Benieuwd wat uw auto oplevert?</h1>
-            <p className="mt-5 max-w-[580px] text-base leading-7 text-slate-600 sm:mt-7 sm:text-lg sm:leading-8 xl:mt-5 xl:text-base xl:leading-7">Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs.</p>
-            <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_12px_40px_rgba(0,0,0,.08)] sm:mt-10 xl:mt-6 xl:rounded-none xl:bg-transparent xl:p-0 xl:shadow-none"><LicensePlateStart /></div>
-            <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-slate-600 xl:mt-6">
+        <div className="mx-auto max-w-[1240px] px-5 pt-12 pb-[calc(75vw+2rem)] sm:px-8 sm:pt-16 sm:pb-[calc(50vw+3rem)] xl:flex xl:min-h-[50vw] xl:items-start xl:px-10 xl:pt-24 xl:pb-16">
+          <div className="max-w-[660px] xl:max-w-[560px]">
+            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:text-[4rem]">Benieuwd wat uw auto oplevert?</h1>
+            <p className="mt-5 max-w-[580px] text-base leading-7 text-white/80 sm:mt-7 sm:text-lg sm:leading-8">Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs.</p>
+            <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:mt-8"><LicensePlateStart /></div>
+            <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 xl:gap-x-5">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen gegarandeerde verkoop</li>
               <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#f7941e]" /> Gegevens afgeschermd</li>
