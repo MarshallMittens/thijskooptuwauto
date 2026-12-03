@@ -278,3 +278,9 @@ De weergegeven stand is de historische 4.292 plus de automatische verhogingen pl
 ## 3 december 2026 — vrijstaande illustratie aan het kentekenblok
 
 De eigenaar vraagt de aangeleverde Piet-illustratie uit te knippen en op het witte kentekenblok te plaatsen, met uitzondering van mobiel. De transparante lokale WebP steekt aan de rechterrand naar buiten; een absolute positie voorkomt verschuiving van titel, formulier of vervolgcontent. Het detail gebruikt dezelfde desktopgrens van 1280 pixels als de hero, zodat het op kleinere schermen geen extra ruimte inneemt. Lege alttekst, aria-hidden en pointer-events-none houden het uitsluitend decoratief en laten alle formulierbediening vrij.
+
+## 3 december 2026 — kentekenkaart over de fotorand
+
+Na verduidelijking van de feedback geeft de eigenaar opdracht de besproken overlap toe te passen: een iets grotere witte titel vlak boven een groter kentekenblok, waarbij het formulier de onderrand van de foto doorbreekt. Vanaf 1280 pixels deelt de titel een gridrij met de foto; de kaart staat in de volgende rij met 96 pixels negatieve bovenmarge en de voordelen volgen op wit. De titel eindigt 24 pixels boven de kaart. Dit vervangt voor desktop de eerdere positie op hoofdhoogte met 17vw bovenruimte; de foto houdt zijn bestaande minimumhoogte van 44vw en bovenverankering.
+
+De kaart blijft in de normale documentstroom. Er is één kentekenformulier en één set veld-ID's; foutmeldingen kunnen vervolgcontent omlaag duwen. De Piet blijft aan de kaart gekoppeld en alleen op desktop zichtbaar. De mobiele en tabletindeling, formulierlogica en inhoud veranderen niet.

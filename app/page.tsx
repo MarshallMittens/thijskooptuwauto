@@ -31,15 +31,15 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-[#111111]">
       <SiteHeader inverse />
-      <section className="relative isolate overflow-hidden bg-[#080b10] text-white">
-        <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
+      <section className="relative isolate overflow-hidden bg-[#080b10] text-white xl:grid xl:grid-cols-[minmax(40px,1fr)_minmax(0,1160px)_minmax(40px,1fr)] xl:grid-rows-[minmax(44vw,auto)_auto_auto] xl:bg-white xl:pb-4">
+        <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden xl:relative xl:col-span-3 xl:col-start-1 xl:row-start-1" aria-hidden="true">
           <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 300vw, (max-width: 1279px) 160vw, 100vw" className="object-cover object-[70%_center] sm:object-right xl:object-top" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,11,16,.78)_0%,rgba(8,11,16,.68)_38%,rgba(8,11,16,.5)_65%,rgba(8,11,16,.9)_100%)] xl:bg-[linear-gradient(90deg,rgba(8,11,16,.98)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
         </div>
-        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:flex xl:min-h-[44vw] xl:items-start xl:px-10 xl:pt-[17vw] xl:pb-6">
-          <div className="max-w-[660px] xl:max-w-[560px]">
-            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:text-[4rem]">Benieuwd wat uw auto oplevert?</h1>
-            <div className="relative mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:mt-8">
+        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:contents">
+          <div className="max-w-[660px] xl:contents">
+            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:col-start-2 xl:row-start-1 xl:w-full xl:max-w-[620px] xl:self-end xl:pb-[120px] xl:text-[4.5rem]">Benieuwd wat uw auto oplevert?</h1>
+            <div className="relative mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:col-start-2 xl:row-start-2 xl:-mt-24 xl:w-full xl:max-w-[620px] xl:p-5 xl:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
               <LicensePlateStart />
               <Image
                 src="/seasonal-piet.webp"
@@ -52,7 +52,7 @@ export default function Home() {
                 className="pointer-events-none absolute left-[calc(100%-20px)] top-1/2 z-10 hidden h-auto w-40 -translate-y-1/2 select-none xl:block"
               />
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 xl:gap-x-5">
+            <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 xl:col-start-2 xl:row-start-3 xl:mt-6 xl:w-full xl:max-w-[620px] xl:gap-x-5 xl:text-slate-600">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen gegarandeerde verkoop</li>
               <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#f7941e]" /> Gegevens afgeschermd</li>

@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Kentekenblok over de onderrand van de header — 3 december 2026
+
+- Op desktop blijft de grote witte titel op de foto staan en eindigt deze 24 pixels boven het vergrote kentekenblok. De titel is 72 pixels en de kaart is maximaal 620 pixels breed, met iets meer binnenruimte.
+- Het witte formulier overlapt de onderste fotorand met 96 pixels. De kaart loopt verder op de witte achtergrond; de voordelen staan daar direct onder. De foto houdt 44vw als minimumhoogte zodat Thijs en de auto zichtbaar blijven.
+- Eén desktopgrid houdt de kaart en de voordelen in de normale paginastroom, ook wanneer een foutmelding meer ruimte vraagt. Het Pietje blijft aan de rechterrand hangen. De bestaande weergave op mobiel en tablet blijft behouden.
+
 ## Sinterklaasdetail bij het kentekenblok — 3 december 2026
 
 - De aangeleverde illustratie is vrijstaand gemaakt en als compacte transparante WebP aan de rechterrand van het witte kentekenblok geplaatst. De handen overlappen de rand, terwijl het formulier en de kop hun bestaande positie en afmetingen houden.
