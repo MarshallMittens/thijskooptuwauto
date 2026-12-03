@@ -45,7 +45,7 @@ export function LicensePlateStart() {
           <span className="license-plate-submit-icon flex size-8 shrink-0 items-center justify-center" aria-hidden="true"><ArrowRight className="size-4" /></span>
         </button>
       </div>
-      <p id="plate-message" className={`mt-2.5 px-1 text-sm ${error ? "font-semibold text-red-700" : "text-slate-500"}`} role={error ? "alert" : undefined}>{error || "Je zit nergens aan vast. We gebruiken het kenteken om beschikbare voertuiggegevens op te halen."}</p>
+      <p id="plate-message" className={`mt-2.5 px-1 text-sm ${error ? "font-semibold text-red-700" : "text-slate-500"}`} role={error ? "alert" : undefined}>{error || "Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs."}</p>
     </form>
   );
 }

@@ -39,7 +39,6 @@ export default function Home() {
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:flex xl:min-h-[50vw] xl:items-start xl:px-10 xl:pt-24 xl:pb-16">
           <div className="max-w-[660px] xl:max-w-[560px]">
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:text-[4rem]">Benieuwd wat uw auto oplevert?</h1>
-            <p className="mt-5 max-w-[580px] text-base leading-7 text-white/80 sm:mt-7 sm:text-lg sm:leading-8">Vul uw kenteken in, ontvang bij interesse een vrijblijvend bod en verkoop uw auto eenvoudig tegen een mooie prijs.</p>
             <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:mt-8"><LicensePlateStart /></div>
             <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 xl:gap-x-5">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
