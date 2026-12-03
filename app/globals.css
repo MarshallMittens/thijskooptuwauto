@@ -97,7 +97,7 @@ input {
   font-size: 0.95rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
 .license-plate-submit:hover {
@@ -114,11 +114,115 @@ input {
   border-radius: 0.35rem;
   background: #f7941e;
   color: #111111;
-  transition: transform 160ms ease;
 }
 
-.license-plate-submit:hover .license-plate-submit-icon {
-  transform: translateX(2px);
+.license-plate-submit-icon > svg,
+.public-action-icon {
+  transition: transform 180ms ease;
+}
+
+/* Opt-in public-site feedback: no movement on portal tables or form choices. */
+.public-nav-link {
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.public-nav-label {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+.public-nav-label::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.public-nav-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #f7941e;
+  outline-offset: 4px;
+}
+
+.public-nav-link:focus-visible .public-nav-label::after {
+  transform: scaleX(1);
+}
+
+.public-interactive {
+  transition:
+    transform 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.public-card {
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.public-interactive:focus-visible .public-action-icon,
+.license-plate-submit:focus-visible .license-plate-submit-icon > svg {
+  transform: translateX(3px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .public-nav-link:hover .public-nav-label::after {
+    transform: scaleX(1);
+  }
+
+  .public-interactive:not(:disabled):hover,
+  .license-plate-submit:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+
+  .public-interactive:hover .public-action-icon,
+  .license-plate-submit:hover .license-plate-submit-icon > svg {
+    transform: translateX(3px);
+  }
+
+  .public-card:hover {
+    border-color: rgba(247, 148, 30, 0.32);
+    box-shadow: 0 12px 28px rgba(7, 19, 39, 0.08);
+    transform: translateY(-3px);
+  }
+}
+
+.public-interactive:not(:disabled):active,
+.license-plate-submit:not(:disabled):active {
+  transform: translateY(0) scale(0.99);
+}
+
+.public-mobile-menu[open] > div {
+  transform-origin: top right;
+  animation: public-menu-enter 180ms ease-out;
+}
+
+@keyframes public-menu-enter {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-interactive,
+  .public-card,
+  .public-action-icon,
+  .license-plate-submit,
+  .license-plate-submit-icon > svg {
+    transform: none !important;
+  }
+
+  .public-mobile-menu[open] > div {
+    animation: none;
+  }
 }
 
 ::selection {

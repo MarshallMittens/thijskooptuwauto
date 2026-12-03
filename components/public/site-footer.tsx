@@ -19,16 +19,16 @@ export function SiteFooter() {
           <div className="mt-6">
             <p className="font-bold text-white">Volg Thijskooptuwauto</p>
             <div className="mt-3 flex flex-wrap gap-3">
-              <a href="https://www.facebook.com/thijskooptuwauto.nl" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Facebook">
+              <a href="https://www.facebook.com/thijskooptuwauto.nl" target="_blank" rel="noreferrer" className="public-interactive inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Facebook">
                 <FacebookIcon className="size-5" /> Facebook
               </a>
-              <a href="https://www.instagram.com/thijskooptuwauto/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Instagram">
+              <a href="https://www.instagram.com/thijskooptuwauto/" target="_blank" rel="noopener noreferrer" className="public-interactive inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Instagram">
                 <InstagramIcon className="size-5" /> Instagram
               </a>
             </div>
           </div>
         </div>
-        <nav className="flex flex-wrap gap-4 sm:justify-end" aria-label="Voettekst"><Link href="/privacy-en-voorwaarden" className="hover:text-[#f7941e]">Privacy en voorwaarden</Link><Link href="/inloggen" className="hover:text-[#f7941e]">Dealerinlog</Link></nav>
+        <nav className="flex flex-wrap gap-4 sm:justify-end" aria-label="Voettekst"><Link href="/privacy-en-voorwaarden" className="public-nav-link hover:text-[#f7941e]"><span className="public-nav-label">Privacy en voorwaarden</span></Link><Link href="/inloggen" className="public-nav-link hover:text-[#f7941e]"><span className="public-nav-label">Dealerinlog</span></Link></nav>
         <p className="sm:col-span-2">© {new Date().getFullYear()} Thijs koopt uw auto</p>
         <p className="sm:col-span-2 text-xs text-white/50">Kentekenlettertype: <a href="https://lefly.vepar.nl/" className="underline hover:text-[#f7941e]">LeFly Kenteken</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" className="underline hover:text-[#f7941e]">CC BY-SA 3.0</a>. <a href="https://www.rdw.nl/over-rdw/over-deze-site" className="underline hover:text-[#f7941e]">RDW.nl gebruikt dit font</a> voor digitale kentekenweergave; het blijft een interpretatie en geen officieel letterbestand voor fysieke kentekenplaten.</p>
       </div>

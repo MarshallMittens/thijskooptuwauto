@@ -39,16 +39,16 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
             <Image src="/tkua-logo.png" alt="" width={220} height={222} priority className="h-12 w-auto sm:h-14 xl:h-20" />
           </Link>
           <nav aria-label="Hoofdnavigatie" className="hidden min-w-0 flex-wrap items-center justify-end gap-x-5 text-sm font-semibold text-white/85 xl:flex">
-            {links.map(([label, href]) => <Link key={href} href={href} className="inline-flex min-h-11 items-center transition-colors hover:text-[#f7941e]">{label}</Link>)}
+            {links.map(([label, href]) => <Link key={href} href={href} className="public-nav-link inline-flex min-h-11 items-center hover:text-[#f7941e]"><span className="public-nav-label">{label}</span></Link>)}
           </nav>
           <div className="ml-auto flex min-w-0 items-center justify-end gap-2 xl:ml-0">
-            <Link href="/inloggen?returnTo=%2Fdealer" className="hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-3 py-2.5 text-sm font-bold text-white transition-colors hover:border-[#f7941e] hover:text-[#ffb45a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7941e] xl:inline-flex" aria-label="Voor bedrijven: inloggen">
+            <Link href="/inloggen?returnTo=%2Fdealer" className="public-interactive hidden min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 px-3 py-2.5 text-sm font-bold text-white hover:border-[#f7941e] hover:text-[#ffb45a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f7941e] xl:inline-flex" aria-label="Voor bedrijven: inloggen">
               <span>Inloggen dealer</span>
             </Link>
-            <Link href="/auto-aanmelden" className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-[#f7941e] px-3 py-2.5 text-sm font-black text-[#090909] transition-colors hover:bg-[#ffad45] sm:px-5">Meld je auto aan</Link>
+            <Link href="/auto-aanmelden" className="public-interactive inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full bg-[#f7941e] px-3 py-2.5 text-sm font-black text-[#090909] hover:bg-[#ffad45] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e] sm:px-5">Meld je auto aan</Link>
           </div>
-          <MobileMenu label="Hoofdmenu" iconOnly className="xl:hidden">
-            <nav aria-label="Mobiele hoofdnavigatie" className="grid gap-1">{links.map(([label, href]) => <Link key={href} href={href} className="flex min-h-11 items-center rounded-xl px-3 py-2 font-bold hover:bg-orange-50">{label}</Link>)}<Link href="/inloggen?returnTo=%2Fdealer" aria-label="Voor bedrijven: inloggen" className="mt-2 flex min-h-11 items-center rounded-xl border border-orange-200 px-3 py-2 font-bold text-[#a64b00]">Inloggen dealer</Link></nav>
+          <MobileMenu label="Hoofdmenu" iconOnly className="public-mobile-menu xl:hidden">
+            <nav aria-label="Mobiele hoofdnavigatie" className="grid gap-1">{links.map(([label, href]) => <Link key={href} href={href} className="public-nav-link flex min-h-11 items-center rounded-xl px-3 py-2 font-bold hover:bg-orange-50"><span className="public-nav-label">{label}</span></Link>)}<Link href="/inloggen?returnTo=%2Fdealer" aria-label="Voor bedrijven: inloggen" className="public-interactive mt-2 flex min-h-11 items-center rounded-xl border border-orange-200 px-3 py-2 font-bold text-[#a64b00]">Inloggen dealer</Link></nav>
           </MobileMenu>
         </div>
       </header>
