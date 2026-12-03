@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Compacte header bij de eerste paginalaad — 3 december 2026
+
+- De desktopfoto wordt boven en onder bijgesneden en de titel met het kentekenblok schuift mee omhoog. De fotohoogte houdt nu rekening met zowel schermbreedte als beschikbare schermhoogte, met ruimte voor navigatie en de kaart onder de fotorand.
+- Op brede, lage schermen schaalt de foto smaller en staat deze rechts tegen een donkere achtergrond. Daardoor blijven Thijs en de auto volledig binnen de uitsnede; de bestaande foto wordt niet vervormd. Het donkere verloop beweegt met de foto mee, zonder zichtbare rand.
+- De titel schaalt binnen 52–72 pixels met de schermhoogte. De kaart blijft 620 pixels breed en overlapt de fotorand met 96 pixels. Mobiel en tablet behouden hun bestaande indeling.
+
 ## Kentekenblok over de onderrand van de header — 3 december 2026
 
 - Op desktop blijft de grote witte titel op de foto staan en eindigt deze 24 pixels boven het vergrote kentekenblok. De titel is 72 pixels en de kaart is maximaal 620 pixels breed, met iets meer binnenruimte.

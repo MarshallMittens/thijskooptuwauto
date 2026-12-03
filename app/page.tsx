@@ -31,14 +31,16 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-[#111111]">
       <SiteHeader inverse />
-      <section className="relative isolate overflow-hidden bg-[#080b10] text-white xl:grid xl:grid-cols-[minmax(40px,1fr)_minmax(0,1160px)_minmax(40px,1fr)] xl:grid-rows-[minmax(44vw,auto)_auto_auto] xl:bg-white xl:pb-4">
-        <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden xl:relative xl:col-span-3 xl:col-start-1 xl:row-start-1" aria-hidden="true">
-          <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 300vw, (max-width: 1279px) 160vw, 100vw" className="object-cover object-[70%_center] sm:object-right xl:object-top" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,11,16,.78)_0%,rgba(8,11,16,.68)_38%,rgba(8,11,16,.5)_65%,rgba(8,11,16,.9)_100%)] xl:bg-[linear-gradient(90deg,rgba(8,11,16,.98)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
+      <section className="relative isolate overflow-hidden bg-[#080b10] text-white xl:grid xl:grid-cols-[minmax(40px,1fr)_minmax(0,1160px)_minmax(40px,1fr)] xl:grid-rows-[minmax(var(--hero-photo-height),auto)_auto_auto] xl:bg-white xl:pb-4 xl:[--hero-photo-height:clamp(18rem,min(36vw,calc(100svh-20rem)),42.5rem)]">
+        <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden xl:relative xl:col-span-3 xl:col-start-1 xl:row-start-1 xl:bg-[#080b10]" aria-hidden="true">
+          <div className="absolute inset-0 xl:left-auto xl:w-[min(100%,calc(var(--hero-photo-height)*2.9))]">
+            <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 300vw, (max-width: 1279px) 160vw, 100vw" className="object-cover object-[70%_center] sm:object-right xl:object-[right_90%]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,11,16,.78)_0%,rgba(8,11,16,.68)_38%,rgba(8,11,16,.5)_65%,rgba(8,11,16,.9)_100%)] xl:bg-[linear-gradient(90deg,rgba(8,11,16,1)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
+          </div>
         </div>
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:contents">
           <div className="max-w-[660px] xl:contents">
-            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:col-start-2 xl:row-start-1 xl:w-full xl:max-w-[620px] xl:self-end xl:pb-[120px] xl:text-[4.5rem]">Benieuwd wat uw auto oplevert?</h1>
+            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:col-start-2 xl:row-start-1 xl:w-full xl:max-w-[620px] xl:self-end xl:pb-[120px] xl:text-[clamp(3.25rem,8svh,4.5rem)]">Benieuwd wat uw auto oplevert?</h1>
             <div className="relative mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:col-start-2 xl:row-start-2 xl:-mt-24 xl:w-full xl:max-w-[620px] xl:p-5 xl:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
               <LicensePlateStart />
               <Image
