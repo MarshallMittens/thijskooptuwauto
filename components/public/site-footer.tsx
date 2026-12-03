@@ -22,9 +22,9 @@ export function SiteFooter() {
               <a href="https://www.facebook.com/thijskooptuwauto.nl" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Facebook">
                 <FacebookIcon className="size-5" /> Facebook
               </a>
-              <span className="inline-flex min-h-11 cursor-not-allowed items-center gap-2 rounded-xl border border-white/10 px-4 py-2 font-semibold text-white/45" aria-label="Instagram-link nog instellen" title="Instagram-link nog instellen">
-                <InstagramIcon className="size-5" /> Instagram <span className="text-xs font-normal">(link volgt)</span>
-              </span>
+              <a href="https://www.instagram.com/thijskooptuwauto/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 px-4 py-2 font-semibold text-white transition hover:border-[#f7941e] hover:bg-[#f7941e] hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f7941e]" aria-label="Volg Thijskooptuwauto op Instagram">
+                <InstagramIcon className="size-5" /> Instagram
+              </a>
             </div>
           </div>
         </div>
