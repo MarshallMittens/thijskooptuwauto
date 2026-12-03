@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Headertitel en verkoopteller — 3 december 2026
+
+- De titel en het kentekenblok beginnen op desktop ongeveer ter hoogte van Thijs zijn hoofd. De bovenruimte volgt de beeldschaal met 17vw; de ingekorte header houdt 44vw als minimum en groeit alleen als de inhoud op een smaller scherm meer ruimte nodig heeft.
+- Op nieuw verzoek van de eigenaar verhoogt de teller iedere drie kalenderdagen met één tot drie, naast geregistreerde verkopen sinds de historische startstand van 4.292. De planning begint op 3 december 2026 om 00:00 in Europe/Amsterdam; de eerste verhoging is op 6 december om 00:00.
+- De vaste gedeelde reeks voorkomt extra groei door verversen of opnieuw publiceren. Een bezoek na meerdere perioden haalt alle verstreken verhogingen in. Bij een tijdelijke storing blijft een geopende pagina de laatst bekende echte verkoopstand gebruiken en rekent alleen de tijdgebonden verhoging door.
+
 ## Google Tag Manager op alle pagina's — 3 december 2026
 
 - [x] De door de eigenaar aangeleverde container `GTM-M92M58DD` staat in de gedeelde rootlayout, met initialisatie van `dataLayer` en `gtag` voordat het externe script asynchroon wordt geladen.
@@ -444,7 +450,7 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 
 - Interne winnaaroverdracht: afzonderlijk outboxrecord met gecontroleerde actuele winnaar en contactgegevens voor het geautoriseerde zakelijke info-adres. Hosted ontvangerconfiguratie en daadwerkelijke mailbezorging afzonderlijk controleren.
 
-- Homepage: 15 jaar ervaring en mechanische verkoopteller met historische door de eigenaar opgegeven startstand 4.292, wekelijkse werkelijke verkoopmarkeringen, afgeschermd aggregaat, verminderde beweging en tests. Geen gefingeerde groei; historische startstand en ervaringsclaim nog door de eigenaar administratief te onderbouwen. Urenregistratie gestart in `docs/URENREGISTRATIE.csv`.
+- Homepage: 15 jaar ervaring en mechanische verkoopteller met historische door de eigenaar opgegeven startstand 4.292, afgeschermd verkoopaggregaat, verminderde beweging en tests. Op 3 december is de oorspronkelijke wekelijkse telling vervangen door de hierboven beschreven drie-daagse ophoging op verzoek van de eigenaar. De automatische weergaveverhoging verandert geen echte verkoopregistraties. Urenregistratie staat in `docs/URENREGISTRATIE.csv`.
 
 - Mobiele header: taalkeuze in een eigen kolom, binnen viewport begrensd taalmenu, horizontale native USP-scroll met automatische beweging en pauze. Desktop statisch; bij verminderde beweging alleen handmatig scrollen. Browserproeven voor 320–1440 px toegevoegd.
 

@@ -266,3 +266,11 @@ Verwijder de volgende-knop en mobiele verticale scheidingslijn naast de taalkeuz
 ## 3 december 2026 — Google Tag Manager centraal laden
 
 Gebruik de door de eigenaar opgegeven URL en container `GTM-M92M58DD` via `next/script` in `app/layout.tsx`. De kleine inline-initialisatie draait vóór interactie, waarna de externe tagmanager na de eerste paginahydratatie asynchroon laadt. Daarmee geldt dezelfde integratie voor alle normale Next-pagina's en blijft de container één keer aanwezig tijdens clientnavigatie. Er wordt geen tweede, los GA4-script of eigen pageview-event toegevoegd; de gepubliceerde GTM-configuratie bepaalt welke tags en gebeurtenissen actief zijn. De afzonderlijke beveiligde HTML-respons voor auth-bevestigingen blijft buiten deze layout.
+
+## 3 december 2026 — titel op hoofdhoogte en teller per drie dagen
+
+De eigenaar vraagt na het inkorten van de foto om de titel ongeveer op Thijs zijn hoofdhoogte te laten beginnen. De desktop-bovenruimte is daarom 17vw en de onderruimte 24px; de foto blijft bovenaan verankerd. Het blok blijft in de normale documentstroom zodat formulier en voordelen op smallere desktops niet worden afgeknipt.
+
+Het nieuwe expliciete verzoek vervangt de wekelijkse tellerkeuze van 1 december: vanaf 3 december 2026 om 00:00 Nederlandse tijd geldt ieder derde lokale middernacht een verhoging van één tot drie. De gedeelde reeks 1, 3, 2, 2, 1, 3 herhaalt zich; alle verstreken perioden worden berekend vanaf dezelfde vaste startdatum. Browserverversingen, sessies en deployments maken geen nieuwe verhoging. De eerste stap is 6 december 2026 om 00:00 Europe/Amsterdam. Zomer- en wintertijd volgen de lokale kalenderdatum.
+
+De weergegeven stand is de historische 4.292 plus de automatische verhogingen plus daadwerkelijk geregistreerde verkopen sinds de oorspronkelijke peildatum, tot en met de laatste rapportagegrens. Het automatische deel is een presentatiekeuze van de eigenaar en vormt geen registratie van een specifieke verkoop. Het gaat niet de database in. Bij API-uitval kan de browser het tijdgebonden deel bijwerken op basis van het laatst ontvangen echte aggregaat, zonder dat deel dubbel op te tellen. De bestaande vijftienminutenverversing en herladen bij terugkeer naar de tab blijven in gebruik.

@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { odometerDigits, odometerWheelDigits } from "@/lib/public/odometer";
 import { BadgeCheck } from "lucide-react";
-import { formatSalesSnapshotDate, initialSalesSnapshot, isSalesSnapshot } from "@/lib/public/sales-counter";
+import { advanceSalesSnapshot, formatSalesSnapshotDate, initialSalesSnapshot, isSalesSnapshot } from "@/lib/public/sales-counter";
 
 type CounterState = { snapshot: typeof initialSalesSnapshot; previous: number };
 
@@ -44,6 +44,10 @@ export function SalesExperienceSection() {
   useEffect(() => {
     const controller = new AbortController();
     async function refresh() {
+      setCounter(current => {
+        const next = advanceSalesSnapshot(current.snapshot, Date.now());
+        return next === current.snapshot ? current : { snapshot: next, previous: current.snapshot.total };
+      });
       try {
         const response = await fetch("/api/public/sales-count", { signal: controller.signal });
         if (!response.ok) return;
@@ -55,7 +59,7 @@ export function SalesExperienceSection() {
           return { snapshot: data, previous: current.snapshot.total };
         });
       } catch {
-        // Keep the explicitly dated last known count if the service is down.
+        // Keep the last known real count; scheduled growth still advances above.
       }
     }
     void refresh();
