@@ -49,7 +49,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       <section className="grid items-center gap-7 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] sm:p-7 lg:gap-10" aria-labelledby="persoonlijk-bedankt">
         <Image src="/thijs-portret.webp" alt="Portret met duim omhoog" width={840} height={1120} sizes="(min-width: 640px) 360px, calc(100vw - 80px)" className="mx-auto h-auto w-full max-w-[360px] rounded-xl object-contain" />
         <div className="min-w-0">
-        <h2 id="persoonlijk-bedankt" className="mb-6 text-2xl font-black leading-tight tracking-[-0.035em] sm:text-3xl">Thijs wil u persoonlijk bedanken.</h2>
+        <h2 id="persoonlijk-bedankt" className="mb-6 text-2xl font-black leading-tight tracking-[-0.035em] sm:text-3xl">Thijs wilt u persoonlijk bedanken.</h2>
         <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Kenteken</p>
         <p className="mt-2 text-3xl font-black">{registration}</p>
         <p className="mt-5 leading-7 text-slate-600">
