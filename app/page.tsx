@@ -33,10 +33,10 @@ export default function Home() {
       <SiteHeader inverse />
       <section className="relative isolate overflow-hidden bg-[#080b10] text-white">
         <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
-          <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 300vw, (max-width: 1279px) 160vw, 100vw" className="object-cover object-[70%_center] sm:object-right xl:object-center" />
+          <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 300vw, (max-width: 1279px) 160vw, 100vw" className="object-cover object-[70%_center] sm:object-right xl:object-top" />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,11,16,.78)_0%,rgba(8,11,16,.68)_38%,rgba(8,11,16,.5)_65%,rgba(8,11,16,.9)_100%)] xl:bg-[linear-gradient(90deg,rgba(8,11,16,.98)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
         </div>
-        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:flex xl:min-h-[50vw] xl:items-start xl:px-10 xl:pt-24 xl:pb-16">
+        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:flex xl:min-h-[44vw] xl:items-start xl:px-10 xl:pt-24 xl:pb-16">
           <div className="max-w-[660px] xl:max-w-[560px]">
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:text-[4rem]">Benieuwd wat uw auto oplevert?</h1>
             <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:mt-8"><LicensePlateStart /></div>
