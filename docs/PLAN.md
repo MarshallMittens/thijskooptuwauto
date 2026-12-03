@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Google Tag Manager op alle pagina's — 3 december 2026
+
+- [x] De door de eigenaar aangeleverde container `GTM-M92M58DD` staat in de gedeelde rootlayout, met initialisatie van `dataLayer` en `gtag` voordat het externe script asynchroon wordt geladen.
+- [x] Next.js beheert het script centraal en voorkomt dubbel laden bij clientnavigatie. Er zijn geen extra formulier-, kenteken- of contactgegevens aan de datalaag toegevoegd.
+- De Google Analytics-tag, publicatie van de container, routewijzigingsmetingen en eventuele toestemmingsinstellingen worden in Google Tag Manager beheerd; het plaatsen van het script bewijst niet dat Analytics al gegevens ontvangt.
+
 ## Interne melding bij nieuwe aanvragen — 30 november 2026
 
 Iedere nieuwe ingediende aanvraag maakt in dezelfde transactie per ingeschakelde interne ontvanger één outboxbericht. De eigenaar heeft twee adressen aangewezen; configuratie staat buiten Git in een afgeschermde tabel. Geen backfill, geen melding bij gewone dossierupdates. De actieve vijfminutentaak verstuurt merk/model, kenteken, referentie en een beveiligde beheerlink, met afzonderlijke status, retry en provider-idempotentie per ontvanger. Geen klantcontactgegevens of openbare fotolinks in deze melding. Lint, TypeScript, 524 tests, build en 60 geïsoleerde SQL-controles slagen. Docker is niet actief; volledige Docker-ketentests zijn overgeslagen.

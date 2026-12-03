@@ -262,3 +262,7 @@ Op verzoek vervalt de zichtbare play-/pauzeknop. De volgende-knop en swipe blijv
 
 ## 1 december 2026 — mobiele USP-balk zonder zichtbare bediening
 Verwijder de volgende-knop en mobiele verticale scheidingslijn naast de taalkeuze volledig uit de gedeelde headerweergave. Eén USP wisselt automatisch om de vier seconden; swipe en pijltjestoetsen blijven mogelijk en stoppen autoplay bij handmatige navigatie. De taalkeuzepijl zelf blijft als bediening van het taalmenu bestaan. Desktop behoudt de bestaande vier voordelen en scheidingslijnen. De tellercijfers zijn op telefoons circa 40% groter en vetter zonder de rolgeometrie of werkelijke verkooptelling te veranderen.
+
+## 3 december 2026 — Google Tag Manager centraal laden
+
+Gebruik de door de eigenaar opgegeven URL en container `GTM-M92M58DD` via `next/script` in `app/layout.tsx`. De kleine inline-initialisatie draait vóór interactie, waarna de externe tagmanager na de eerste paginahydratatie asynchroon laadt. Daarmee geldt dezelfde integratie voor alle normale Next-pagina's en blijft de container één keer aanwezig tijdens clientnavigatie. Er wordt geen tweede, los GA4-script of eigen pageview-event toegevoegd; de gepubliceerde GTM-configuratie bepaalt welke tags en gebeurtenissen actief zijn. De afzonderlijke beveiligde HTML-respons voor auth-bevestigingen blijft buiten deze layout.

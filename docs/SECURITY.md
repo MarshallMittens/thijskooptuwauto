@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Google Tag Manager — 3 december 2026
+
+Op expliciet verzoek van de eigenaar laden normale websitepagina's de externe Google Tag Manager-container `GTM-M92M58DD`. De applicatie initialiseert alleen de aangeleverde datalaag en stuurt zelf geen formulierinhoud, kentekens, contactgegevens of sessietokens als aangepaste analyticsvelden. Welke gegevens Google-tags automatisch meten en welke toestemming daarvoor is ingesteld, hangt af van de extern beheerde containerconfiguratie; die is niet met deze broncodewijziging gecontroleerd. De bestaande auth-bevestigingsrespons behoudt zijn beperkte CSP en krijgt geen trackers. Bestaande beveiligingsheaders, autorisatie en databaserechten wijzigen niet.
+
 ## Afgeschermde interne aanvraagmeldingen — 30 november 2026
 
 De ontvangerconfiguratie heeft RLS zonder gebruikerspolicies en geen rechten voor anon/authenticated. Service_role krijgt alleen SELECT; configuratie vereist de database-eigenaar. De private triggerfunctie is niet rechtstreeks uitvoerbaar. De inhoudsloader controleert event, entiteit, aanvraag-ID, payload en de ontvangergebonden idempotentiesleutel. De aangewezen ontvanger moet vóór én na het lezen nog ingeschakeld zijn. HTML wordt ge-escapet, onderwerpregels blijven één regel en ruwe fouten worden niet meegestuurd. De beheerlink verleent geen rechten: bestaande sessie-/staffcontrole blijft gelden. SQL-tests weigeren lezen/configureren en rechtstreeks enqueueën door gewone gebruikers; dubbele finalisatie blijft eenmaal per ontvanger.
