@@ -39,7 +39,19 @@ export default function Home() {
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:flex xl:min-h-[44vw] xl:items-start xl:px-10 xl:pt-[17vw] xl:pb-6">
           <div className="max-w-[660px] xl:max-w-[560px]">
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:text-[4rem]">Benieuwd wat uw auto oplevert?</h1>
-            <div className="mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:mt-8"><LicensePlateStart /></div>
+            <div className="relative mt-7 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:mt-8">
+              <LicensePlateStart />
+              <Image
+                src="/seasonal-piet.webp"
+                width={640}
+                height={617}
+                sizes="160px"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                className="pointer-events-none absolute left-[calc(100%-20px)] top-1/2 z-10 hidden h-auto w-40 -translate-y-1/2 select-none xl:block"
+              />
+            </div>
             <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 xl:gap-x-5">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen gegarandeerde verkoop</li>

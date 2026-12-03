@@ -1,5 +1,10 @@
 # Bouwplan en voortgang
 
+## Sinterklaasdetail bij het kentekenblok — 3 december 2026
+
+- De aangeleverde illustratie is vrijstaand gemaakt en als compacte transparante WebP aan de rechterrand van het witte kentekenblok geplaatst. De handen overlappen de rand, terwijl het formulier en de kop hun bestaande positie en afmetingen houden.
+- Het detail verschijnt uitsluitend bij de desktopindeling vanaf 1280 pixels, is decoratief voor schermlezers en vangt geen muis- of aanraakinteracties af.
+
 ## Headertitel en verkoopteller — 3 december 2026
 
 - De titel en het kentekenblok beginnen op desktop ongeveer ter hoogte van Thijs zijn hoofd. De bovenruimte volgt de beeldschaal met 17vw; de ingekorte header houdt 44vw als minimum en groeit alleen als de inhoud op een smaller scherm meer ruimte nodig heeft.
