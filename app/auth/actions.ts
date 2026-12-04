@@ -17,6 +17,7 @@ import { createClient } from "@/lib/supabase/server";
 import { classifyPasswordUpdateError, type PasswordUpdateOperation } from "@/lib/auth/password-update-error";
 
 export type AuthActionState = { error?: string };
+export type DealerConfirmationState = { error?: string; message?: string };
 export type PasswordRecoveryState = { error?: string; message?: string; needsCode?: boolean; needsNewLink?: boolean; passwordChanged?: boolean; errorCode?: string; errorReference?: string };
 
 export async function signIn(
@@ -41,6 +42,26 @@ export async function signIn(
   redirect(getSignInRedirectPath(returnTo, context));
 }
 
+// Do not record addresses, credentials or provider messages.
+function logDealerConfirmationFailure(operation: "signup" | "resend", error: unknown) {
+  const details = error && typeof error === "object" ? error as { code?: unknown; status?: unknown } : {};
+  const knownCodes = new Set([
+    "unexpected_failure", "email_address_not_authorized", "email_address_invalid",
+    "over_email_send_rate_limit", "over_request_rate_limit", "validation_failed",
+    "weak_password", "signup_disabled", "email_provider_disabled", "captcha_failed",
+    "request_timeout", "user_not_found", "email_exists", "user_already_exists",
+  ]);
+  console.warn("auth.dealer_confirmation_failed", {
+    operation,
+    code: typeof details.code === "string" && knownCodes.has(details.code) ? details.code : "unknown",
+    status: typeof details.status === "number" && Number.isInteger(details.status) && details.status >= 100 && details.status <= 599 ? details.status : undefined,
+  });
+}
+
+function dealerConfirmationRedirect() {
+  return `${getAppUrl()}/auth/callback?next=/dealer/registreren`;
+}
+
 export async function signUpDealer(
   _previousState: AuthActionState,
   formData: FormData,
@@ -56,16 +77,49 @@ export async function signUpDealer(
 
   try {
     const supabase = await createClient();
-    const appUrl = getAppUrl();
     const { error } = await supabase.auth.signUp({
       ...parsed.data,
-      options: { emailRedirectTo: `${appUrl}/auth/callback?next=/dealer/registreren` },
+      options: { emailRedirectTo: dealerConfirmationRedirect() },
     });
-    if (error) return { error: authEmailFailureMessage(error, "registration") };
+    if (error) {
+      logDealerConfirmationFailure("signup", error);
+      return { error: authEmailFailureMessage(error, "registration") };
+    }
   } catch (error) {
+    logDealerConfirmationFailure("signup", error);
     return { error: authEmailFailureMessage(error, "registration") };
   }
   redirect("/registreren/bevestig-email");
+}
+
+// Supabase remains responsible for generating and verifying the one-time token.
+export async function resendDealerConfirmation(
+  _previousState: DealerConfirmationState,
+  formData: FormData,
+): Promise<DealerConfirmationState> {
+  const parsed = recoveryEmailSchema.safeParse({ email: formData.get("email") });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Controleer het e-mailadres." };
+
+  const neutralMessage = "Als er een nog niet bevestigd account bij dit e-mailadres hoort, is een nieuwe verificatiemail aangevraagd. Controleer je inbox en spammap. Gebruik de nieuwste link.";
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: parsed.data.email,
+      options: { emailRedirectTo: dealerConfirmationRedirect() },
+    });
+    if (error) {
+      if (["user_not_found", "email_exists", "user_already_exists", "email_already_confirmed"].includes(error.code ?? "")) {
+        return { message: neutralMessage };
+      }
+      logDealerConfirmationFailure("resend", error);
+      return { error: authEmailFailureMessage(error, "confirmation") };
+    }
+  } catch (error) {
+    logDealerConfirmationFailure("resend", error);
+    return { error: authEmailFailureMessage(error, "confirmation") };
+  }
+  return { message: neutralMessage };
 }
 
 export async function signOut() {

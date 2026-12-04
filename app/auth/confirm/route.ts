@@ -57,7 +57,7 @@ function htmlResponse(appUrl: string, title: string, content: string, status = 2
 }
 
 function invalidLink(appUrl: string, status = 400, temporary = false) {
-  return htmlResponse(appUrl, temporary ? "Probeer het later opnieuw" : "Vraag een nieuwe link aan", `<p style="line-height:1.7">${temporary ? "De beveiligde link kon tijdelijk niet worden verwerkt. Probeer het later opnieuw." : "Deze link is ongeldig, verlopen of al gebruikt. Vraag een nieuwe link aan om verder te gaan."}</p><p style="line-height:1.8"><a href="${escapeHtml(appUrl)}/wachtwoord-vergeten" style="color:#a64b00">Nieuwe herstellink aanvragen</a><br><a href="${escapeHtml(appUrl)}/contact" style="color:#a64b00">Contact met Thijs</a><br><a href="${escapeHtml(appUrl)}/inloggen" style="color:#a64b00">Naar inloggen</a></p>`, status);
+  return htmlResponse(appUrl, temporary ? "Probeer het later opnieuw" : "Vraag een nieuwe link aan", `<p style="line-height:1.7">${temporary ? "De beveiligde link kon tijdelijk niet worden verwerkt. Probeer het later opnieuw." : "Deze link is ongeldig, verlopen of al gebruikt. Vraag een nieuwe link aan om verder te gaan."}</p><p style="line-height:1.8"><a href="${escapeHtml(appUrl)}/registreren/bevestig-email" style="color:#a64b00">Nieuwe registratiebevestiging aanvragen</a><br><a href="${escapeHtml(appUrl)}/wachtwoord-vergeten" style="color:#a64b00">Nieuwe herstellink aanvragen</a><br><a href="${escapeHtml(appUrl)}/contact" style="color:#a64b00">Contact met Thijs</a><br><a href="${escapeHtml(appUrl)}/inloggen" style="color:#a64b00">Naar inloggen</a></p>`, status);
 }
 
 function browserConfirmationRequired(appUrl: string) {

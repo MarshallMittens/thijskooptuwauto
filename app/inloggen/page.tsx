@@ -27,6 +27,7 @@ export default async function SignInPage({
           <div className="mt-8"><CredentialsForm mode="sign-in" returnTo={returnTo} /></div>
         )}
         <p className="mt-5 text-sm"><Link href="/wachtwoord-vergeten" className="font-bold text-[#a64b00] underline-offset-4 hover:underline">Wachtwoord vergeten?</Link></p>
+        <p className="mt-3 text-sm"><Link href="/registreren/bevestig-email" className="font-bold text-[#a64b00] underline-offset-4 hover:underline">Geen bevestigingsmail ontvangen?</Link></p>
         <p className="mt-8 text-sm text-slate-600">
           Nog geen dealeraccount? <Link href="/registreren" className="font-bold text-[#a64b00] underline-offset-4 hover:underline">Registreer je bedrijf</Link>
         </p>

@@ -20,6 +20,7 @@ export default function RegisterPage() {
         ) : (
           <div className="mt-8"><CredentialsForm mode="sign-up" /></div>
         )}
+        <p className="mt-6 text-sm text-slate-600">Al geregistreerd, maar nog geen verificatiemail? <Link href="/registreren/bevestig-email" className="font-bold text-[#a64b00] hover:underline">Vraag een nieuwe bevestigingsmail aan.</Link></p>
       </section>
     </main>
   );
