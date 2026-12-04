@@ -1,10 +1,16 @@
 # Bouwplan en voortgang
 
+## Maskers en opkomst van het Pietje — 4 december 2026
+
+- De mobiele achterlaag wordt nu precies op de witte bovenrand gemaskeerd. Een aparte laag met alleen de handschoenen verschijnt op het einde vóór de kaart; er loopt geen rechte afsnijlijn meer door de vingertoppen of de kraag.
+- Op desktop komt het bestaande Pietje eenmaal van achter de rechterrand tevoorschijn, met dezelfde scheiding tussen achterlaag en handjes vóór de kaart. SVG-maskers volgen de handschoenen; de oorspronkelijke illustraties blijven intact.
+- Beide beeldlagen bewegen gelijk en starten nadat het beeld is geladen. De opkomst duurt 700 milliseconden; de handen verschijnen pas in het laatste deel. Bij verminderde beweging is de eindpositie direct zichtbaar. De mobiele vergroting van 15% blijft behouden.
+
 ## Pietje boven de mobiele kentekenkaart — 4 december 2026
 
 - Op verzoek is het mobiele Pietje 15% vergroot: het illustratievlak is nu 147,2 × 101,2 pixels. De bovenruimte is met dezelfde 13,2 pixels verhoogd, zodat 16 pixels afstand tot de titel en maximaal 8 pixels overlap met de kaart behouden blijven.
 - Een aparte, transparante mobiele illustratie toont hetzelfde Pietje rechtop met twee handen over een horizontale rand. De ingebouwde beeldgeneratie is gebruikt; de WebP is geoptimaliseerd tot 512 × 482 pixels met behoud van transparantie.
-- Onder 640 pixels komt het Pietje rechtsboven achter de witte kentekenkaart vandaan. De gereserveerde ruimte houdt de titel vrij; de handen steken maximaal 8 pixels over de rand en blijven boven het formulierlabel.
+- Onder 640 pixels komt het Pietje rechtsboven achter de witte kentekenkaart vandaan. De gereserveerde ruimte houdt de titel vrij; in de eindpositie steken de handen maximaal 8 pixels over de rand en blijven boven het formulierlabel.
 - Het figuurtje komt één keer rustig omhoog en blijft daarna stilstaan. Bij verminderde beweging is het direct zichtbaar. Het element is decoratief en onderschept geen tikken. Tablet en de bestaande zijwaartse desktopillustratie blijven behouden.
 
 ## Compacte header bij de eerste paginalaad — 3 december 2026

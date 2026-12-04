@@ -211,15 +211,114 @@ input {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* A single upward peek, clipped at the card edge so controls stay clear. */
-.seasonal-piet-mobile-art {
-  animation: seasonal-piet-peek 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+/* The body stays behind the real card edge; only masked hands cross it. */
+.seasonal-piet {
+  position: absolute;
+  z-index: 10;
+  width: var(--piet-width);
+  height: var(--piet-height);
+  pointer-events: none;
+  user-select: none;
 }
 
-@keyframes seasonal-piet-peek {
-  from { opacity: 0; transform: translateY(100%); }
-  25% { opacity: 1; }
-  to { opacity: 1; transform: translateY(0); }
+.seasonal-piet--mobile {
+  --piet-width: 147.2px;
+  --piet-height: 101.2px;
+  --piet-start: translateY(100%);
+  --piet-hands-mask: url("/seasonal-piet-mobile-hands-mask.svg");
+  right: 1rem;
+  bottom: calc(100% - 8px);
+}
+
+.seasonal-piet--desktop {
+  --piet-width: 10rem;
+  --piet-height: 9.640625rem;
+  --piet-start: translateX(-100%);
+  --piet-hands-mask: url("/seasonal-piet-hands-mask.svg");
+  top: 50%;
+  left: calc(100% - 20px);
+  transform: translateY(-50%);
+}
+
+.seasonal-piet-body-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.seasonal-piet--mobile .seasonal-piet-body-mask {
+  bottom: 8px;
+}
+
+.seasonal-piet--desktop .seasonal-piet-body-mask {
+  left: 20px;
+}
+
+.seasonal-piet-grip-mask {
+  position: absolute;
+  inset: 0;
+}
+
+/* No lower/left crop through the fingertips, and no doubled pixels outside the card. */
+.seasonal-piet--mobile .seasonal-piet-grip-mask {
+  clip-path: inset(calc(100% - 8px) -16px -16px -16px);
+}
+
+.seasonal-piet--desktop .seasonal-piet-grip-mask {
+  clip-path: inset(-16px calc(100% - 20px) -16px -16px);
+}
+
+.seasonal-piet-art {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--piet-width);
+  max-width: none;
+  height: var(--piet-height);
+  object-fit: contain;
+  object-position: center bottom;
+  transform: var(--piet-start);
+}
+
+.seasonal-piet--mobile .seasonal-piet-body-mask .seasonal-piet-art {
+  bottom: -8px;
+}
+
+.seasonal-piet--desktop .seasonal-piet-body-mask .seasonal-piet-art {
+  left: -20px;
+}
+
+.seasonal-piet-hands {
+  opacity: 0;
+  -webkit-mask-image: var(--piet-hands-mask);
+  mask-image: var(--piet-hands-mask);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center bottom;
+  mask-position: center bottom;
+  mask-mode: alpha;
+}
+
+.seasonal-piet[data-ready="true"] .seasonal-piet-art {
+  animation: seasonal-piet-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+}
+
+.seasonal-piet[data-ready="true"] .seasonal-piet-hands {
+  animation:
+    seasonal-piet-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both,
+    seasonal-piet-grip 700ms linear 160ms both;
+}
+
+@keyframes seasonal-piet-enter {
+  from { transform: var(--piet-start); }
+  to { transform: translate(0, 0); }
+}
+
+@keyframes seasonal-piet-grip {
+  0%, 72% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -231,9 +330,17 @@ input {
     transform: none !important;
   }
 
-  .public-mobile-menu[open] > div,
-  .seasonal-piet-mobile-art {
+  .public-mobile-menu[open] > div {
     animation: none;
+  }
+
+  .seasonal-piet .seasonal-piet-art {
+    animation: none !important;
+    transform: none;
+  }
+
+  .seasonal-piet .seasonal-piet-hands {
+    opacity: 1;
   }
 }
 

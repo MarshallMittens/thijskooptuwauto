@@ -6,6 +6,7 @@ import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, 
 import { LicensePlateStart } from "@/components/public/license-plate-start";
 import { CustomerReviews } from "@/components/public/customer-reviews";
 import { SalesExperienceSection } from "@/components/public/sales-experience-section";
+import { SeasonalPiet } from "@/components/public/seasonal-piet";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 
@@ -43,27 +44,8 @@ export default function Home() {
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:col-start-2 xl:row-start-1 xl:w-full xl:max-w-[620px] xl:self-end xl:pb-[120px] xl:text-[clamp(3.25rem,8svh,4.5rem)]">Benieuwd wat uw auto oplevert?</h1>
             <div className="relative mt-[109.2px] max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:col-start-2 xl:row-start-2 xl:-mt-24 xl:w-full xl:max-w-[620px] xl:p-5 xl:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
               <LicensePlateStart />
-              <span aria-hidden="true" className="pointer-events-none absolute right-4 bottom-full z-10 h-[101.2px] w-[147.2px] translate-y-2 overflow-hidden select-none sm:hidden">
-                <Image
-                  src="/seasonal-piet-mobile.webp"
-                  width={512}
-                  height={482}
-                  sizes="108px"
-                  alt=""
-                  draggable={false}
-                  className="seasonal-piet-mobile-art h-full w-full object-contain object-bottom"
-                />
-              </span>
-              <Image
-                src="/seasonal-piet.webp"
-                width={640}
-                height={617}
-                sizes="160px"
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                className="pointer-events-none absolute left-[calc(100%-20px)] top-1/2 z-10 hidden h-auto w-40 -translate-y-1/2 select-none xl:block"
-              />
+              <SeasonalPiet variant="mobile" />
+              <SeasonalPiet variant="desktop" />
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 xl:col-start-2 xl:row-start-3 xl:mt-6 xl:w-full xl:max-w-[620px] xl:gap-x-5 xl:text-slate-600">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
