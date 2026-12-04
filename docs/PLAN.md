@@ -2,6 +2,7 @@
 
 ## Pietje boven de mobiele kentekenkaart — 4 december 2026
 
+- Op verzoek is het mobiele Pietje 15% vergroot: het illustratievlak is nu 147,2 × 101,2 pixels. De bovenruimte is met dezelfde 13,2 pixels verhoogd, zodat 16 pixels afstand tot de titel en maximaal 8 pixels overlap met de kaart behouden blijven.
 - Een aparte, transparante mobiele illustratie toont hetzelfde Pietje rechtop met twee handen over een horizontale rand. De ingebouwde beeldgeneratie is gebruikt; de WebP is geoptimaliseerd tot 512 × 482 pixels met behoud van transparantie.
 - Onder 640 pixels komt het Pietje rechtsboven achter de witte kentekenkaart vandaan. De gereserveerde ruimte houdt de titel vrij; de handen steken maximaal 8 pixels over de rand en blijven boven het formulierlabel.
 - Het figuurtje komt één keer rustig omhoog en blijft daarna stilstaan. Bij verminderde beweging is het direct zichtbaar. Het element is decoratief en onderschept geen tikken. Tablet en de bestaande zijwaartse desktopillustratie blijven behouden.
