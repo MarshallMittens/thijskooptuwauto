@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Pietje boven de mobiele kentekenkaart — 4 december 2026
+
+- Een aparte, transparante mobiele illustratie toont hetzelfde Pietje rechtop met twee handen over een horizontale rand. De ingebouwde beeldgeneratie is gebruikt; de WebP is geoptimaliseerd tot 512 × 482 pixels met behoud van transparantie.
+- Onder 640 pixels komt het Pietje rechtsboven achter de witte kentekenkaart vandaan. De gereserveerde ruimte houdt de titel vrij; de handen steken maximaal 8 pixels over de rand en blijven boven het formulierlabel.
+- Het figuurtje komt één keer rustig omhoog en blijft daarna stilstaan. Bij verminderde beweging is het direct zichtbaar. Het element is decoratief en onderschept geen tikken. Tablet en de bestaande zijwaartse desktopillustratie blijven behouden.
+
 ## Compacte header bij de eerste paginalaad — 3 december 2026
 
 - De desktopfoto wordt boven en onder bijgesneden en de titel met het kentekenblok schuift mee omhoog. De fotohoogte houdt nu rekening met zowel schermbreedte als beschikbare schermhoogte, met ruimte voor navigatie en de kaart onder de fotorand.
