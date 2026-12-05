@@ -91,7 +91,7 @@ export function PhaseFourControls({
 
   function recordChange(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (caseState.currentPublishedRevisionId && !window.confirm("Deze wijziging trekt het huidige aanbod in en annuleert de biedronde. Bestaande biedingen blijven in de historie. Doorgaan?")) return;
+    if (caseState.currentPublishedRevisionId && !window.confirm("De veiling blijft actief tot de oorspronkelijke eindtijd. Biedingen op de vorige voertuiggegevens blijven zichtbaar; dealers moeten deze opnieuw bevestigen. Doorgaan?")) return;
     const data = new FormData(event.currentTarget);
     startTransition(async () => setChangeResult(await recordMaterialChangeAction({
       applicationId,
@@ -125,7 +125,7 @@ export function PhaseFourControls({
 
     <section id="autogegevens-aanpassen" className="scroll-mt-24 rounded-2xl border border-amber-300 bg-amber-50/40 p-6">
       <h2 className="text-xl font-black">Autogegevens aanpassen</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-700">Gebruik dit voor gewijzigde kilometerstand, schade, techniek of onderhoud. Bij gepubliceerd aanbod wordt de bestaande publicatie ingetrokken en de biedronde geannuleerd. Biedingen en de oude voertuigversie blijven bewaard.</p>
+      <p className="mt-2 text-sm leading-6 text-slate-700">Pas de voertuiggegevens ook tijdens een lopende veiling aan. De auto blijft in het aanbod en de oorspronkelijke sluitingstijd verandert niet. Biedingen blijven bewaard; dealers moeten hun bod op de bijgewerkte gegevens bevestigen. Alleen bevestigde biedingen tellen mee voor de uitslag.</p>
       <form onSubmit={recordChange} className="mt-5 grid gap-4 lg:grid-cols-2">
         <div><Label htmlFor="change-mileage">Kilometerstand</Label><Input id="change-mileage" name="mileageKm" type="number" min={0} max={5000000} defaultValue={condition.mileageKm ?? ""} className="mt-2" /></div>
         <div><Label htmlFor="change-keys">Aantal sleutels</Label><Input id="change-keys" name="keyCount" type="number" min={0} max={20} defaultValue={condition.keyCount ?? ""} className="mt-2" /></div>
@@ -134,7 +134,7 @@ export function PhaseFourControls({
         <div><Label htmlFor="change-maintenance">Onderhoud</Label><Textarea id="change-maintenance" name="maintenanceDescription" maxLength={4000} defaultValue={condition.maintenanceDescription ?? ""} className="mt-2" /></div>
         <div><Label htmlFor="change-remarks">Opmerkingen</Label><Textarea id="change-remarks" name="remarks" maxLength={4000} defaultValue={condition.remarks ?? ""} className="mt-2" /></div>
         <div className="lg:col-span-2"><Label htmlFor="change-reason">Reden en bron van de wijziging</Label><Textarea id="change-reason" name="reason" required minLength={10} maxLength={1000} className="mt-2" placeholder="Bijvoorbeeld: telefonisch bevestigd door de particulier op …" /></div>
-        <div className="lg:col-span-2"><Button variant="destructive" disabled={pending}>{pending && <LoaderCircle className="animate-spin" />}Gecontroleerde wijziging opslaan</Button><ResultMessage result={changeResult} /></div>
+        <div className="lg:col-span-2"><Button disabled={pending}>{pending && <LoaderCircle className="animate-spin" />}Wijziging opslaan</Button><ResultMessage result={changeResult} /></div>
       </form>
     </section>
 

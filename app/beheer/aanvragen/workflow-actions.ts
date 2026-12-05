@@ -59,7 +59,7 @@ export async function recordMaterialChangeAction(input: unknown): Promise<Workfl
   if (!parsed.success) return { ok: false, message: "Controleer de voertuiggegevens en geef een reden van minimaal tien tekens." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_record_material_change", {
+  const { data, error } = await supabase.rpc("admin_record_live_vehicle_change", {
     p_application_id: parsed.data.applicationId,
     p_expected_revision_id: parsed.data.expectedRevisionId,
     p_mileage_km: parsed.data.mileageKm,
@@ -75,6 +75,11 @@ export async function recordMaterialChangeAction(input: unknown): Promise<Workfl
       ["stale_vehicle_revision", "De publicatie is ondertussen gewijzigd. Vernieuw de pagina en controleer opnieuw."],
       ["material_change_no_changes", "Er zijn geen gewijzigde voertuiggegevens gevonden."],
       ["invalid_change_reason", "Beschrijf duidelijk waarom deze wijziging nodig is."],
+      ["auction_not_live", "De biedronde is inmiddels gesloten. Vernieuw het dossier voordat je iets wijzigt."],
+      ["auction_followup_started", "De afhandeling is al begonnen; wijzig de gegevens niet meer via de actieve veiling."],
+      ["application_archived", "Een gearchiveerd dossier kan niet worden aangepast."],
+      ["application_sold", "Een gesloten of verkocht dossier kan niet worden aangepast."],
+      ["bid_revision_confirmation_required", "De dealer moet dit eerdere bod eerst op de bijgewerkte gegevens bevestigen."],
     ] as const;
     const match = known.find(([key]) => error.message.includes(key));
     return { ok: false, message: match?.[1] ?? "De materiële wijziging kon niet veilig worden opgeslagen." };
@@ -82,11 +87,15 @@ export async function recordMaterialChangeAction(input: unknown): Promise<Workfl
 
   revalidatePath(`/beheer/aanvragen/${parsed.data.applicationId}`);
   revalidatePath("/dealer");
-  const requiresRepublication = typeof data === "object" && data !== null && "requires_republication" in data && data.requires_republication === true;
+  revalidatePath("/dealer/aanbod", "layout");
+  revalidatePath("/dealer/biedingen");
+  revalidatePath("/beheer/aanvragen");
+  revalidatePath("/beheer/veilingen");
+  const liveUpdated = typeof data === "object" && data !== null && "live_updated" in data && data.live_updated === true;
   return {
     ok: true,
-    message: requiresRepublication
-      ? "Wijziging opgeslagen. De oude publicatie en biedronde zijn ingetrokken; controleer de gegevens en publiceer een nieuwe ronde."
+    message: liveUpdated
+      ? "Wijziging opgeslagen. Dezelfde veiling blijft actief tot de oorspronkelijke eindtijd. Eerdere biedingen zijn bewaard en kunnen opnieuw worden bevestigd."
       : "Wijziging opgeslagen en in de auditlog geregistreerd.",
   };
 }

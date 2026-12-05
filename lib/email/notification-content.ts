@@ -41,6 +41,7 @@ const supportedEvents: Record<string, string> = {
   "bid.placed": "bid", "bid.outbid": "bid", "bid_round.closed": "bid_round",
   "bid_round.outbid_digest": "bid_round", "bid_round.ending_reminder": "bid_round",
   "bid_round.winner_reserved": "bid_round", "bid_round.restarted": "bid_round",
+  "bid_round.vehicle_updated": "bid_round",
   "bid_round.reservation_released": "winner_reservation", "appointment.proposed": "appointment",
   "appointment.seller_response": "appointment", "inspection.recorded": "inspection",
   "price_adjustment.seller_response": "price_adjustment_proposal",
@@ -179,6 +180,25 @@ async function loadContent(admin: SupabaseClient, input: NotificationContentItem
     return details.data.previous_status === "pending"
       ? message("Je dealeraanmelding is geweigerd", ["Je dealeraanmelding is niet goedgekeurd. Je hebt daardoor geen toegang tot het dealerportaal.", "Neem contact op met Thijs als je hierover vragen hebt."], "/dealer/geblokkeerd")
       : message("De toegang tot je dealeraccount is geblokkeerd", ["Je bedrijf heeft momenteel geen toegang tot het dealerportaal.", "Neem contact op met Thijs als je hierover vragen hebt."], "/dealer/geblokkeerd");
+  }
+
+  if (item.event_type === "bid_round.vehicle_updated") {
+    const details = z.object({ bid_round_id: uuid, listing_id: uuid, revision_id: uuid, company_id: uuid }).safeParse(item.payload);
+    if (!details.success || details.data.bid_round_id !== item.entity_id) throw new Error("notification_invalid");
+    const context = await roundContext(admin, item.entity_id);
+    payloadId(item, "listing_id", context.listing.id);
+    keyIs(item, `bid_round.vehicle_updated:${context.round.id}:${details.data.revision_id}:${details.data.company_id}`);
+    await liveRound(admin, context);
+    eligible(context.listing.vehicle_revision_id === details.data.revision_id);
+    const participation = await admin.from("bids").select("id").eq("bid_round_id", context.round.id).eq("company_id", details.data.company_id).limit(1).maybeSingle();
+    if (participation.error) throw new Error("notification_data_unavailable");
+    eligible(participation.data);
+    const path = await companyPath(admin, item, details.data.company_id, `/dealer/aanbod/${context.listing.id}`);
+    return message("Voertuiggegevens van je veiling bijgewerkt", [
+      "Thijs heeft de voertuiggegevens tijdens de veiling bijgewerkt. Controleer de nieuwe gegevens in het dealerportaal.",
+      "Je eerdere bod blijft in de historie staan. Bevestig het opnieuw op de nieuwe gegevens om het mee te laten tellen. Een automatisch maximumbod moet opnieuw worden ingesteld.",
+      `De oorspronkelijke eindtijd blijft ${formatAmsterdamDateTime(context.round.ends_at)} (Nederlandse tijd).`,
+    ], path, "Bekijk gewijzigde voertuiggegevens");
   }
 
   if (item.event_type === "bid.placed" || item.event_type === "bid.outbid") {

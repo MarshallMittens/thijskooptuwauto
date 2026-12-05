@@ -21,11 +21,14 @@ const detailSchema = z.object({
   vehicle: z.object({ registration: z.string(), make: z.string().nullable(), model: z.string().nullable(), variant: z.string().nullable(), year: z.number().nullable(), fuelType: z.string().nullable(), color: z.string().nullable(), vehicleType: z.string().nullable() }),
   condition: z.object({ mileageKm: z.number().nullable(), damageDescription: z.string().nullable(), technicalIssues: z.string().nullable(), maintenanceDescription: z.string().nullable(), keyCount: z.number().nullable(), remarks: z.string().nullable() }),
   publishedAt: z.string().nullable(),
+  vehicleRevisionId: z.string().uuid(),
+  vehicleUpdatedAt: z.string().nullable(),
+  pendingOwnBid: z.object({ id: z.string().uuid(), amountCents: z.number() }).nullable(),
   photos: z.array(z.object({ id: z.string().uuid(), storagePath: z.string(), sortOrder: z.number() })),
   round: z.object({ id: z.string().uuid(), startsAt: z.string(), endsAt: z.string(), status: z.enum(["scheduled", "active", "closed", "cancelled"]), outcomeStatus: z.string(), minimumIncrementCents: z.number() }),
   highestBidCents: z.number().nullable(),
   nextMinimumBidCents: z.number(),
-  bidHistory: z.array(z.object({ id: z.string().uuid(), amountCents: z.number(), createdAt: z.string(), isOwnCompany: z.boolean(), isHighest: z.boolean() })),
+  bidHistory: z.array(z.object({ id: z.string().uuid(), amountCents: z.number(), createdAt: z.string(), isOwnCompany: z.boolean(), isHighest: z.boolean(), confirmedForRevision: z.boolean() })),
 });
 
 export default async function DealerListingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -53,12 +56,13 @@ export default async function DealerListingPage({ params }: { params: Promise<{ 
       <div className="min-w-0"><p className="font-mono font-bold text-[#a64b00]">{listing.vehicle.registration}</p><h1 className="mt-2 text-3xl font-black sm:text-4xl">{listing.vehicle.make} {listing.vehicle.model}</h1><p className="mt-2 text-slate-600">{[listing.vehicle.variant, listing.vehicle.year, listing.vehicle.fuelType].filter(Boolean).join(" · ")}</p></div>
       <div className="min-w-0 max-w-full rounded-xl bg-slate-100 p-4"><p className="text-sm text-slate-500">Biedronde eindigt</p><p className="mt-1 font-bold">{formatAmsterdamDateTime(listing.round.endsAt)}</p><AuctionRefresh endsAt={listing.round.endsAt} active={listing.round.status === "active"} /></div>
     </div>
+    {listing.vehicleUpdatedAt && <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950" role="status"><p className="font-bold">Voertuiggegevens bijgewerkt</p><p className="mt-2 text-sm">Gewijzigd op {formatAmsterdamDateTime(listing.vehicleUpdatedAt)}. De eindtijd van deze veiling is ongewijzigd. Controleer de nieuwe gegevens voordat je biedt. Eerdere biedingen zijn bewaard maar moeten opnieuw worden bevestigd; automatisch bieden moet opnieuw worden ingesteld.</p></div>}
     <DealerPhotoGallery photos={photos} />
     <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-2">
       <section className="min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-6 lg:col-span-2"><h2 className="text-xl font-black">Voertuiggegevens</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"><Data label="Type" value={listing.vehicle.vehicleType} /><Data label="Bouwjaar" value={listing.vehicle.year} /><Data label="Kleur" value={listing.vehicle.color} /><Data label="Kilometerstand" value={listing.condition.mileageKm === null ? null : `${listing.condition.mileageKm.toLocaleString("nl-NL")} km`} /><Data label="Aantal sleutels" value={listing.condition.keyCount} /></dl></section>
       <section className="min-w-0 rounded-2xl border border-slate-200 p-5 sm:p-8 lg:col-span-2"><h2 className="text-2xl font-black">Staat</h2><dl className="mt-6 grid gap-5 sm:grid-cols-2"><Data label="Schade" value={listing.condition.damageDescription} /><Data label="Schadeverleden" value={conditionDetails.damageHistory} /><Data label="Technische gebreken" value={conditionDetails.technicalIssues} /><Data label="Accucapaciteit (%)" value={conditionDetails.batteryCapacity} /><Data label="Bandenprofiel (mm)" value={conditionDetails.tireDepth} /><Data label="Remmen" value={conditionDetails.brakes} /><Data label="Onderhoud" value={listing.condition.maintenanceDescription} /><Data label="Opmerkingen" value={listing.condition.remarks} /></dl></section>
     </div>
-    <div className="mt-8">{listing.round.status === "active" ? <BidForm listingId={listing.id} roundId={listing.round.id} highestBidCents={listing.highestBidCents} nextMinimumBidCents={listing.nextMinimumBidCents} minimumIncrementCents={listing.round.minimumIncrementCents} /> : <p className="rounded-2xl bg-amber-50 p-5 font-semibold text-amber-900">Op dit moment kan niet op deze auto worden geboden. Een gesloten winnaarreservering is nog geen definitieve koop.</p>}</div>
+    <div className="mt-8">{listing.round.status === "active" ? <BidForm key={listing.vehicleRevisionId} listingId={listing.id} roundId={listing.round.id} revisionId={listing.vehicleRevisionId} pendingOwnBid={listing.pendingOwnBid} highestBidCents={listing.highestBidCents} nextMinimumBidCents={listing.nextMinimumBidCents} minimumIncrementCents={listing.round.minimumIncrementCents} /> : <p className="rounded-2xl bg-amber-50 p-5 font-semibold text-amber-900">Op dit moment kan niet op deze auto worden geboden. Een gesloten winnaarreservering is nog geen definitieve koop.</p>}</div>
     <section className="mt-8 rounded-2xl border border-slate-200 p-6">
       <h2 className="text-xl font-black">Zichtbare biedhistorie</h2>
       <p className="mt-2 text-sm text-slate-600">{bidderNames !== null ? "Je ziet de bedrijfsnamen omdat je bent ingelogd als admin. Voor andere dealers blijven deze namen verborgen." : "Iedere goedgekeurde garage ziet dezelfde bedragen en tijdstippen. Bedrijfsnamen blijven verborgen; je eigen biedingen zijn gemarkeerd."}</p>
