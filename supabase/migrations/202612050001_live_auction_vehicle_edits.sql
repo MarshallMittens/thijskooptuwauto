@@ -290,3 +290,14 @@ begin
   execute v_after;
 end;
 $history$;
+
+-- Capability is returned only after all of the preceding migration has succeeded.
+do $capability$
+declare v_before text; v_after text;
+begin
+  v_before := pg_catalog.pg_get_functiondef('public.get_admin_case_state(uuid)'::regprocedure);
+  v_after := replace(v_before,'''currentPublishedRevisionId'', (','''liveAuctionEditsEnabled'', true, ''currentPublishedRevisionId'', (');
+  if v_before=v_after then raise exception 'live_edit_admin_capability_definition_drift'; end if;
+  execute v_after;
+end;
+$capability$;

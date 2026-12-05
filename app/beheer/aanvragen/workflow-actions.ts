@@ -59,7 +59,7 @@ export async function recordMaterialChangeAction(input: unknown): Promise<Workfl
   if (!parsed.success) return { ok: false, message: "Controleer de voertuiggegevens en geef een reden van minimaal tien tekens." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("admin_record_live_vehicle_change", {
+  const args = {
     p_application_id: parsed.data.applicationId,
     p_expected_revision_id: parsed.data.expectedRevisionId,
     p_mileage_km: parsed.data.mileageKm,
@@ -69,7 +69,16 @@ export async function recordMaterialChangeAction(input: unknown): Promise<Workfl
     p_key_count: parsed.data.keyCount,
     p_remarks: parsed.data.remarks,
     p_reason: parsed.data.reason,
-  });
+  };
+  let { data, error } = await supabase.rpc("admin_record_live_vehicle_change", args);
+  if (error?.code === "PGRST202") {
+    // Never call the legacy withdrawing RPC for a published listing. For an
+    // unpublished listing the expected null revision is also checked in SQL.
+    if (parsed.data.expectedRevisionId !== null) {
+      return { ok: false, message: "Live wijzigen is nog niet geactiveerd. Er is niets opgeslagen en de veiling loopt door." };
+    }
+    ({ data, error } = await supabase.rpc("admin_record_material_change", args));
+  }
   if (error) {
     const known = [
       ["stale_vehicle_revision", "De publicatie is ondertussen gewijzigd. Vernieuw de pagina en controleer opnieuw."],

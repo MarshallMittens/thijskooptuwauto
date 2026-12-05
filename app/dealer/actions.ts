@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 const bidSchema = z.object({
   listingId: z.string().uuid(),
   roundId: z.string().uuid(),
-  revisionId: z.string().uuid(),
+  revisionId: z.string().uuid().optional(),
   amount: z.string().max(20),
   idempotencyKey: z.string().uuid(),
 });
@@ -28,7 +28,12 @@ export async function setProxyBidAction(input: z.input<typeof bidSchema>): Promi
   const maximum = parseEuroAmountToCents(parsed.data.amount);
   if (maximum === null) return { ok: false, message: "Vul een geldig maximumbedrag in." };
   const client = await createClient();
-  const { error } = await client.rpc("set_proxy_bid_for_revision", { p_bid_round_id: parsed.data.roundId, p_maximum_cents: maximum, p_revision_id: parsed.data.revisionId });
+  const args = { p_bid_round_id: parsed.data.roundId, p_maximum_cents: maximum };
+  // Pre-migration responses do not contain a revision. The legacy RPC will
+  // refuse bidding on amended rounds once the migration has been applied.
+  const { error } = parsed.data.revisionId
+    ? await client.rpc("set_proxy_bid_for_revision", { ...args, p_revision_id: parsed.data.revisionId })
+    : await client.rpc("set_proxy_bid", args);
   if (error) return { ok: false, message: error.message.includes("stale_vehicle_revision") ? "De voertuiggegevens zijn gewijzigd. Vernieuw de pagina en controleer de nieuwe gegevens." : error.message.includes("bid_round_closed") ? "Deze biedronde is gesloten." : "Het maximum kon niet worden ingesteld. Kies minstens het minimale nieuwe bod; een bestaand maximum kan alleen worden verhoogd." };
   revalidatePath(`/dealer/aanbod/${parsed.data.listingId}`);
   revalidatePath("/dealer/biedingen");
@@ -46,12 +51,14 @@ export async function placeBidAction(input: z.input<typeof bidSchema>): Promise<
   if (amountCents === null) return { ok: false, message: "Vul een geldig bedrag groter dan nul in, met maximaal twee decimalen." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("place_bid_for_revision", {
-    p_revision_id: parsed.data.revisionId,
+  const args = {
     p_bid_round_id: parsed.data.roundId,
     p_amount_cents: amountCents,
     p_idempotency_key: parsed.data.idempotencyKey,
-  });
+  };
+  const { data, error } = parsed.data.revisionId
+    ? await supabase.rpc("place_bid_for_revision", { ...args, p_revision_id: parsed.data.revisionId })
+    : await supabase.rpc("place_bid", args);
 
   if (error) {
     const messages: Record<string, string> = {

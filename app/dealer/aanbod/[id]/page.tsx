@@ -21,14 +21,14 @@ const detailSchema = z.object({
   vehicle: z.object({ registration: z.string(), make: z.string().nullable(), model: z.string().nullable(), variant: z.string().nullable(), year: z.number().nullable(), fuelType: z.string().nullable(), color: z.string().nullable(), vehicleType: z.string().nullable() }),
   condition: z.object({ mileageKm: z.number().nullable(), damageDescription: z.string().nullable(), technicalIssues: z.string().nullable(), maintenanceDescription: z.string().nullable(), keyCount: z.number().nullable(), remarks: z.string().nullable() }),
   publishedAt: z.string().nullable(),
-  vehicleRevisionId: z.string().uuid(),
-  vehicleUpdatedAt: z.string().nullable(),
-  pendingOwnBid: z.object({ id: z.string().uuid(), amountCents: z.number() }).nullable(),
+  vehicleRevisionId: z.string().uuid().optional(),
+  vehicleUpdatedAt: z.string().nullable().default(null),
+  pendingOwnBid: z.object({ id: z.string().uuid(), amountCents: z.number() }).nullable().default(null),
   photos: z.array(z.object({ id: z.string().uuid(), storagePath: z.string(), sortOrder: z.number() })),
   round: z.object({ id: z.string().uuid(), startsAt: z.string(), endsAt: z.string(), status: z.enum(["scheduled", "active", "closed", "cancelled"]), outcomeStatus: z.string(), minimumIncrementCents: z.number() }),
   highestBidCents: z.number().nullable(),
   nextMinimumBidCents: z.number(),
-  bidHistory: z.array(z.object({ id: z.string().uuid(), amountCents: z.number(), createdAt: z.string(), isOwnCompany: z.boolean(), isHighest: z.boolean(), confirmedForRevision: z.boolean() })),
+  bidHistory: z.array(z.object({ id: z.string().uuid(), amountCents: z.number(), createdAt: z.string(), isOwnCompany: z.boolean(), isHighest: z.boolean(), confirmedForRevision: z.boolean().optional() })),
 });
 
 export default async function DealerListingPage({ params }: { params: Promise<{ id: string }> }) {
