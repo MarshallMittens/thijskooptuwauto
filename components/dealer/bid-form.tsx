@@ -3,13 +3,13 @@
 import { FormEvent, useState, useTransition } from "react";
 import { LoaderCircle } from "lucide-react";
 
-import { placeBidAction, setProxyBidAction, type BidActionResult } from "@/app/dealer/actions";
+import { confirmBidRevisionAction, placeBidAction, setProxyBidAction, type BidActionResult } from "@/app/dealer/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatEuroCents } from "@/lib/bids/amount";
 
-export function BidForm({ listingId, roundId, highestBidCents, nextMinimumBidCents, minimumIncrementCents }: { listingId: string; roundId: string; highestBidCents: number | null; nextMinimumBidCents: number; minimumIncrementCents: number }) {
+export function BidForm({ listingId, roundId, revisionId, pendingOwnBid, highestBidCents, nextMinimumBidCents, minimumIncrementCents }: { listingId: string; roundId: string; revisionId?: string; pendingOwnBid: { id: string; amountCents: number } | null; highestBidCents: number | null; nextMinimumBidCents: number; minimumIncrementCents: number }) {
   const [amount, setAmount] = useState("");
   const [automatic, setAutomatic] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
@@ -19,7 +19,7 @@ export function BidForm({ listingId, roundId, highestBidCents, nextMinimumBidCen
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     startTransition(async () => {
-      const next = await (automatic ? setProxyBidAction : placeBidAction)({ listingId, roundId, amount, idempotencyKey });
+      const next = await (automatic ? setProxyBidAction : placeBidAction)({ listingId, roundId, revisionId, amount, idempotencyKey });
       setResult(next);
       if (next.ok) {
         setAmount("");
@@ -28,12 +28,18 @@ export function BidForm({ listingId, roundId, highestBidCents, nextMinimumBidCen
     });
   }
 
+  function confirmPreviousBid() {
+    if (!revisionId || !pendingOwnBid || !window.confirm(`Bevestig je eerdere bod van ${formatEuroCents(pendingOwnBid.amountCents)} op de bijgewerkte voertuiggegevens?`)) return;
+    startTransition(async () => setResult(await confirmBidRevisionAction({ listingId, roundId, revisionId, bidId: pendingOwnBid.id })));
+  }
+
   return (
     <form onSubmit={submit} className="rounded-2xl border border-orange-200 bg-orange-50 p-5">
       <h2 className="text-xl font-black">Plaats of verhoog je bod</h2>
+      {revisionId && pendingOwnBid && <div className="mt-4 rounded-xl border border-amber-300 bg-white p-4"><p className="font-bold">Je eerdere bod: {formatEuroCents(pendingOwnBid.amountCents)}</p><p className="mt-2 text-sm">Bekijk de bijgewerkte voertuiggegevens hierboven. Je eerdere bod telt pas weer mee nadat je het hebt bevestigd.</p><Button type="button" disabled={pending} onClick={confirmPreviousBid} className="mt-3">Eerder bod bevestigen</Button></div>}
       <label className="mt-4 flex cursor-pointer items-center gap-3 font-bold"><input type="checkbox" checked={automatic} onChange={(event) => setAutomatic(event.target.checked)} className="size-5 accent-orange-500" />Automatisch bieden met een geheim maximum</label>
-      {automatic && <p className="mt-3 rounded-xl bg-white p-4 text-sm leading-6">Stel je maximum in. Het systeem begint op €100 als er nog geen bod is, anders op het minimale volgende bod. Het verhoogt bij tegenbiedingen met €100 onder €10.000 en €150 vanaf €10.000, zolang je maximum dat toelaat. Je maximum kan alleen omhoog. Bij gelijke maxima heeft de eerder ingestelde limiet voorrang; een bestaand zichtbaar bod wordt nooit verlaagd.</p>}
-      <p className="mt-2 text-sm leading-6 text-slate-600">Biedbedragen zijn zichtbaar voor alle goedgekeurde garages; de identiteit achter een bod niet. Een opgeslagen bod kan niet worden verlaagd of verwijderd.</p>
+      {automatic && <p className="mt-3 rounded-xl bg-white p-4 text-sm leading-6">Stel je maximum in. Het systeem begint op €100 als er nog geen bod is, anders op het minimale volgende bod. Het verhoogt bij tegenbiedingen met €100 onder €10.000 en €150 vanaf €10.000, zolang je maximum dat toelaat. Je maximum kan alleen omhoog.{revisionId ? " Na een wijziging van de voertuiggegevens moet je een maximum opnieuw instellen." : ""} Bij gelijke maxima heeft de eerder ingestelde limiet voorrang; een bestaand zichtbaar bod wordt nooit verlaagd.</p>}
+      <p className="mt-2 text-sm leading-6 text-slate-600">Biedbedragen zijn zichtbaar voor alle goedgekeurde garages; de identiteit achter een bod niet. Een opgeslagen bod kan niet worden verlaagd of verwijderd.{revisionId ? " Biedingen op eerdere voertuiggegevens moeten opnieuw worden bevestigd." : ""}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl bg-white p-4"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Huidig hoogste bod</p><p className="mt-1 text-xl font-black">{highestBidCents === null ? "Nog geen bod" : formatEuroCents(highestBidCents)}</p></div>
         <div className="rounded-xl bg-white p-4"><p className="text-xs font-bold uppercase tracking-wide text-slate-500">Jouw minimale nieuwe bod</p><p className="mt-1 text-xl font-black">{formatEuroCents(nextMinimumBidCents)}</p><p className="mt-1 text-xs text-slate-500">Minimumstap {formatEuroCents(minimumIncrementCents)}</p></div>

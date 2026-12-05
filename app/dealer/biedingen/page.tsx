@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { markCurrentDealerBidLinks } from "@/lib/bids/dealer-live-offers";
 
 export const metadata = { robots: { index: false, follow: false } };
-const bidSchema = z.object({ id: z.string().uuid(), listingId: z.string().uuid(), registration: z.string(), make: z.string().nullable(), model: z.string().nullable(), amountCents: z.number(), highestBidCents: z.number().nullable(), isHighest: z.boolean(), createdAt: z.string(), roundEndsAt: z.string(), roundStatus: z.string(), outcomeStatus: z.string() });
+const bidSchema = z.object({ id: z.string().uuid(), listingId: z.string().uuid(), registration: z.string(), make: z.string().nullable(), model: z.string().nullable(), amountCents: z.number(), highestBidCents: z.number().nullable(), isHighest: z.boolean(), confirmedForRevision: z.boolean().optional(), createdAt: z.string(), roundEndsAt: z.string(), roundStatus: z.string(), outcomeStatus: z.string() });
 
 export default async function DealerBidsPage() {
   await requireDealer();

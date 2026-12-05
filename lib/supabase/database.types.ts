@@ -69,6 +69,23 @@ export type Database = {
       admin_mark_application_sold: { Args: { p_application_id: string }; Returns: undefined };
       admin_handling_fees: { Args: { p_seller_cents?: number; p_buyer_cents?: number; p_vat_percent?: number }; Returns: Json };
       set_proxy_bid: { Args: { p_bid_round_id: string; p_maximum_cents: number }; Returns: Json };
+      set_proxy_bid_for_revision: { Args: { p_bid_round_id: string; p_maximum_cents: number; p_revision_id: string }; Returns: Json };
+      place_bid_for_revision: { Args: { p_bid_round_id: string; p_amount_cents: number; p_idempotency_key: string; p_revision_id: string }; Returns: Json };
+      confirm_auction_bid_revision: { Args: { p_bid_round_id: string; p_bid_id: string; p_revision_id: string }; Returns: Json };
+      admin_record_live_vehicle_change: {
+        Args: {
+          p_application_id: string;
+          p_expected_revision_id: string | null;
+          p_mileage_km: number | null;
+          p_damage_description: string;
+          p_technical_issues: string;
+          p_maintenance_description: string;
+          p_key_count: number | null;
+          p_remarks: string;
+          p_reason: string;
+        };
+        Returns: Json;
+      };
       record_dealer_listing_view: { Args: { p_listing_id: string }; Returns: undefined };
       get_admin_listing_views: { Args: { p_application_id: string }; Returns: Json };
       get_my_access_context: {

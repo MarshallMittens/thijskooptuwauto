@@ -56,6 +56,7 @@ function fixture() {
 function notification(event: string): NotificationContentItem {
   const items: Record<string, Pick<NotificationContentItem, "entity_type" | "entity_id" | "recipient" | "payload" | "idempotency_key">> = {
     "bid.placed": { entity_type: "bid", entity_id: ids.ownBid, recipient: companyEmail, payload: { listing_id: ids.listing, amount_cents: 9999999 }, idempotency_key: `bid.placed:${ids.ownBid}` },
+    "bid_round.vehicle_updated": { entity_type: "bid_round", entity_id: ids.round, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round, company_id: ids.company, revision_id: ids.revision }, idempotency_key: `bid_round.vehicle_updated:${ids.round}:${ids.revision}:${ids.company}` },
     "bid.outbid": { entity_type: "bid", entity_id: ids.newBid, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round }, idempotency_key: `bid.outbid:${ids.newBid}:${ids.company}` },
     "bid_round.outbid_digest": { entity_type: "bid_round", entity_id: ids.round, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round, company_id: ids.company, source_bid_id: ids.newBid, predecessor: "first" }, idempotency_key: `bid_round.outbid_digest:${ids.round}:${ids.company}:first` },
     "bid_round.ending_reminder": { entity_type: "bid_round", entity_id: ids.round, recipient: companyEmail, payload: { listing_id: ids.listing, bid_round_id: ids.round, company_id: ids.company }, idempotency_key: `bid_round.ending_reminder:${ids.round}:${ids.company}` },
@@ -91,6 +92,7 @@ describe("inhoud en actuele ontvanger van transactionele meldingen", () => {
   afterEach(() => vi.useRealTimers());
 
   it.each([
+    ["bid_round.vehicle_updated", `/dealer/aanbod/${ids.listing}`, "Voertuiggegevens"],
     ["bid.placed", "/dealer/biedingen", "Je bod van"], ["bid.outbid", `/dealer/aanbod/${ids.listing}`, "Je bent overboden"],
     ["bid_round.closed", "/contact", "De biedronde voor je auto is afgerond"],
     ["bid_round.restarted", "/contact", "opnieuw gestart"],

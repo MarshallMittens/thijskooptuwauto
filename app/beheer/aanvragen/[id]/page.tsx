@@ -50,6 +50,7 @@ const caseSchema = z.object({
   contacts: z.array(z.object({ id: z.string().uuid(), channel: z.string(), summary: z.string(), occurredAt: z.string(), createdAt: z.string(), actor: z.string() })),
   revisions: z.array(z.object({ id: z.string().uuid(), revisionNumber: z.number(), createdAt: z.string() })),
   currentPublishedRevisionId: z.string().uuid().nullable(),
+  liveAuctionEditsEnabled: z.boolean().default(false),
   history: z.array(z.object({ id: z.number(), action: z.string(), createdAt: z.string() })),
 });
 
