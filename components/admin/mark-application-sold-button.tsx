@@ -21,6 +21,11 @@ export function MarkApplicationSoldButton({ applicationId, registration }: { app
         try {
           const result = await markApplicationSoldAction({ applicationId, confirmed: true });
           if (!result.ok) { setError(result.message); return; }
+          if ("reviewScheduled" in result && result.reviewScheduled === false) {
+            setError(result.message);
+            router.refresh();
+            return;
+          }
           setOpen(false); router.refresh();
         } catch { setError("Opslaan is niet gelukt. Probeer het opnieuw."); }
       }); }} className="space-y-4">
