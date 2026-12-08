@@ -16,7 +16,7 @@ export function SeasonalPiet({ variant }: { variant: keyof typeof illustrations 
     <span
       aria-hidden="true"
       data-ready={ready}
-      className={`seasonal-piet seasonal-piet--${variant} ${variant === "mobile" ? "sm:hidden" : "hidden xl:block"}`}
+      className={`seasonal-piet seasonal-piet--${variant} ${variant === "mobile" ? "sm:hidden" : "hidden lg:block"}`}
     >
       <span className="seasonal-piet-body-mask">
         <Image
