@@ -1,5 +1,15 @@
 # Bouwplan en voortgang
 
+## Google-reviewverzoek 24 uur na verkoop — 8 december 2026
+
+- De bestaande adminactie die een auto daadwerkelijk als verkocht markeert, maakt nu één idempotente outboxmelding met een eerste verzendmoment exact 24 uur na sold_at. De verkoop zelf blijft geldig wanneer e-mailinplanning tijdelijk faalt; beheer krijgt dan een expliciete melding en kan veilig opnieuw proberen.
+- De bestaande Resend-worker valideert vlak voor verzending opnieuw de actuele verkoopstatus en het verkoperadres. Hij verwerkt reviewverzoeken uitsluitend wanneer REVIEW_REQUESTS_ENABLED=true; bestaande andere meldingen blijven werken terwijl de reviewfunctie is uitgeschakeld.
+- Een aparte beheerderspagina /beheer/reviewmails biedt een expliciete proefmail met [PROEF] in het onderwerp. Die proefmail wijzigt geen verkopen en gaat alleen naar het ingevoerde testadres. De knoppen verwijzen naar de directe link van Google Business Profile via GOOGLE_REVIEW_URL; zonder die instelling faalt de test veilig.
+- Uitrol: Google Business Profile-reviewlink en proefontvanger instellen, test versturen en persoonlijk controleren, bestaande vijfminuten-outboxtaak verifiëren, daarna pas REVIEW_REQUESTS_ENABLED=true zetten. Geen reviewverzoeken worden zonder die laatste instelling verstuurd. De live proefverzending en activering zijn nog niet bevestigd.
+- De tekst vraagt om eerlijke ervaringen (ook kritische), zonder reviewfiltering of beloning; bevat contactinformatie voor opt-out.
+
+
+
 ## Zomerse contactfoto en oorspronkelijke tekstheader — 8 december 2026
 
 - De aangeleverde garagefoto is naar een breed panorama uitgebreid, met zomers daglicht, zonder Bongersbord en met een leeg geel kenteken. De definitieve WebP staat in `public/contact-hero-zomer.webp`.
