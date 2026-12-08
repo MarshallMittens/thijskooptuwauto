@@ -16,6 +16,10 @@ export default function ContactPage() {
       eyebrow="Contact in Doetinchem"
       title="Neem contact op met Thijskooptuwauto."
       intro="Heb je een vraag over het aanmelden of verkopen van je auto? Bel, mail of laat een bericht achter. Bezoek is mogelijk op afspraak."
+      heroImage={{
+        src: "/contact-hero-zomer.webp",
+        alt: "Thijs bij een Aston Martin voor het bedrijfspand op een zonnige zomerdag.",
+      }}
     >
       <div className="grid gap-6 lg:grid-cols-[1.08fr_.92fr]">
         <ContactForm />

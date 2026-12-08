@@ -1,5 +1,12 @@
 # Bouwplan en voortgang
 
+## Zomerse foto in de contactheader — 8 december 2026
+
+- De aangeleverde garagefoto is naar een breed panorama uitgebreid, met zomers daglicht, zonder Bongersbord en met een leeg geel kenteken. De definitieve WebP staat in `public/contact-hero-zomer.webp`.
+- Alleen de contactpagina gebruikt de optionele fotoband van `PublicPage`. Vanaf 640 pixels is het volledige 3:1-panorama zichtbaar; op telefoons houdt een 16:9-uitsnede op 60% horizontaal Thijs en de auto binnen beeld.
+- De bestaande titel en introductie blijven op wit onder de foto staan, zodat tekst het gezicht en de auto niet bedekt. Navigatie, contactformulier en contactgegevens blijven behouden.
+- Controle: lint, TypeScript, repositorycontrole en productiebuild slagen. De unit-suite heeft 605 geslaagde en drie falende tests in `app/auth/confirm/route.test.ts`; exact dezelfde drie fouten zijn gereproduceerd op de ongewijzigde commit `5ae55c6`. Dit betreft bestaande e-mailbevestigingscontroles buiten de contactheader. Databaseproeven zijn overgeslagen omdat Docker hier niet beschikbaar is.
+
 ## Maskers en opkomst van het Pietje — 4 december 2026
 
 - De mobiele achterlaag wordt nu precies op de witte bovenrand gemaskeerd. Een aparte laag met alleen de handschoenen verschijnt op het einde vóór de kaart; er loopt geen rechte afsnijlijn meer door de vingertoppen of de kraag.
