@@ -42,7 +42,7 @@ export default function Home() {
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 xl:contents">
           <div className="max-w-[660px] xl:contents">
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance xl:col-start-2 xl:row-start-1 xl:w-full xl:max-w-[620px] xl:self-end xl:pb-[120px] xl:text-[clamp(3.25rem,8svh,4.5rem)]">Benieuwd wat uw auto oplevert?</h1>
-            <div className="relative mt-[109.2px] max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 xl:col-start-2 xl:row-start-2 xl:-mt-24 xl:w-full xl:max-w-[620px] xl:p-5 xl:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
+            <div className="relative mt-[109.2px] max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 md:mt-28 xl:col-start-2 xl:row-start-2 xl:-mt-24 xl:w-full xl:max-w-[620px] xl:p-5 xl:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
               <LicensePlateStart />
               <SeasonalPiet variant="mobile" />
               <SeasonalPiet variant="desktop" />
