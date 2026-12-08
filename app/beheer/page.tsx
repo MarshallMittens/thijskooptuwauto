@@ -31,6 +31,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </div>
         </div>
 
+        {context.staffRole === "admin" && <div className="mt-6"><Link href="/beheer/reviewmails" className="inline-flex min-h-11 items-center rounded-lg border border-orange-300 bg-orange-50 px-4 py-2 font-bold text-[#a64b00]">Google-reviewmails testen</Link></div>}
         <div className="mt-6 inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-bold text-emerald-800">
           Ingelogd · rol {context.staffRole}
         </div>
