@@ -18,7 +18,7 @@ export function safeDeliveryError(error: unknown) {
 }
 
 export function isPermanentDeliveryFailure(failure: string | null) {
-  return failure !== null && ["notification_bundled", "notification_duplicate_loss", "notification_invalid", "notification_unsupported", "notification_test_disabled", "notification_not_eligible", "dealer_listing_invalid_notification", "dealer_listing_not_eligible", "application_confirmation_invalid", "application_confirmation_not_eligible"].includes(failure);
+  return failure !== null && ["notification_bundled", "notification_duplicate_loss", "notification_invalid", "notification_unsupported", "notification_test_disabled", "notification_not_eligible", "dealer_listing_invalid_notification", "dealer_listing_not_eligible", "application_confirmation_invalid", "application_confirmation_not_eligible", "sale_review_invalid", "sale_review_not_eligible"].includes(failure);
 }
 
 export async function claimNotification(admin: SupabaseClient, row: QueuedNotification, workerId: string, dueAt: string, startedAt?: string) {
