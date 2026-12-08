@@ -1,5 +1,13 @@
 # Ontwerpkeuzes en open punten
 
+## Reviewverzoek na afgeronde verkoop — 8 december 2026
+
+De eigenaar wil 24 uur nadat een auto echt is verkocht één persoonlijke Google-reviewmail laten verzenden, en eerst een proefmail ontvangen. De bestaande, expliciet bevestigde beheeractie met sold_at is het startpunt. We gebruiken de bestaande outbox met next_attempt_at = sold_at + 24 uur, een unieke event+application-id sleutel en opnieuw geverifieerde verkopergegevens. Geen berichten bij veilingafsluiting, een bod of een niet-verkochte auto. De outboxworker blijft zijn bestaande veilige forward-only grens toepassen.
+
+Automatische reviewmails blijven uit via REVIEW_REQUESTS_ENABLED=false tot na controle van een afzonderlijke beheerdersproefmail. De officiële directe Google-link wordt door de eigenaar gekopieerd uit Google Bedrijfsprofiel en als GOOGLE_REVIEW_URL gezet; een Google Maps-zoekresultaat wordt niet stilzwijgend als reviewformulier gepresenteerd. De proefmailroute heeft admin-autorisatie, maakt geen verkoop aan en verstuurt slechts op expliciete knopdruk. Herhaling van de verkoopactie kan het ontbrekende queue-item veilig repareren.
+
+
+
 ## Nieuwe aanvraag naar beide aangewezen beheermailboxen — 30 november 2026
 
 De eigenaar wil naast de klantbevestiging twee afzonderlijke interne meldingen. Een INSERT-trigger voor nieuwe submitted aanvragen legt deze atomisch vast. Ontvangeradressen worden door de database-eigenaar geconfigureerd en niet in Git opgeslagen; gewone gebruikers en de applicatieserver mogen geen adressen toevoegen. De bestaande vijfminutentaak verwerkt de berichten; een fout bij één ontvanger blokkeert de andere niet. De aanvraag wordt hierdoor niet automatisch aan dealers aangeboden. Alleen nieuwe aanvragen na inschakeling tellen mee.
