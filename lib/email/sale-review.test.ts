@@ -53,6 +53,7 @@ describe("24-hour sale review email", () => {
   });
 
   it("refuses other recipients or a sale that has not been recorded", async () => {
+    vi.setSystemTime("2026-12-09T12:00:00Z");
     await expect(loadSaleReviewEmail(database().admin, { ...item, recipient: "other@example.test" }))
       .rejects.toThrow("sale_review_not_eligible");
     await expect(enqueueSaleReviewRequest(database({ ...sale, sold_at: null }).admin, applicationId))
