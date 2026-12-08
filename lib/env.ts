@@ -21,6 +21,7 @@ type OperationsConfig = {
   deliveryStartedAt: string | null;
   resendApiKey: string;
   resendFromEmail: string;
+  reviewRequestsEnabled: boolean;
 };
 
 export function getSupabasePublicConfig(): SupabasePublicConfig {
@@ -81,5 +82,6 @@ export function getOperationsConfig(): OperationsConfig {
   if (deliveryEnabled && !resendApiKey) {
     throw new Error("Outboxbezorging vereist RESEND_API_KEY.");
   }
-  return { jobSecret, deliveryEnabled, deliveryStartedAt, resendApiKey, resendFromEmail };
+  const reviewRequestsEnabled = process.env.REVIEW_REQUESTS_ENABLED === "true";
+  return { jobSecret, deliveryEnabled, deliveryStartedAt, resendApiKey, resendFromEmail, reviewRequestsEnabled };
 }
