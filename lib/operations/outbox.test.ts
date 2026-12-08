@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ config: vi.fn(), admin: vi.fn(), customer: vi.fn(), dealer: vi.fn(), generic: vi.fn(), send: vi.fn(), wait: vi.fn(), reminders: vi.fn(), canonical: vi.fn(), bundle: vi.fn(), fanout: vi.fn(), enqueueWinner: vi.fn(), internalWinner: vi.fn() }));
+const mocks = vi.hoisted(() => ({ config: vi.fn(), admin: vi.fn(), customer: vi.fn(), dealer: vi.fn(), generic: vi.fn(), send: vi.fn(), wait: vi.fn(), reminders: vi.fn(), canonical: vi.fn(), bundle: vi.fn(), fanout: vi.fn(), enqueueWinner: vi.fn(), internalWinner: vi.fn(), review: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/env", () => ({ getOperationsConfig: mocks.config }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.admin }));
 vi.mock("@/lib/email/application-confirmation-content", () => ({ loadApplicationConfirmationEmail: mocks.customer }));
 vi.mock("@/lib/email/dealer-listing-content", () => ({ loadDealerListingEmail: mocks.dealer }));
 vi.mock("@/lib/email/notification-content", () => ({ loadNotificationContent: mocks.generic }));
+vi.mock("@/lib/email/sale-review", () => ({ SALE_REVIEW_EVENT: "application.sale_review_request", loadSaleReviewEmail: mocks.review }));
 vi.mock("@/lib/email/internal-winner", () => ({ INTERNAL_WINNER_EVENT: "bid_round.internal_winner_reserved", enqueueInternalWinnerNotification: mocks.enqueueWinner, loadInternalWinnerEmail: mocks.internalWinner }));
 vi.mock("@/lib/email/auction-notification-policy", () => ({ enqueueEndingReminders: mocks.reminders, assertCanonicalOutbidLoss: mocks.canonical, bundleParticipantOutbid: mocks.bundle, isParticipantFanout: mocks.fanout }));
 vi.mock("@/lib/email/resend", () => ({ sendResendEmail: mocks.send, waitForResendSlot: mocks.wait }));
@@ -15,13 +16,13 @@ import { trySendApplicationConfirmation } from "../email/application-confirmatio
 import { notificationTestDatabase, testEntityId, testNotification, testNow } from "../email/notification-test-database";
 
 const cutoff = "2026-11-29T11:00:00.000Z";
-const config = { deliveryEnabled: true, deliveryStartedAt: cutoff, resendApiKey: "test-key", resendFromEmail: "Test <sender@example.test>", jobSecret: "x".repeat(32) };
+const config = { deliveryEnabled: true, deliveryStartedAt: cutoff, resendApiKey: "test-key", resendFromEmail: "Test <sender@example.test>", jobSecret: "x".repeat(32), reviewRequestsEnabled: false };
 
 describe("scheduled forward-only mail recovery", () => {
   beforeEach(() => {
     vi.resetAllMocks(); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(testNow);
     mocks.config.mockReturnValue(config);
-    for (const load of [mocks.customer, mocks.dealer, mocks.generic, mocks.internalWinner]) load.mockResolvedValue({ subject: "Test", html: "<p>Test</p>", text: "Test" });
+    for (const load of [mocks.customer, mocks.dealer, mocks.generic, mocks.internalWinner, mocks.review]) load.mockResolvedValue({ subject: "Test", html: "<p>Test</p>", text: "Test" });
     mocks.send.mockResolvedValue("30000000-0000-4000-8000-000000000001");
     mocks.wait.mockResolvedValue(undefined);
     mocks.reminders.mockResolvedValue(undefined);
@@ -161,6 +162,30 @@ describe("scheduled forward-only mail recovery", () => {
   it.each([{ deliveryEnabled: false }, { deliveryStartedAt: null }])("fails closed without activation and cutoff", async overrides => {
     mocks.config.mockReturnValue({ ...config, ...overrides });
     await expect(runOutboxBatch()).rejects.toThrow("outbox_delivery_disabled"); expect(mocks.admin).not.toHaveBeenCalled();
+  });
+
+  it("holds review mail before admin enables it without blocking ordinary notifications", async () => {
+    const review = testNotification(1, { event_type: "application.sale_review_request", entity_type: "application", payload: { application_id: testEntityId }, idempotency_key: "application.sale_review_request:" + testEntityId });
+    const normal = testNotification(2);
+    const db = notificationTestDatabase([review, normal]);
+    mocks.admin.mockReturnValue(db.admin);
+    expect(await runOutboxBatch()).toEqual({ processed: 1, failed: 0, cancelled: 0 });
+    expect(db.rows[0].status).toBe("pending");
+    expect(db.rows[1].status).toBe("sent");
+    expect(mocks.review).not.toHaveBeenCalled();
+  });
+
+  it("delivers a queued review mail once enabled and only with the verified renderer", async () => {
+    vi.stubEnv("REVIEW_REQUESTS_ENABLED", "true");
+    mocks.config.mockReturnValue({ ...config, reviewRequestsEnabled: true });
+    const review = testNotification(1, { event_type: "application.sale_review_request", entity_type: "application", payload: { application_id: testEntityId }, idempotency_key: "application.sale_review_request:" + testEntityId });
+    const db = notificationTestDatabase([review]);
+    mocks.admin.mockReturnValue(db.admin);
+    expect(await runOutboxBatch()).toEqual({ processed: 1, failed: 0, cancelled: 0 });
+    expect(db.rows[0].status).toBe("sent");
+    expect(mocks.review).toHaveBeenCalledOnce();
+    expect(mocks.generic).not.toHaveBeenCalled();
+    expect(mocks.send).toHaveBeenCalledWith("test-key", review.idempotency_key, expect.objectContaining({ to: [review.recipient] }));
   });
 
   it("uses the same customer design and exact recipient for recovery", async () => {
