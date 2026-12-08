@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdminRole } from "@/lib/auth/dal";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { enqueueSaleReviewRequest } from "@/lib/email/sale-review";
 
 const soldInputSchema = z.object({ applicationId: z.string().uuid(), confirmed: z.literal(true) });
 
@@ -22,7 +24,16 @@ export async function markApplicationSoldAction(input: unknown) {
     ] as const;
     return { ok: false, message: known.find(([key]) => error.message.includes(key))?.[1] ?? "De auto kon niet als verkocht worden gemarkeerd. Probeer het opnieuw." };
   }
+  let reviewScheduled = true;
+  try { await enqueueSaleReviewRequest(createAdminClient(), parsed.data.applicationId); }
+  catch { reviewScheduled = false; }
   for (const path of ["/beheer/aanvragen", "/beheer/veilingen", "/beheer/operatie", "/dealer", "/dealer/biedingen", "/dealer/gewonnen", `/beheer/aanvragen/${parsed.data.applicationId}`]) revalidatePath(path);
   revalidatePath("/dealer/aanbod", "layout");
-  return { ok: true, message: "De auto is als verkocht gemarkeerd en staat niet meer in het aanbod." };
+  return {
+    ok: true,
+    reviewScheduled,
+    message: reviewScheduled
+      ? "De auto is als verkocht gemarkeerd. Eén reviewverzoek is voor 24 uur later ingepland; bezorging blijft uit tot de proefmail is goedgekeurd."
+      : "De auto is als verkocht opgeslagen, maar de reviewmail kon niet worden ingepland. Klik nogmaals op Ja, verkocht om dat opnieuw te proberen.",
+  };
 }
