@@ -10,6 +10,7 @@ import { loadDealerListingEmail } from "@/lib/email/dealer-listing-content";
 import { loadInternalApplicationEmail } from "@/lib/email/internal-application";
 import { enqueueInternalWinnerNotification, INTERNAL_WINNER_EVENT, loadInternalWinnerEmail } from "@/lib/email/internal-winner";
 import { loadNotificationContent } from "@/lib/email/notification-content";
+import { SALE_REVIEW_EVENT, loadSaleReviewEmail } from "@/lib/email/sale-review";
 import { assertCanonicalOutbidLoss, bundleParticipantOutbid, enqueueEndingReminders, isParticipantFanout } from "@/lib/email/auction-notification-policy";
 import { claimNotification, completeNotification, isPermanentDeliveryFailure, notificationColumns, queuedNotificationSchema, safeDeliveryError } from "@/lib/email/notification-queue";
 import { sendResendEmail, waitForResendSlot } from "@/lib/email/resend";
@@ -30,12 +31,17 @@ export async function deliverNotificationEmail(item: NotificationDeliveryItem, a
     }
     await assertCanonicalOutbidLoss(admin, item);
   }
+  if (item.event_type === SALE_REVIEW_EVENT && process.env.REVIEW_REQUESTS_ENABLED !== "true") {
+    throw new Error("sale_review_disabled");
+  }
   // Persist the independent staff notice before attempting dealer delivery.
   // If enqueue fails the source remains retryable; if dealer delivery fails the
   // staff notice already exists and can be processed independently.
   if (item.event_type === "bid_round.winner_reserved") await enqueueInternalWinnerNotification(admin, item);
   await waitForResendSlot();
-  const content = item.event_type === "application.received"
+  const content = item.event_type === SALE_REVIEW_EVENT
+    ? await loadSaleReviewEmail(admin, item)
+    : item.event_type === "application.received"
     ? await loadApplicationConfirmationEmail(admin, item.entity_id, item.payload, item.recipient)
     : item.event_type === "listing.published"
       ? await loadDealerListingEmail(admin, item)
@@ -81,7 +87,8 @@ export async function runOutboxBatch(limit = 25) {
     const urgent = batchSchema.safeParse(urgentResult.data);
     if (urgentResult.error || !urgent.success) throw new Error("outbox_batch_unavailable");
     const remainingLimit = batchLimit - urgent.data.length;
-    const otherResult = remainingLimit ? await dueQuery().not("event_type", "in", `(${priority.join(",")})`).limit(remainingLimit) : { data: [], error: null };
+    const excluded = config.reviewRequestsEnabled ? priority : [...priority, SALE_REVIEW_EVENT];
+    const otherResult = remainingLimit ? await dueQuery().not("event_type", "in", `(${excluded.join(",")})`).limit(remainingLimit) : { data: [], error: null };
     const other = batchSchema.safeParse(otherResult.data);
     if (otherResult.error || !other.success) throw new Error("outbox_batch_unavailable");
     const rows = [...urgent.data, ...other.data];
