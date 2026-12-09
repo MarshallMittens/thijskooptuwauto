@@ -18,6 +18,7 @@ import { LEGAL_DOWNLOAD, LEGAL_VERSION } from "@/lib/legal/documents";
 import { kentekenFont } from "@/lib/fonts";
 import { createClient } from "@/lib/supabase/browser";
 import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } from "@/lib/uploads/browser-image";
+import { trackTaxatieComplete, trackTaxatieError, trackTaxatieStart, trackTaxatieStep, type TaxatieErrorStage } from "@/lib/analytics/events";
 
 const STORAGE_KEY = "thijskooptuauto.application.v1";
 const IDEMPOTENCY_KEY = "thijskooptuauto.application.idempotency.v1";
@@ -117,15 +118,19 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   }, [ready, step]);
 
   const move = useCallback((nextStep: number) => {
+    trackTaxatieStart(idempotencyKey);
+    trackTaxatieStep(idempotencyKey, nextStep);
     setError("");
     setTermsAccepted(false);
     setStep(nextStep);
     persist(nextStep);
-  }, [persist]);
+  }, [idempotencyKey, persist]);
 
   const lookupRegistration = useCallback(async (registrationInput?: string) => {
     const registration = normalizeRegistration(registrationInput ?? vehicle.registration);
     if (!/^[A-Z0-9]{6,8}$/.test(registration)) { setError("Vul een volledig Nederlands kenteken in."); return; }
+    trackTaxatieStart(idempotencyKey);
+    trackTaxatieStep(idempotencyKey, 1);
     setBusy(true); setError(""); setRdwMessage("");
     try {
       void fetch("/api/analytics/form-start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventKey: idempotencyKey, website }) }).catch(() => undefined);
@@ -180,6 +185,8 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
   async function addPhotos(chosen: File[], prefix?: string) {
     if (!chosen.length || photoSelectionBusy.current) return;
+    trackTaxatieStart(idempotencyKey);
+    trackTaxatieStep(idempotencyKey, 4);
     const retained = prefix ? photos.filter((photo) => !photo.name.startsWith(prefix)) : photos;
     if (retained.length + chosen.length > MAX_PHOTOS) { setError(`Selecteer maximaal ${MAX_PHOTOS} foto’s.`); return; }
     photoSelectionBusy.current = true;
@@ -194,6 +201,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       setPhotos((current) => [...(prefix ? current.filter((photo) => !photo.name.startsWith(prefix)) : current), ...prepared]);
       persist(4);
     } catch (cause) {
+      trackTaxatieError("foto_verwerken");
       setError(cause instanceof Error ? cause.message : "De foto kon niet worden verwerkt. Kies de foto opnieuw.");
     } finally {
       photoSelectionBusy.current = false;
@@ -207,12 +215,29 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     try { await addPhotos(chosen); } finally { input.value = ""; }
   }
 
+  function trackInteraction() {
+    trackTaxatieStart(idempotencyKey);
+    trackTaxatieStep(idempotencyKey, step);
+  }
+
+  function finishSubmission(reference: string) {
+    trackTaxatieComplete(idempotencyKey);
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(IDEMPOTENCY_KEY);
+    } catch {
+      // The application is already saved; storage failure must not hide success.
+    }
+    router.push(`/auto-aanmelden/bedankt?referentie=${encodeURIComponent(reference)}`);
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step !== 6 || busy || preparingPhotos) return;
     if (!termsAccepted) { setError("Ga eerst akkoord met de voorwaarden."); return; }
     if (!hasTransportChoice(condition.transport)) { move(3); setError(transportRequiredMessage); return; }
     setBusy(true); setError("");
+    let errorStage: TaxatieErrorStage | undefined;
     try {
       const payloadResult = applicationPayloadSchema.safeParse({
         vehicle: { ...vehicle, year: vehicle.year ? Number(vehicle.year) : null },
@@ -232,14 +257,16 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
       const normalizedPhotos = photos;
 
+      errorStage = "upload_voorbereiden";
       setSubmitStatus("Privé-upload voorbereiden…");
       const draftResponse = await fetch("/api/applications/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey, photoCount: normalizedPhotos.length, website }) });
       const draft = await draftResponse.json() as { error?: string; completed?: boolean; reference?: string; draftId?: string; draftToken?: string; uploads?: { path: string; token: string }[] };
       if (!draftResponse.ok) throw new Error(draft.error || "De upload kon niet worden gestart.");
-      if (draft.completed && draft.reference) { router.push(`/auto-aanmelden/bedankt?referentie=${encodeURIComponent(draft.reference)}`); return; }
+      if (draft.completed && draft.reference) { finishSubmission(draft.reference); return; }
       if (!draft.draftId || !draft.draftToken || draft.uploads?.length !== normalizedPhotos.length) throw new Error("De uploadmachtiging is onvolledig.");
 
       const supabase = createClient();
+      errorStage = "foto_uploaden";
       for (let index = 0; index < normalizedPhotos.length; index += 1) {
         setSubmitStatus(`Foto ${index + 1} van ${normalizedPhotos.length} uploaden…`);
         const upload = draft.uploads[index];
@@ -247,21 +274,22 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         if (uploadError) throw new Error("Een foto kon niet worden geüpload. Probeer het opnieuw.");
       }
 
+      errorStage = "aanvraag_opslaan";
       setSubmitStatus("Aanvraag controleren en opslaan…");
       const finalizeResponse = await fetch("/api/applications/finalize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idempotencyKey, draftId: draft.draftId, draftToken: draft.draftToken, photoPaths: draft.uploads.map((upload) => upload.path), payload: payloadResult.data, termsAccepted, termsVersion: LEGAL_VERSION, website }) });
       const finalized = await finalizeResponse.json() as { error?: string; reference?: string };
       if (!finalizeResponse.ok || !finalized.reference) throw new Error(finalized.error || "De aanvraag kon niet worden opgeslagen.");
 
-      sessionStorage.removeItem(STORAGE_KEY); sessionStorage.removeItem(IDEMPOTENCY_KEY);
-      router.push(`/auto-aanmelden/bedankt?referentie=${encodeURIComponent(finalized.reference)}`);
+      finishSubmission(finalized.reference);
     } catch (submissionError) {
+      if (errorStage) trackTaxatieError(errorStage);
       setError(submissionError instanceof Error ? submissionError.message : "De aanvraag kon niet worden verstuurd.");
       setSubmitStatus("");
     } finally { setBusy(false); }
   }
 
   return (
-    <form onSubmit={submit} aria-busy={!ready || busy || preparingPhotos} className={`${kentekenFont.variable} application-wizard min-w-0 rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_70px_rgba(7,19,39,.08)] sm:p-8`} noValidate>
+    <form onSubmit={submit} onChangeCapture={trackInteraction} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest("button")) trackInteraction(); }} aria-busy={!ready || busy || preparingPhotos} className={`${kentekenFont.variable} application-wizard min-w-0 rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_70px_rgba(7,19,39,.08)] sm:p-8`} noValidate>
       <fieldset disabled={!ready} className="contents">
       <div className="flex items-center justify-between gap-4"><div><p className="text-sm font-bold text-[#a64b00]">Stap {step} van 6</p><h2 ref={stepHeading} tabIndex={-1} className="mt-1 text-2xl font-black focus:outline-none">{stepLabels[step - 1]}</h2></div><span className="text-sm text-slate-500">{Math.round((step / 6) * 100)}%</span></div>
       <Progress value={(step / 6) * 100} className="mt-4" aria-label={`Voortgang: stap ${step} van 6`} />

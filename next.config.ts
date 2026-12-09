@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/sign/**" },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/auto-verkopen-als-particulier", destination: "/hoe-werkt-het", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

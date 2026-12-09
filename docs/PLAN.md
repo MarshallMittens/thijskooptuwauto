@@ -1,5 +1,13 @@
 # Bouwplan en voortgang
 
+## Aanvraagmeting en oude publieke routes — 9 december 2026
+
+- De bestaande Google-tag ontvangt afzonderlijke gebeurtenissen voor een echte start, bereikte formulierstappen, technische foutfasen en een serverbevestigde taxatieaanvraag. Een bedankpaginaweergave telt niet zelfstandig als aanvraag.
+- Een bedrijfsregistratie wordt gemeten nadat `register_company` succesvol een bedrijfs-ID heeft teruggegeven; de client krijgt uitsluitend een willekeurige ontvangstbevestiging voor lokale ontdubbeling en navigeert daarna naar de wachtpagina.
+- Het transport gebruikt alleen de bestaande `gtag`-functie en bestaande Analytics-bestemming. Er komen geen extra tagloader, configuratieopdracht of handmatige paginaweergaven bij. Nieuwe events bevatten vaste parameters en opgeschoonde URL-velden. Lokale en previewhosts sturen deze events niet naar productie.
+- Twee gerichte permanente redirects herstellen `/home` naar `/` en `/auto-verkopen-als-particulier` naar `/hoe-werkt-het`. Niet-bestaande feedroutes behouden hun 404-respons.
+- De technische meetafspraken en de resterende instellingen voor belangrijke gebeurtenissen, aangepaste dimensies en rapportvergelijkingen staan in `docs/ANALYTICS.md`. Codecontrole en daadwerkelijke ontvangst in Analytics zijn afzonderlijke oplevercontroles.
+
 ## Google-reviewverzoek 24 uur na verkoop — 8 december 2026
 
 - De bestaande adminactie die een auto daadwerkelijk als verkocht markeert, maakt nu één idempotente outboxmelding met een eerste verzendmoment exact 24 uur na sold_at. De verkoop zelf blijft geldig wanneer e-mailinplanning tijdelijk faalt; beheer krijgt dan een expliciete melding en kan veilig opnieuw proberen.

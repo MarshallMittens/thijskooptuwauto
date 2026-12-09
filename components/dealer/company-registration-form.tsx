@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   registerCompany,
@@ -9,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { trackDealerRegistrationComplete } from "@/lib/analytics/events";
 
 const initialState: CompanyActionState = {};
 
@@ -27,6 +29,13 @@ const fields = [
 
 export function CompanyRegistrationForm() {
   const [state, action, pending] = useActionState(registerCompany, initialState);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!state.completedReceipt) return;
+    trackDealerRegistrationComplete(state.completedReceipt);
+    router.replace("/dealer/wachten");
+  }, [router, state.completedReceipt]);
 
   return (
     <form action={action} className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -39,8 +48,9 @@ export function CompanyRegistrationForm() {
       {state.error ? (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 sm:col-span-2" role="alert">{state.error}</p>
       ) : null}
+      {state.completedReceipt ? <p className="text-sm font-semibold text-green-800 sm:col-span-2" role="status">Je bedrijfsgegevens zijn opgeslagen. Je wordt doorgestuurd.</p> : null}
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={pending} className="h-12 bg-[#f7941e] px-6 text-base font-bold text-[#090909] hover:bg-[#ffad45]">
+        <Button type="submit" disabled={pending || Boolean(state.completedReceipt)} className="h-12 bg-[#f7941e] px-6 text-base font-bold text-[#090909] hover:bg-[#ffad45]">
           {pending ? "Registratie opslaan…" : "Bedrijf ter goedkeuring aanmelden"}
         </Button>
       </div>

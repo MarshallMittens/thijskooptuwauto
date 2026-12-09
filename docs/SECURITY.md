@@ -1,5 +1,13 @@
 # Beveiligingsmodel
 
+## Afgebakende bedrijfsgebeurtenissen — 9 december 2026
+
+De nieuwe Analytics-helper accepteert uitsluitend vaste gebeurtenisnamen, rubrieken, stapnamen/nummers en technische foutfasen. Kentekens, vrije formulierinvoer, bedrijfs-ID's, referenties, foto's, e-mailadressen en tokens worden niet als eventparameters verstuurd. De lokale aanvraag-/registratiesleutel wordt alleen gebruikt voor ontdubbeling in geheugen en sessionStorage. Nieuwe hits gebruiken een vaste formulier-URL zonder querystring en alleen de HTTP(S)-origin van de verwijzer. Deze beperking betreft de nieuwe hits; de bestaande automatische meting wordt hierdoor niet met terugwerkende kracht gewijzigd.
+
+Alleen de twee productiehostnamen kunnen deze nieuwe gebeurtenissen verzenden. Analyticsfouten, ontbrekende tags en geblokkeerde browseropslag mogen een opgeslagen aanvraag of bedrijfsregistratie niet ongedaan maken of de vervolgnavigatie blokkeren. De bestaande Google-tag blijft de enige eigenaar van paginaweergaven en bestaande toestemmingsafhandeling. Er worden geen nieuwe meetbestemmingen of toestemmingen ingeschakeld.
+
+De bedrijfsregistratie behoudt `requireUser`, schemavalidatie en de bestaande databasefunctie. Alleen een geslaagde registratie met teruggegeven bedrijfs-ID levert een willekeurige ontvangstbevestiging aan de client. Databaserechten, RLS, sessies en rollen wijzigen niet. De redirects zijn beperkt tot twee oude publieke paden.
+
 ## Google Tag Manager — 3 december 2026
 
 Op expliciet verzoek van de eigenaar laden normale websitepagina's de externe Google Tag Manager-container `GTM-M92M58DD`. De applicatie initialiseert alleen de aangeleverde datalaag en stuurt zelf geen formulierinhoud, kentekens, contactgegevens of sessietokens als aangepaste analyticsvelden. Welke gegevens Google-tags automatisch meten en welke toestemming daarvoor is ingesteld, hangt af van de extern beheerde containerconfiguratie; die is niet met deze broncodewijziging gecontroleerd. De bestaande auth-bevestigingsrespons behoudt zijn beperkte CSP en krijgt geen trackers. Bestaande beveiligingsheaders, autorisatie en databaserechten wijzigen niet.

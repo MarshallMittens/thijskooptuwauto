@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth/dal";
 import { companyRegistrationSchema } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 
-export type CompanyActionState = { error?: string };
+export type CompanyActionState = { error?: string; completedReceipt?: string };
 
 export async function registerCompany(
   _previousState: CompanyActionState,
@@ -33,7 +33,7 @@ export async function registerCompany(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("register_company", {
+  const { data: companyId, error } = await supabase.rpc("register_company", {
     p_legal_name: parsed.data.legalName,
     p_trade_name: parsed.data.tradeName || null,
     p_kvk_number: parsed.data.kvkNumber,
@@ -46,9 +46,12 @@ export async function registerCompany(
     p_phone: parsed.data.phone,
   });
 
-  if (error) {
+  if (error || !companyId) {
     return { error: "Het bedrijf kon niet worden geregistreerd. Mogelijk bestaat het KvK-nummer al." };
   }
 
-  redirect("/dealer/wachten");
+  // Return only an opaque, non-identifying receipt after storage succeeds. The
+  // client can record completion before navigating; a visit to /dealer/wachten
+  // itself never counts as a new registration.
+  return { completedReceipt: crypto.randomUUID() };
 }

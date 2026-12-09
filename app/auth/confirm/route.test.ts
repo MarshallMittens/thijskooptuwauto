@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ createClient: vi.fn(), verifyOtp: vi.fn(), rpc: vi.fn() }));
@@ -64,14 +64,24 @@ describe("beveiligde e-mailbevestiging", () => {
     expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   });
 
-  it.each([
-    ["recovery", "/wachtwoord-wijzigen", "Nieuw wachtwoord kiezen"],
-    ["email", `/mijn-aanvraag/activeren?referentie=${reference}`, "Mijn aanvraag openen"],
-  ])("toont de juiste knop voor %s", async (type, next, label) => {
-    const response = await GET(new Request(`${appUrl}/auth/confirm?${params(type, next)}`));
+  it("toont de juiste knop voor wachtwoordherstel", async () => {
+    const response = await GET(new Request(`${appUrl}/auth/confirm?${params("recovery", "/wachtwoord-wijzigen")}`));
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain(label);
+    expect(await response.text()).toContain("Nieuw wachtwoord kiezen");
     expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("weigert oude verkoperslinks zonder een bevestigingsformulier of cookie aan te maken", async () => {
+    // The private seller account flow was retired; only dealer signup and recovery remain.
+    const response = await GET(new Request(`${appUrl}/auth/confirm?${params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)}`));
+    expect(response.status).toBe(400);
+    const html = await response.text();
+    expect(html).not.toContain('<form');
+    expect(html).not.toContain("Mijn aanvraag openen");
+    expect(response.headers.get("set-cookie")).toBeNull();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it.each(["signup", "invite", "email_change", "magiclink", "sms", "onbekend"])("weigert niet ondersteund bevestigingstype %s", async type => {
@@ -182,17 +192,27 @@ describe("beveiligde e-mailbevestiging", () => {
     expect(response.headers.get("location")).toBe(`${appUrl}/wachtwoord-wijzigen`);
   });
 
-  it("koppelt een verkopersdossier pas nadat Supabase de e-maillink geverifieerd heeft", async () => {
-    const response = await POST(await confirmedPost(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
-    expect(mocks.verifyOtp.mock.invocationCallOrder[0]).toBeLessThan(mocks.rpc.mock.invocationCallOrder[0]);
-    expect(mocks.rpc).toHaveBeenCalledWith("claim_seller_application", { p_reference: reference });
-    expect(response.headers.get("location")).toBe(`${appUrl}/mijn-aanvraag?geverifieerd=1`);
+  it("weigert een rechtstreeks ingestuurd oud verkopersformulier vóór tokenverificatie", async () => {
+    const response = await POST(post(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
+    expect(response.status).toBe(400);
+    expect(response.headers.get("location")).toBeNull();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
-  it("behoudt een geweigerde dossierkoppeling als fout", async () => {
-    mocks.rpc.mockResolvedValue({ error: { message: "niet toegestaan" } });
-    const response = await POST(await confirmedPost(params("email", `/mijn-aanvraag/activeren?referentie=${reference}`)));
-    expect(response.headers.get("location")).toBe(`${appUrl}/mijn-aanvraag?fout=koppelen`);
+  it("heropent de oude verkopersroute ook niet met een geldige browserbevestiging", async () => {
+    const { cookie } = await landingFor(params());
+    const body = params("email", `/mijn-aanvraag/activeren?referentie=${reference}`);
+    const nonce = cookie.slice(cookie.indexOf("=") + 1);
+    // Isolate destination validation from the browser-binding guard: this challenge is valid.
+    body.set("challenge", createHmac("sha256", nonce).update(JSON.stringify([token, "email", body.get("redirect_to")])).digest("hex"));
+    const response = await POST(post(body, appUrl, cookie, "same-origin"));
+    expect(response.status).toBe(400);
+    expect(response.headers.get("location")).toBeNull();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
   it.each([
