@@ -55,6 +55,16 @@ Een funnel kan `taxatie_start`, de vereiste bereikte stappen en `generate_lead` 
 - Chrome-flow controleren met fictieve gegevens; een werkelijke testaanvraag of registratie kan e-mails activeren en is geen noodzakelijke voorwaarde voor de unitproeven.
 - Safari en echte iPhone-/iPad-camera's moeten afzonderlijk op die apparaten worden gecontroleerd. Chrome en nagebootste browserobjecten bewijzen dat niet.
 
+## Uitvoeringscontrole op 9 december 2026
+
+Implementatiecommit `327cd39e01e409f4dd68b5af7c235ca67d4e18fd` is gepubliceerd; zowel GitHub CI als Vercel meldden succes. Lint, typecheck, repositorycontrole, productiebuild en alle 643 tests slaagden onder Node 22. Docker ontbreekt lokaal, daarom zijn de databasetests niet uitgevoerd. De wijziging bevat geen database- of RLS-mutaties.
+
+De beide oude publieke routes zijn op de live website geopend en komen op hun bedoelde bestemmingen uit. In Chrome is het taxatieformulier met fictieve gegevens tot stap 6 doorlopen, inclusief de handmatige voertuigfallback en een lokaal naar JPEG verwerkte test-PNG met zichtbare preview. De voorwaarden zijn niet geaccepteerd en er is geen aanvraag verstuurd.
+
+Tag Assistant toonde voor de productieversie één `taxatie_start` en de zes bereikte `taxatie_step`-gebeurtenissen. Onder **Hits verstuurd** zijn de start en stap 6 gecontroleerd op bestemming `G-28J293WH3D`; de laatste bevat `step_number=6`, `step_name=bevestigen`, `site_section=publiek` en de vaste formulier-URL. Dat bevestigt de verzending van deze gecontroleerde hits, niet de rapportverwerking in GA4. De succesgebeurtenissen zijn met code- en unittests gecontroleerd, niet met een nieuwe echte productieaanvraag of bedrijfsregistratie.
+
+Na beschikbaar komen van de Supabase-verbinding zijn geaggregeerde historische aantallen alleen-lezen gecontroleerd. De controle koppelt afgeronde interne productevents aan de bijbehorende formulierpogingen en opgeslagen aanvragen; operationele aantallen staan uitsluitend in het private analyserapport. Test- en klantaanvragen zijn daarmee niet automatisch onderscheiden. GA4-beheer blijft door ontbrekende rechten onbevestigd; een echte Safari-/iOS-apparaattest staat nog open.
+
 ## Officiële documentatie
 
 - [Google-tag installeren](https://developers.google.com/tag-platform/gtagjs)
