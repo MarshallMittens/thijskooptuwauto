@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Star } from "lucide-react";
 import { LanguageSwitch } from "@/components/public/language-switch";
 import { TrustTicker } from "@/components/public/trust-ticker";
+import { ChristmasLights } from "@/components/public/christmas-lights";
 
 import { googleReviewSummary } from "@/lib/public/google-reviews";
 import { MobileMenu } from "@/components/ui/mobile-menu";
@@ -34,6 +35,7 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
         </div>
       </aside>
       <header className={inverse ? "sticky top-0 z-50 border-b border-white/10 bg-[#090909]/95 text-white backdrop-blur-sm" : "sticky top-0 z-50 border-b border-white/10 bg-[#090909] text-white"}>
+        <ChristmasLights />
         <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-10">
           <Link href="/" className="inline-flex shrink-0 items-center" aria-label="Thijs koopt uw auto — startpagina">
             <Image src="/tkua-logo.png" alt="" width={220} height={222} priority className="h-12 w-auto sm:h-14 lg:h-16 xl:h-20" />

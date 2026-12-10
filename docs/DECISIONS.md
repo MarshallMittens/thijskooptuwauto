@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Kerstverlichting boven de header — 10 december 2026
+
+De eigenaar wil gekleurde, mooi knipperende kerstboomverlichting in dezelfde illustratiestijl als de kerstman. Het snoer krijgt een eigen smalle strook in de sticky openbare header. De lampjes blijven herkenbaar aanwezig en lichten met rustige, versprongen CSS-cycli op. Er komen geen timers, extra animatiebibliotheek of bediening boven op het menu bij. Verminderde beweging schakelt de animatie expliciet uit.
+
 ## Kerstillustraties op de homepage — 10 december 2026
 
 De eigenaar heeft beide nieuwe kerstmanvarianten gekozen en expliciet gevraagd ze op de website toe te passen. De bestaande posities en opkomstanimatie worden gebruikt met nieuwe, op de illustraties afgestemde handmaskers. De figuren zijn decoratief en onderscheppen geen formulierbediening. Er is geen kalendergestuurde omschakeling toegevoegd.
