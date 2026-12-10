@@ -1,5 +1,11 @@
 # Bouwplan en voortgang
 
+## Kerstman bij de kentekenbalk — 10 december 2026
+
+- De twee op verzoek gemaakte kerstmanillustraties vervangen het Pietje: de zijwaartse pose naast de kaart op desktop en iPad liggend, de frontale pose boven de kaart op mobiel.
+- Transparante WebP-bestanden behouden de oorspronkelijke beeldverhoudingen. Nieuwe handmaskers en offsets sluiten aan op de randen in de nieuwe illustraties, zodat alleen de handschoenen voor de kaart verschijnen.
+- De bestaande eenmalige opkomst na beeldladen, decoratieve toegankelijkheidsinstelling, klikdoorgifte en weergave zonder animatie bij verminderde beweging blijven behouden. De mobiele bovenruimte is aangepast aan de nieuwe pose.
+
 ## Oude links uit Google Zoeken — 10 december 2026
 
 - De oude dagwaardepagina verwijst permanent naar `/auto-aanmelden`. De pagina over verkopen aan een opkoper verwijst permanent naar `/hoe-werkt-het`.

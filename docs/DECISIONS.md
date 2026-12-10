@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Kerstillustraties op de homepage — 10 december 2026
+
+De eigenaar heeft beide nieuwe kerstmanvarianten gekozen en expliciet gevraagd ze op de website toe te passen. De bestaande posities en opkomstanimatie worden gebruikt met nieuwe, op de illustraties afgestemde handmaskers. De figuren zijn decoratief en onderscheppen geen formulierbediening. Er is geen kalendergestuurde omschakeling toegevoegd.
+
 ## Reviewverzoek na afgeronde verkoop — 8 december 2026
 
 De eigenaar wil 24 uur nadat een auto echt is verkocht één persoonlijke Google-reviewmail laten verzenden, en eerst een proefmail ontvangen. De bestaande, expliciet bevestigde beheeractie met sold_at is het startpunt. We gebruiken de bestaande outbox met next_attempt_at = sold_at + 24 uur, een unieke event+application-id sleutel en opnieuw geverifieerde verkopergegevens. Geen berichten bij veilingafsluiting, een bod of een niet-verkochte auto. De outboxworker blijft zijn bestaande veilige forward-only grens toepassen.
