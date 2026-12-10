@@ -1,5 +1,13 @@
 # Bouwplan en voortgang
 
+## Gekleurde kerstverlichting in de header — 10 december 2026
+
+- Een transparant geschilderd lampje in de stijl van de kerstman vormt een gekleurd snoer aan de onderrand van de openbare header, boven de grote foto. De overlay laat het logo, menu en taalkeuze vrij en heeft voldoende hoogte voor de volledige lampjes en hun gloed.
+- De doorlopende kabel krijgt wisselende bogen. Ophangpunten, tussenafstanden en hoeken variëren; elk lampje blijft exact aan zijn eigen kabelpunt vastzitten.
+- De mobiele homepage en tekstpagina’s houden 80 pixels bovenruimte onder de header, zodat de hangende verlichting geen koptekst raakt. De bestaande desktopindeling van de homepage en fotobanden blijven behouden.
+- Zes kleurvarianten knipperen met verschillende vertragingen en cycli van 2,6 tot 4 seconden. Heldere pieken wisselen af met duidelijk gedimde fasen. Het aantal zichtbare lampjes past zich aan de schermbreedte aan.
+- De versiering gebruikt uitsluitend CSS-animaties, onderschept geen klikken en is verborgen voor hulptechnologie. Bij verminderde beweging blijft een zachte vaste verlichting zichtbaar.
+
 ## Kerstman bij de kentekenbalk — 10 december 2026
 
 - De twee op verzoek gemaakte kerstmanillustraties vervangen het Pietje: de zijwaartse pose naast de kaart op desktop en iPad liggend, de frontale pose boven de kaart op mobiel.

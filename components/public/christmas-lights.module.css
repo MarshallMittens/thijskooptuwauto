@@ -1,0 +1,112 @@
+.string {
+  --bulb-height: 30px;
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  right: 0;
+  z-index: 0;
+  display: flex;
+  height: 68px;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+}
+
+.light {
+  position: relative;
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.light:nth-child(-n + 8) {
+  display: block;
+}
+
+.wire {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 32px;
+}
+
+.bulb {
+  position: absolute;
+  top: calc(var(--light-y) - var(--bulb-height) * .1);
+  left: var(--light-x);
+  width: calc(var(--bulb-height) * 109 / 240);
+  height: var(--bulb-height);
+  transform: translateX(-50%) rotate(var(--light-tilt));
+  transform-origin: 50% 10%;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  background: url("/christmas-bulb.webp") center / contain no-repeat;
+  filter: hue-rotate(var(--light-hue)) saturate(1.35) brightness(.8);
+  animation: light-up var(--light-duration) ease-in-out var(--light-delay) infinite;
+}
+
+.glow {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  width: calc(var(--bulb-height) * 1.25);
+  height: calc(var(--bulb-height) * 1.25);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--light-glow) 0%, transparent 68%);
+  opacity: .2;
+  animation: glow-up var(--light-duration) ease-in-out var(--light-delay) infinite;
+}
+
+@keyframes light-up {
+  0%, 18%, 51%, 68%, 100% {
+    filter: hue-rotate(var(--light-hue)) saturate(1.2) brightness(.38);
+    opacity: .65;
+  }
+  27%, 37% {
+    filter: hue-rotate(var(--light-hue)) saturate(1.4) brightness(1.65);
+    opacity: 1;
+  }
+  79%, 86% {
+    filter: hue-rotate(var(--light-hue)) saturate(1.4) brightness(1.45);
+    opacity: 1;
+  }
+}
+
+@keyframes glow-up {
+  0%, 18%, 51%, 68%, 100% { opacity: .02; }
+  27%, 37% { opacity: .85; }
+  79%, 86% { opacity: .65; }
+}
+
+@media (min-width: 640px) {
+  .light:nth-child(-n + 12) { display: block; }
+}
+
+@media (min-width: 1024px) {
+  .string { --bulb-height: 36px; height: 76px; }
+  .light:nth-child(-n + 20) { display: block; }
+}
+
+@media (min-width: 1600px) {
+  .light:nth-child(-n + 28) { display: block; }
+}
+
+@media (min-width: 2560px) {
+  .light:nth-child(-n + 40) { display: block; }
+}
+
+@media (min-width: 3200px) {
+  .light { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art { animation: none; opacity: 1; filter: hue-rotate(var(--light-hue)) saturate(1.2) brightness(1); }
+  .glow { animation: none; opacity: .24; }
+}

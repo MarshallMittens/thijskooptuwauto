@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Kerstverlichting aan de onderrand van de header — 10 december 2026
+
+De eigenaar wil gekleurde, knipperende kerstboomverlichting in dezelfde illustratiestijl als de kerstman. Na de eerste preview kiest hij de onderrand van de sticky header, boven de grote foto, met een kronkelende kabel, losser geplaatste lampjes en duidelijker knipperen. Een transparante overlay met ruime hoogte laat alle lampjes en de volledige gloed zien zonder de navigatie te verhogen. De kabelsegmenten delen hun eindpunten en raaklijnen; de lampen gebruiken dezelfde berekende ophangpunten. Kleur, hoogte, afstand, hoek en animatiefase variëren deterministisch. De navigatie en het mobiele menu staan boven de decoratie. Er komen geen timers, extra animatiebibliotheek of bediening bij. Verminderde beweging schakelt de animatie expliciet uit.
+
 ## Kerstillustraties op de homepage — 10 december 2026
 
 De eigenaar heeft beide nieuwe kerstmanvarianten gekozen en expliciet gevraagd ze op de website toe te passen. De bestaande posities en opkomstanimatie worden gebruikt met nieuwe, op de illustraties afgestemde handmaskers. De figuren zijn decoratief en onderscheppen geen formulierbediening. Er is geen kalendergestuurde omschakeling toegevoegd.

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckCircle2, Star } from "lucide-react";
 import { LanguageSwitch } from "@/components/public/language-switch";
 import { TrustTicker } from "@/components/public/trust-ticker";
+import { ChristmasLights } from "@/components/public/christmas-lights";
 
 import { googleReviewSummary } from "@/lib/public/google-reviews";
 import { MobileMenu } from "@/components/ui/mobile-menu";
@@ -34,7 +35,7 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
         </div>
       </aside>
       <header className={inverse ? "sticky top-0 z-50 border-b border-white/10 bg-[#090909]/95 text-white backdrop-blur-sm" : "sticky top-0 z-50 border-b border-white/10 bg-[#090909] text-white"}>
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-10">
+        <div className="relative z-10 mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-10">
           <Link href="/" className="inline-flex shrink-0 items-center" aria-label="Thijs koopt uw auto — startpagina">
             <Image src="/tkua-logo.png" alt="" width={220} height={222} priority className="h-12 w-auto sm:h-14 lg:h-16 xl:h-20" />
           </Link>
@@ -51,6 +52,7 @@ export function SiteHeader({ inverse = false }: { inverse?: boolean }) {
             <nav aria-label="Mobiele hoofdnavigatie" className="grid gap-1">{links.map(([label, href]) => <Link key={href} href={href} className="public-nav-link flex min-h-11 items-center rounded-xl px-3 py-2 font-bold hover:bg-orange-50"><span className="public-nav-label">{label}</span></Link>)}<Link href="/inloggen?returnTo=%2Fdealer" aria-label="Voor bedrijven: inloggen" className="public-interactive mt-2 flex min-h-11 items-center rounded-xl border border-orange-200 px-3 py-2 font-bold text-[#a64b00]">Inloggen dealer</Link></nav>
           </MobileMenu>
         </div>
+        <ChristmasLights />
       </header>
     </>
   );

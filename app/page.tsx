@@ -39,7 +39,7 @@ export default function Home() {
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,11,16,.78)_0%,rgba(8,11,16,.68)_38%,rgba(8,11,16,.5)_65%,rgba(8,11,16,.9)_100%)] lg:bg-[linear-gradient(90deg,rgba(8,11,16,1)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
           </div>
         </div>
-        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 lg:contents">
+        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-20 pb-12 sm:px-8 sm:pb-16 lg:contents">
           <div className="max-w-[660px] lg:contents">
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance lg:col-start-2 lg:row-start-1 lg:w-full lg:max-w-[620px] lg:self-end lg:pb-[120px] lg:text-[clamp(3.25rem,8svh,4.5rem)]">Benieuwd wat uw auto oplevert?</h1>
             <div className="relative mt-[116px] max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 md:mt-28 lg:col-start-2 lg:row-start-2 lg:-mt-24 lg:w-full lg:max-w-[620px] lg:p-5 lg:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
