@@ -211,6 +211,21 @@ input {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Reserve space from the same dimensions used by the top illustration. */
+.seasonal-santa-card {
+  --santa-top-size: 120px;
+  --santa-top-overlap: calc(var(--santa-top-size) * 129 / 1254);
+  margin-top: calc(var(--santa-top-size) - var(--santa-top-overlap) + 1rem);
+}
+
+@media (min-width: 640px) {
+  .seasonal-santa-card { --santa-top-size: 144px; }
+}
+
+@media (min-width: 1024px) {
+  .seasonal-santa-card { margin-top: -6rem; }
+}
+
 /* The body stays behind the real card edge; only masked hands cross it. */
 .seasonal-santa {
   position: absolute;
@@ -222,9 +237,9 @@ input {
 }
 
 .seasonal-santa--mobile {
-  --santa-width: 120px;
-  --santa-height: 120px;
-  --santa-overlap: calc(var(--santa-height) * 129 / 1254);
+  --santa-width: var(--santa-top-size);
+  --santa-height: var(--santa-top-size);
+  --santa-overlap: var(--santa-top-overlap);
   --santa-start: translateY(100%);
   --santa-hands-mask: url("/seasonal-santa-mobile-hands-mask.svg");
   right: 1rem;
