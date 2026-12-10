@@ -10,9 +10,10 @@
 
 ## Kerstman bij de kentekenbalk — 10 december 2026
 
-- De twee op verzoek gemaakte kerstmanillustraties vervangen het Pietje: de zijwaartse pose naast de kaart op desktop en iPad liggend, de frontale pose boven de kaart op mobiel.
+- De twee op verzoek gemaakte kerstmanillustraties vervangen het Pietje: de zijwaartse pose naast de kaart vanaf 1024 pixels en de frontale pose boven de kaart op alle smallere formaten, inclusief tablets tussen 640 en 1023 pixels.
 - Transparante WebP-bestanden behouden de oorspronkelijke beeldverhoudingen. Nieuwe handmaskers en offsets sluiten aan op de randen in de nieuwe illustraties, zodat alleen de handschoenen voor de kaart verschijnen.
-- De bestaande eenmalige opkomst na beeldladen, decoratieve toegankelijkheidsinstelling, klikdoorgifte en weergave zonder animatie bij verminderde beweging blijven behouden. De mobiele bovenruimte is aangepast aan de nieuwe pose.
+- De bovenvariant is 120 pixels op mobiel en 144 pixels vanaf 640 pixels. De kaart gebruikt dezelfde maat en overlap om steeds 16 pixels ruimte tussen de titel en illustratie te houden. Er zijn geen losse tabletmarges meer die de kerstman verbergen of de titel laten raken.
+- De bestaande eenmalige opkomst na beeldladen, decoratieve toegankelijkheidsinstelling, klikdoorgifte en weergave zonder animatie bij verminderde beweging blijven behouden. Vanaf 1024 pixels blijven de 160 pixels brede zijvariant en de overlap van de kaart met de foto behouden.
 
 ## Oude links uit Google Zoeken — 10 december 2026
 

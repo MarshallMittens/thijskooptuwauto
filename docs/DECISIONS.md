@@ -6,7 +6,7 @@ De eigenaar wil gekleurde, knipperende kerstboomverlichting in dezelfde illustra
 
 ## Kerstillustraties op de homepage — 10 december 2026
 
-De eigenaar heeft beide nieuwe kerstmanvarianten gekozen en expliciet gevraagd ze op de website toe te passen. De bestaande posities en opkomstanimatie worden gebruikt met nieuwe, op de illustraties afgestemde handmaskers. De figuren zijn decoratief en onderscheppen geen formulierbediening. Er is geen kalendergestuurde omschakeling toegevoegd.
+De eigenaar heeft beide nieuwe kerstmanvarianten gekozen en expliciet gevraagd ze op de website toe te passen, en daarna om de plaatsing op alle formaten te herstellen zoals bij het Pietje. De overgenomen zichtbaarheidsklassen lieten tussen 640 en 1023 pixels beide varianten verdwijnen. De bovenvariant blijft daarom zichtbaar tot de desktopindeling vanaf 1024 pixels; de zijvariant neemt daar zonder gat over. De illustratiemaat, handoverlap en benodigde bovenruimte delen dezelfde CSS-variabelen, met 16 pixels afstand tot de titel. Tablet gebruikt een iets grotere bovenvariant. De bestaande opkomstanimatie en op de illustraties afgestemde handmaskers blijven behouden. De figuren zijn decoratief en onderscheppen geen formulierbediening. Er is geen kalendergestuurde omschakeling toegevoegd.
 
 ## Reviewverzoek na afgeronde verkoop — 8 december 2026
 
