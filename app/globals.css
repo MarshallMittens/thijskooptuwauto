@@ -212,86 +212,88 @@ input {
 }
 
 /* The body stays behind the real card edge; only masked hands cross it. */
-.seasonal-piet {
+.seasonal-santa {
   position: absolute;
   z-index: 10;
-  width: var(--piet-width);
-  height: var(--piet-height);
+  width: var(--santa-width);
+  height: var(--santa-height);
   pointer-events: none;
   user-select: none;
 }
 
-.seasonal-piet--mobile {
-  --piet-width: 147.2px;
-  --piet-height: 101.2px;
-  --piet-start: translateY(100%);
-  --piet-hands-mask: url("/seasonal-piet-mobile-hands-mask.svg");
+.seasonal-santa--mobile {
+  --santa-width: 120px;
+  --santa-height: 120px;
+  --santa-overlap: calc(var(--santa-height) * 129 / 1254);
+  --santa-start: translateY(100%);
+  --santa-hands-mask: url("/seasonal-santa-mobile-hands-mask.svg");
   right: 1rem;
-  bottom: calc(100% - 8px);
+  bottom: calc(100% - var(--santa-overlap));
 }
 
-.seasonal-piet--desktop {
-  --piet-width: 10rem;
-  --piet-height: 9.640625rem;
-  --piet-start: translateX(-100%);
-  --piet-hands-mask: url("/seasonal-piet-hands-mask.svg");
+.seasonal-santa--desktop {
+  --santa-width: 10rem;
+  --santa-height: calc(var(--santa-width) * 660 / 596);
+  --santa-overlap: calc(var(--santa-width) * 173 / 1192);
+  --santa-start: translateX(-100%);
+  --santa-hands-mask: url("/seasonal-santa-hands-mask.svg");
   top: 50%;
-  left: calc(100% - 20px);
+  left: calc(100% - var(--santa-overlap));
   transform: translateY(-50%);
 }
 
-.seasonal-piet-body-mask {
+.seasonal-santa-body-mask {
   position: absolute;
   inset: 0;
   overflow: hidden;
 }
 
-.seasonal-piet--mobile .seasonal-piet-body-mask {
-  bottom: 8px;
+.seasonal-santa--mobile .seasonal-santa-body-mask {
+  bottom: var(--santa-overlap);
 }
 
-.seasonal-piet--desktop .seasonal-piet-body-mask {
-  left: 20px;
+.seasonal-santa--desktop .seasonal-santa-body-mask {
+  left: var(--santa-overlap);
 }
 
-.seasonal-piet-grip-mask {
+.seasonal-santa-grip-mask {
   position: absolute;
   inset: 0;
 }
 
 /* No lower/left crop through the fingertips, and no doubled pixels outside the card. */
-.seasonal-piet--mobile .seasonal-piet-grip-mask {
-  clip-path: inset(calc(100% - 8px) -16px -16px -16px);
+.seasonal-santa--mobile .seasonal-santa-grip-mask {
+  clip-path: inset(calc(100% - var(--santa-overlap)) -16px -16px -16px);
 }
 
-.seasonal-piet--desktop .seasonal-piet-grip-mask {
-  clip-path: inset(-16px calc(100% - 20px) -16px -16px);
+.seasonal-santa--desktop .seasonal-santa-grip-mask {
+  clip-path: inset(-16px calc(100% - var(--santa-overlap)) -16px -16px);
 }
 
-.seasonal-piet-art {
+.seasonal-santa-art {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: var(--piet-width);
+  width: var(--santa-width);
   max-width: none;
-  height: var(--piet-height);
+  height: var(--santa-height);
   object-fit: contain;
   object-position: center bottom;
-  transform: var(--piet-start);
+  transform: var(--santa-start);
 }
 
-.seasonal-piet--mobile .seasonal-piet-body-mask .seasonal-piet-art {
-  bottom: -8px;
+.seasonal-santa--mobile .seasonal-santa-body-mask .seasonal-santa-art {
+  bottom: calc(-1 * var(--santa-overlap));
 }
 
-.seasonal-piet--desktop .seasonal-piet-body-mask .seasonal-piet-art {
-  left: -20px;
+.seasonal-santa--desktop .seasonal-santa-body-mask .seasonal-santa-art {
+  left: calc(-1 * var(--santa-overlap));
 }
 
-.seasonal-piet-hands {
+.seasonal-santa-hands {
   opacity: 0;
-  -webkit-mask-image: var(--piet-hands-mask);
-  mask-image: var(--piet-hands-mask);
+  -webkit-mask-image: var(--santa-hands-mask);
+  mask-image: var(--santa-hands-mask);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-size: contain;
@@ -301,22 +303,22 @@ input {
   mask-mode: alpha;
 }
 
-.seasonal-piet[data-ready="true"] .seasonal-piet-art {
-  animation: seasonal-piet-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+.seasonal-santa[data-ready="true"] .seasonal-santa-art {
+  animation: seasonal-santa-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
 }
 
-.seasonal-piet[data-ready="true"] .seasonal-piet-hands {
+.seasonal-santa[data-ready="true"] .seasonal-santa-hands {
   animation:
-    seasonal-piet-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both,
-    seasonal-piet-grip 700ms linear 160ms both;
+    seasonal-santa-enter 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both,
+    seasonal-santa-grip 700ms linear 160ms both;
 }
 
-@keyframes seasonal-piet-enter {
-  from { transform: var(--piet-start); }
+@keyframes seasonal-santa-enter {
+  from { transform: var(--santa-start); }
   to { transform: translate(0, 0); }
 }
 
-@keyframes seasonal-piet-grip {
+@keyframes seasonal-santa-grip {
   0%, 72% { opacity: 0; }
   100% { opacity: 1; }
 }
@@ -334,12 +336,12 @@ input {
     animation: none;
   }
 
-  .seasonal-piet .seasonal-piet-art {
+  .seasonal-santa .seasonal-santa-art {
     animation: none !important;
     transform: none;
   }
 
-  .seasonal-piet .seasonal-piet-hands {
+  .seasonal-santa .seasonal-santa-hands {
     opacity: 1;
   }
 }

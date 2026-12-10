@@ -6,7 +6,7 @@ import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, 
 import { LicensePlateStart } from "@/components/public/license-plate-start";
 import { CustomerReviews } from "@/components/public/customer-reviews";
 import { SalesExperienceSection } from "@/components/public/sales-experience-section";
-import { SeasonalPiet } from "@/components/public/seasonal-piet";
+import { SeasonalSanta } from "@/components/public/seasonal-santa";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 
@@ -42,10 +42,10 @@ export default function Home() {
         <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-12 pb-12 sm:px-8 sm:pt-16 sm:pb-16 lg:contents">
           <div className="max-w-[660px] lg:contents">
             <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance lg:col-start-2 lg:row-start-1 lg:w-full lg:max-w-[620px] lg:self-end lg:pb-[120px] lg:text-[clamp(3.25rem,8svh,4.5rem)]">Benieuwd wat uw auto oplevert?</h1>
-            <div className="relative mt-[109.2px] max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 md:mt-28 lg:col-start-2 lg:row-start-2 lg:-mt-24 lg:w-full lg:max-w-[620px] lg:p-5 lg:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
+            <div className="relative mt-[116px] max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-10 md:mt-28 lg:col-start-2 lg:row-start-2 lg:-mt-24 lg:w-full lg:max-w-[620px] lg:p-5 lg:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
               <LicensePlateStart />
-              <SeasonalPiet variant="mobile" />
-              <SeasonalPiet variant="desktop" />
+              <SeasonalSanta variant="mobile" />
+              <SeasonalSanta variant="desktop" />
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 lg:col-start-2 lg:row-start-3 lg:mt-6 lg:w-full lg:max-w-[620px] lg:gap-x-5 lg:text-slate-600">
               <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>

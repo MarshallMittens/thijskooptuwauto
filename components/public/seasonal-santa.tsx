@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useState } from "react";
 
 const illustrations = {
-  mobile: { src: "/seasonal-piet-mobile.webp", width: 512, height: 482, sizes: "108px" },
-  desktop: { src: "/seasonal-piet.webp", width: 640, height: 617, sizes: "160px" },
+  mobile: { src: "/seasonal-santa-mobile.webp", width: 627, height: 627, sizes: "120px" },
+  desktop: { src: "/seasonal-santa.webp", width: 596, height: 660, sizes: "160px" },
 } as const;
 
-export function SeasonalPiet({ variant }: { variant: keyof typeof illustrations }) {
+export function SeasonalSanta({ variant }: { variant: keyof typeof illustrations }) {
   const [ready, setReady] = useState(false);
   const illustration = illustrations[variant];
 
@@ -16,25 +16,25 @@ export function SeasonalPiet({ variant }: { variant: keyof typeof illustrations 
     <span
       aria-hidden="true"
       data-ready={ready}
-      className={`seasonal-piet seasonal-piet--${variant} ${variant === "mobile" ? "sm:hidden" : "hidden lg:block"}`}
+      className={`seasonal-santa seasonal-santa--${variant} ${variant === "mobile" ? "sm:hidden" : "hidden lg:block"}`}
     >
-      <span className="seasonal-piet-body-mask">
+      <span className="seasonal-santa-body-mask">
         <Image
           {...illustration}
           alt=""
           draggable={false}
           loading="eager"
           onLoad={() => setReady(true)}
-          className="seasonal-piet-art"
+          className="seasonal-santa-art"
         />
       </span>
-      <span className="seasonal-piet-grip-mask">
+      <span className="seasonal-santa-grip-mask">
         <Image
           {...illustration}
           alt=""
           draggable={false}
           loading="eager"
-          className="seasonal-piet-art seasonal-piet-hands"
+          className="seasonal-santa-art seasonal-santa-hands"
         />
       </span>
     </span>
