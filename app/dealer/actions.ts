@@ -67,6 +67,7 @@ export async function placeBidAction(input: z.input<typeof bidSchema>): Promise<
       bid_round_closed: "Deze biedronde is gesloten; het bod is niet opgeslagen.",
       bid_round_not_active: "Op deze auto kan niet meer worden geboden.",
       listing_not_published: "Deze auto is niet meer beschikbaar.",
+      bid_below_opening_minimum: "Het eerste bod moet minimaal €100 bedragen.",
       bid_below_minimum_increment: "Je bod is te laag. Gebruik minimaal het bedrag dat boven het formulier staat.",
       stale_vehicle_revision: "De voertuiggegevens zijn gewijzigd. Vernieuw de pagina en controleer de nieuwe gegevens.",
       idempotency_conflict: "Deze biedpoging is al met andere gegevens gebruikt. Vernieuw de pagina.",
