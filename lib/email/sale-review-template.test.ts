@@ -9,7 +9,7 @@ describe("neutral review request email", () => {
     expect(message.text).toContain("Beste Anne,");
     expect(message.text).toContain(link);
     expect(message.html).toContain('href="' + link + '"');
-    expect(message.html).toContain("eerlijke Google-review");
+    expect(message.html).toContain("Google-review");
     expect(message.html).toContain("eenmalig verzoek");
     expect(message.text).not.toContain("5 sterren");
     expect(message.html).not.toContain("korting");

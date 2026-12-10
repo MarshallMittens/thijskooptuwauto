@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Tekst van de reviewmail — 10 december 2026
+
+De eigenaar wil het woord 'eerlijke' en de aparte zin over geen reviewverzoeken meer ontvangen via het info-adres verwijderen. De centrale template past deze redactie toe op de HTML-mail, platte tekst en preheader, voor zowel de proefmail als latere reviewmails.
+
 ## Reviewverzoek na afgeronde verkoop — 8 december 2026
 
 De eigenaar wil 24 uur nadat een auto echt is verkocht één persoonlijke Google-reviewmail laten verzenden, en eerst een proefmail ontvangen. De bestaande, expliciet bevestigde beheeractie met sold_at is het startpunt. We gebruiken de bestaande outbox met next_attempt_at = sold_at + 24 uur, een unieke event+application-id sleutel en opnieuw geverifieerde verkopergegevens. Geen berichten bij veilingafsluiting, een bod of een niet-verkochte auto. De outboxworker blijft zijn bestaande veilige forward-only grens toepassen.
