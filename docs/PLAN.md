@@ -1,5 +1,9 @@
 # Bouwplan en voortgang
 
+## Oude links uit Google Zoeken — 10 december 2026
+
+- De oude dagwaardepagina verwijst permanent naar `/auto-aanmelden`. De pagina over verkopen aan een opkoper verwijst permanent naar `/hoe-werkt-het`.
+
 ## Aanvraagmeting en oude publieke routes — 9 december 2026
 
 - De bestaande Google-tag ontvangt afzonderlijke gebeurtenissen voor een echte start, bereikte formulierstappen, technische foutfasen en een serverbevestigde taxatieaanvraag. Een bedankpaginaweergave telt niet zelfstandig als aanvraag.

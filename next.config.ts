@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/home", destination: "/", permanent: true },
       { source: "/auto-verkopen-als-particulier", destination: "/hoe-werkt-het", permanent: true },
+      { source: "/wat-is-de-dagwaarde-van-uw-auto", destination: "/auto-aanmelden", permanent: true },
+      { source: "/auto-verkopen-aan-een-opkoper", destination: "/hoe-werkt-het", permanent: true },
     ];
   },
   async headers() {
