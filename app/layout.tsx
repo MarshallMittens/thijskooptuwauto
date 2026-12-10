@@ -6,9 +6,8 @@ export const metadata: Metadata = {
   title: "Thijs koopt uw auto | Meld je auto aan",
   description: "Meld je auto zorgvuldig aan met voertuiggegevens en foto’s. Thijskooptuwauto controleert de aanvraag en bespreekt mogelijke vervolgstappen.",
   icons: {
-    icon: "/tkua-logo.png",
-    shortcut: "/tkua-logo.png",
-    apple: "/tkua-logo.png",
+    icon: { url: "/favicon.png", sizes: "192x192", type: "image/png" },
+    apple: { url: "/favicon.png", sizes: "192x192", type: "image/png" },
   },
 };
 
