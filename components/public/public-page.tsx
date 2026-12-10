@@ -31,7 +31,7 @@ export function PublicPage({ eyebrow, title, intro, children, heroImage }: Publi
               />
             </div>
           )}
-          <div className={heroImage ? "px-5 py-10 sm:px-8 sm:py-12 lg:px-10" : "px-5 py-12 sm:px-8 sm:py-16 lg:px-10 lg:py-24"}>
+          <div className={heroImage ? "px-5 py-10 sm:px-8 sm:py-12 lg:px-10" : "px-5 pt-20 pb-12 sm:px-8 sm:pb-16 lg:px-10 lg:py-24"}>
             <div className="mx-auto max-w-[1000px]">
               <p className="eyebrow">{eyebrow}</p>
               <h1 className={heroImage ? "mt-4 max-w-4xl text-[clamp(2rem,5vw,4rem)] font-black leading-[1.02] tracking-[-0.055em] [overflow-wrap:anywhere]" : "mt-4 max-w-4xl text-[clamp(2rem,6vw,5rem)] font-black leading-[.95] tracking-[-0.055em] [overflow-wrap:anywhere] sm:text-[clamp(2.5rem,6vw,5rem)]"}>{title}</h1>
