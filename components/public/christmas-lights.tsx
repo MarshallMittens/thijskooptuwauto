@@ -11,10 +11,10 @@ const palette = [
 ] as const;
 
 const tilts = [-18, 9, -7, 15, -13, 4, 19, -10] as const;
-const positions = [42, 57, 46, 61, 40, 54, 45, 59] as const;
+const positions = [42, 57, 46, 61, 40, 54, 45, 45] as const;
 
 function wireHeight(position: number) {
-  return 12 + 8 * Math.sin(position * 0.9 - 0.8) + 3.5 * Math.sin(position * 2.35 + 0.3);
+  return 16 + 8 * Math.sin(position * 0.9 - 0.8) + 3.5 * Math.sin(position * 2.35 + 0.3);
 }
 
 function wireSlope(position: number) {
