@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DealerActivityProvider, DealerActivityCell, type DealerActivity } from "@/components/admin/dealer-activity";
 import { PortalHeader } from "@/components/portal/portal-header";
 import { CompanyStatusControls } from "@/components/admin/company-status-controls";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -15,6 +16,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     .from("companies")
     .select("id, legal_name, trade_name, kvk_number, status, email, phone, created_at")
     .order("created_at", { ascending: false });
+  const activity=await supabase.rpc("get_admin_dealer_activity");
+  const activityRows:DealerActivity=activity.error?[]:activity.data??[];
   const pendingCount = companies?.filter((company) => company.status === "pending").length ?? 0;
   const approvedCount = companies?.filter((company) => company.status === "approved").length ?? 0;
   const visibleCompanies = companies?.filter((company) => company.status === selectedStatus) ?? [];
@@ -49,10 +52,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {error ? (
           <p className="mt-8 rounded-xl bg-red-50 p-4 text-red-800">Bedrijven konden niet veilig worden geladen.</p>
         ) : visibleCompanies.length ? (
-          <div className="portal-table mt-8 overflow-x-auto rounded-2xl border border-slate-200">
+          <DealerActivityProvider initial={activityRows} unavailable={Boolean(activity.error)}><p className="mt-6 text-sm text-slate-600">Online betekent actief in het dealerportaal in de afgelopen 2 minuten. Dit overzicht ververst elke 30 seconden.</p><div className="portal-table mt-8 overflow-x-auto rounded-2xl border border-slate-200">
             <table role="table" aria-label="Autobedrijven" className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-slate-600">
-                <tr><th className="p-4">Bedrijf</th><th className="p-4">KvK</th><th className="p-4">Contact</th><th className="p-4">Toegang</th><th className="p-4">Actie</th></tr>
+                <tr><th className="p-4">Bedrijf</th><th className="p-4">KvK</th><th className="p-4">Contact</th><th className="p-4">Toegang</th><th className="p-4">Activiteit</th><th className="p-4">Actie</th></tr>
               </thead>
               <tbody>
                 {visibleCompanies.map((company) => (
@@ -61,6 +64,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                     <td data-label="KvK" className="p-4 font-mono">{company.kvk_number}</td>
                     <td data-label="Contact" className="p-4">{company.email}<span className="mt-1 block text-slate-500">{company.phone}</span></td>
                     <td data-label="Toegang" className="p-4 font-bold">{company.status === "approved" ? "Goedgekeurd" : company.status === "blocked" ? "Geweigerd / geblokkeerd" : "Wacht op controle"}</td>
+                    <td data-label="Activiteit" className="p-4"><DealerActivityCell companyId={company.id} /></td>
                     <td data-label="Actie" className="border-l border-slate-200 p-4">
                       {context.staffRole === "admin" ? <CompanyStatusControls companyId={company.id} companyName={company.trade_name || company.legal_name} status={company.status} /> : null}
                     </td>
@@ -68,7 +72,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 ))}
               </tbody>
             </table>
-          </div>
+          </div></DealerActivityProvider>
         ) : (
           <div className="mt-8 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-600">{selectedStatus === "pending" ? "Geen aanmeldingen die op controle wachten." : selectedStatus === "approved" ? "Nog geen goedgekeurde dealers." : "Geen geweigerde of geblokkeerde dealers."}</div>
         )}

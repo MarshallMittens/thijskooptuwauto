@@ -1,5 +1,9 @@
 # Bouwplan en voortgang
 
+## Dealeractiviteit uitsluitend in beheer — 16 december 2026
+
+Het dealeroverzicht toont Online/Offline en de laatst gemeten activiteit in Nederlandse tijd. Een zichtbaar dealerportaal registreert maximaal eens per 30 seconden; verborgen tabbladen en vijf minuten zonder interactie pauzeren registratie. Online is een benadering met een grens van twee minuten. Beheer ververst elke 30 seconden. Bestaande accounts zonder meting tonen eerlijk dat er nog geen activiteit is gemeten. Geen historische aanwezigheid wordt verzonnen. 654 unit-tests en 86 geïsoleerde SQL-controles slagen; vier Chrome/WebKit-weergaven op 320 en 1280 pixels zijn zonder overflow gecontroleerd. De volledige Docker/Auth-ketentest is overgeslagen omdat Docker niet actief is.
+
 ## Gekleurde kerstverlichting in de header — 10 december 2026
 
 - Een transparant geschilderd lampje in de stijl van de kerstman vormt een gekleurd snoer aan de onderrand van de openbare header, boven de grote foto. De overlay laat het logo, menu en taalkeuze vrij en heeft voldoende hoogte voor de volledige lampjes en hun gloed.

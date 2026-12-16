@@ -65,6 +65,8 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      record_dealer_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
+      get_admin_dealer_activity: { Args: Record<PropertyKey, never>; Returns: {company_id:string;last_seen_at:string|null;is_online:boolean}[] };
       admin_archive_application: { Args: { p_application_id: string; p_reason: string }; Returns: undefined };
       admin_mark_application_sold: { Args: { p_application_id: string }; Returns: undefined };
       admin_handling_fees: { Args: { p_seller_cents?: number; p_buyer_cents?: number; p_vat_percent?: number }; Returns: Json };

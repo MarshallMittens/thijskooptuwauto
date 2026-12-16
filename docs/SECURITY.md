@@ -1,5 +1,9 @@
 # Beveiligingsmodel
 
+## Afgeschermde dealeractiviteit — 16 december 2026
+
+De tabel staat in private, heeft RLS en geen directe grants voor anon/authenticated/service_role. De publieke RPCs zijn expliciet alleen aan authenticated toegekend, met lege search_path en volledige bestaande database-rolcontrole. record_dealer_activity heeft geen parameters en accepteert uitsluitend de eigen actuele goedgekeurde bedrijfskoppeling. get_admin_dealer_activity controleert een niet-geblokkeerde staffsessie en geeft uitsluitend bedrijfs-ID, laatste tijd en online-indicatie terug. Dealers mogen de lees-RPC niet gebruiken. Browserweergave en polling staan alleen achter requireAdmin. SQL-tests weigeren anonieme/ongeautoriseerde inzage, schrijven voor pending/geblokkeerde/verwijderde accounts en directe tijdmanipulatie; tijdsverloop, meerdere leden en ingetrokken lidmaatschap zijn meegenomen.
+
 ## Afgebakende bedrijfsgebeurtenissen — 9 december 2026
 
 De nieuwe Analytics-helper accepteert uitsluitend vaste gebeurtenisnamen, rubrieken, stapnamen/nummers en technische foutfasen. Kentekens, vrije formulierinvoer, bedrijfs-ID's, referenties, foto's, e-mailadressen en tokens worden niet als eventparameters verstuurd. De lokale aanvraag-/registratiesleutel wordt alleen gebruikt voor ontdubbeling in geheugen en sessionStorage. Nieuwe hits gebruiken een vaste formulier-URL zonder querystring en alleen de HTTP(S)-origin van de verwijzer. Deze beperking betreft de nieuwe hits; de bestaande automatische meting wordt hierdoor niet met terugwerkende kracht gewijzigd.

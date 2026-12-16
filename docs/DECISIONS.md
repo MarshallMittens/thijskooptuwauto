@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Online en laatst actief per dealerbedrijf — 16 december 2026
+
+De gebruiker vraagt deze gegevens uitsluitend voor beheer. Een bedrijf is online wanneer ten minste één nog bevoegd actief lid recent vanuit een zichtbaar dealerportaal heeft geregistreerd. De database bepaalt gebruiker, bedrijf en tijd; de browser levert geen identificatie of tijdstip aan. Alleen de laatste meting per gebruiker/bedrijf wordt opgeslagen, geen bezochte pagina’s, IP-adressen of volledige activiteitshistorie. De bestaande expliciet toegelaten beheer/dealercombinatie blijft ondersteund. Een tijdelijk mislukte statusopvraag toont onbekend in plaats van onterecht offline.
+
 ## Kerstverlichting aan de onderrand van de header — 10 december 2026
 
 De eigenaar wil gekleurde, knipperende kerstboomverlichting in dezelfde illustratiestijl als de kerstman. Na de eerste preview kiest hij de onderrand van de sticky header, boven de grote foto, met een kronkelende kabel, losser geplaatste lampjes en duidelijker knipperen. Een transparante overlay met ruime hoogte laat alle lampjes en de volledige gloed zien zonder de navigatie te verhogen. De kabelsegmenten delen hun eindpunten en raaklijnen; de lampen gebruiken dezelfde berekende ophangpunten. Kleur, hoogte, afstand, hoek en animatiefase variëren deterministisch. De navigatie en het mobiele menu staan boven de decoratie. Er komen geen timers, extra animatiebibliotheek of bediening bij. Verminderde beweging schakelt de animatie expliciet uit.
