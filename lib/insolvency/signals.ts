@@ -7,11 +7,14 @@ export function scanKey(row: SourceCase, full: boolean) {
   return createHash("sha256").update(JSON.stringify([row.id, row.lastReport, row.reportCount, full])).digest("hex");
 }
 
-export function startDay(now: Date, lastSuccess: string | null) {
+export function startDay(now: Date, lastSuccess: string | null, pendingSince?: string | null) {
   // Overlap for late publications. Catch up after outages without scanning the entire register.
   const day = 86_400_000;
   const last = lastSuccess ? Date.parse(lastSuccess) : now.getTime() - 3 * day;
-  return amsterdamDay(new Date(Math.max(now.getTime() - 30 * day, last - 3 * day)));
+  const oldest = amsterdamDay(new Date(now.getTime() - 30 * day));
+  const normal = amsterdamDay(new Date(last - 3 * day));
+  const requested = pendingSince && pendingSince < normal ? pendingSince : normal;
+  return requested < oldest ? oldest : requested;
 }
 
 export function fields(a: Analysis) {
@@ -23,7 +26,7 @@ export function sourceChanges(row: SourceCase, old: Dossier | undefined, report:
   if (old && old.source_id !== row.id) return null;
   if (row.terminated) return old && !old.terminated_on ? { terminated_on: row.terminated } : null;
   const fresh = report !== null && !!row.lastReport && (!old?.report_on || row.lastReport >= old.report_on);
-  const a = analyse({ name: row.name, sbi: row.sbi, report: fresh ? report : null });
+  const a = analyse({ name: row.name, sbi: row.sbi, summary: row.summary, report: fresh ? report : null });
   if (!old && !a.relevant) return null;
 
   // A repeated index entry without text must never erase a previous report.

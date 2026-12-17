@@ -20,7 +20,7 @@ export function previewData() {
   function example(n: number, company: string, report: string): Dossier {
     return {
       id: id(n + 10), source_id: null, case_number: "F.00/00/" + n, company, city: "Voorbeelddam", declared_on: day,
-      source_url: null, curator_id: n === 3 ? null : id(n % 2 + 1), ...fields(analyse({ name: company, report })),
+      source_url: null, curator_manual: false, curator_id: n === 3 ? null : id(n % 2 + 1), ...fields(analyse({ name: company, report })),
       report_on: report ? day : null, terminated_on: null, stage: "new", ownership: "unknown", evidence: null,
       sale_url: null, follow_up: null, signal_at: stamp, seen_at: null, mailed_at: null, created_at: stamp, revision: 1,
     };
@@ -33,7 +33,7 @@ export function previewData() {
     example(4, "Test Schoonmaak B.V.", "Alle voertuigen worden geleased."),
   ];
   const state: SyncState = {
-    id: 1, locked_until: "", last_success: null, last_attempt: null, error_code: null, checked: 0, pending_reports: 0, notify_error: false,
+    id: 1, locked_until: "", last_success: null, last_attempt: null, error_code: null, checked: 0, pending_reports: 0, pending_since: null, notify_error: false,
   };
   const events: Pick<ContactEvent, "id" | "kind" | "note" | "created_at" | "amount_cents">[] = [
     { id: id(20), kind: "call", note: "Voorbeeldgesprek. De curator stuurt de inventarislijst en de uiterste bieddatum.", created_at: stamp, amount_cents: null },

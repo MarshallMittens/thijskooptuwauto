@@ -53,6 +53,14 @@ describe("dossiers en signalen", () => {
     expect(scanKey(row, true)).not.toBe(scanKey(row, false));
     expect(scanKey(row, true)).not.toBe(scanKey({ ...row, reportCount: 2 }, true));
     expect(startDay(new Date(now), "2026-12-16T23:10:00Z")).toBe("2026-12-14");
+    expect(startDay(new Date(now), now, "2026-12-08")).toBe("2026-12-08");
+    expect(startDay(new Date(now), now, "2025-01-01")).toBe("2026-11-17");
+  });
+  it("gebruikt een beschikbare samenvatting alleen als signaal", () => {
+    const summary = "Er zijn vier bestelbussen.";
+    const patch = sourceChanges({ ...row, name: "Fictief B.V.", summary, lastReport: null }, undefined, null, now);
+    expect(patch).toMatchObject({ vehicles: ["bestelbussen"] });
+    expect(JSON.stringify(patch)).not.toContain(summary);
   });
   it("weigert uitvoerbare links en verborgen gebruikersnamen", () => {
     expect(secureLink("javascript:alert(1)")).toBeNull();

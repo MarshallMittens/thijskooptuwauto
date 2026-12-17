@@ -15,6 +15,7 @@ export type Dossier = {
   declared_on: string;
   source_url: string | null;
   curator_id: string | null;
+  curator_manual: boolean;
   sector: string | null;
   stars: number;
   vehicles: string[];
@@ -62,6 +63,7 @@ export type SyncState = {
   error_code: string | null;
   checked: number;
   pending_reports: number;
+  pending_since: string | null;
   notify_error: boolean;
 };
 

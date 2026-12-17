@@ -19,6 +19,7 @@ create table public.insolvency_cases (
   declared_on date not null check (isfinite(declared_on)),
   source_url text check (length(source_url) <= 2048 and source_url ~ '^https://[a-zA-Z0-9][a-zA-Z0-9.-]*(:[0-9]{1,5})?([/?#][^[:space:][:cntrl:]]*)?$'),
   curator_id uuid references public.insolvency_curators(id) on delete set null,
+  curator_manual boolean not null default false,
   sector text check (length(sector) between 1 and 150),
   stars smallint not null default 0 check (stars in (0,4,5)),
   vehicles text[] not null default '{}' check (cardinality(vehicles) <= 32 and length(vehicles::text) <= 2048),
@@ -68,6 +69,7 @@ create table public.insolvency_sync (
   error_code text check (length(error_code) <= 100),
   checked integer not null default 0 check (checked >= 0),
   pending_reports integer not null default 0 check (pending_reports >= 0),
+  pending_since date,
   notify_error boolean not null default false
 );
 insert into public.insolvency_sync(id) values (1);
@@ -128,6 +130,9 @@ begin
     if not exists (select 1 from public.insolvency_events where case_id = new.id and kind = 'bid') then
       raise exception 'bid_event_required';
     end if;
+  end if;
+  if current_user = 'authenticated' and new.curator_id is distinct from old.curator_id then
+    new.curator_manual := new.curator_id is not null;
   end if;
   if current_user = 'authenticated' and new.seen_at is not null and new.seen_at is distinct from old.seen_at then
     new.seen_at := clock_timestamp();

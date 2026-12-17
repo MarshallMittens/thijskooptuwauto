@@ -28,7 +28,7 @@ async function save(db: SupabaseClient, item: SourceCase, old: Dossier | undefin
   const changes = sourceChanges(item, old, report, now);
   if (!changes) return;
   let curator = old?.curator_id ?? null;
-  if (!item.terminated && item.curator) {
+  if (!item.terminated && item.curator && !old?.curator_manual) {
     // When the source has no stable identifier, do not merge namesakes.
     const source_id = item.curator.slug ?? createHash("sha256").update(item.id + ":" + item.curator.name).digest("hex");
     const result = await db.from("insolvency_curators")
@@ -48,7 +48,7 @@ async function save(db: SupabaseClient, item: SourceCase, old: Dossier | undefin
 
 async function ingest(db: SupabaseClient, state: SyncState, now: Date, full: boolean) {
   const provider = createProvider(process.env.INSOLVENCY_API_KEY!.trim());
-  const since = startDay(now, state.last_success);
+  const since = startDay(now, state.last_success, state.pending_since);
   const items = await provider.recent(since, amsterdamDay(now));
   const known = new Map<string, Dossier>();
   const scanned = new Set<string>();
@@ -72,7 +72,7 @@ async function ingest(db: SupabaseClient, state: SyncState, now: Date, full: boo
     }
   }
   queue.sort((a, b) => a.lastReport!.localeCompare(b.lastReport!));
-  let pending = queue.length;
+  let processed = 0;
   for (let i = 0; i < Math.min(500, queue.length) && Date.now() - now.getTime() < 220_000; i += 4) {
     const group = queue.slice(i, i + 4);
     const started = Date.now();
@@ -83,13 +83,19 @@ async function ingest(db: SupabaseClient, state: SyncState, now: Date, full: boo
     }));
     const done = results.flatMap(result => result.status === "fulfilled" && result.value ? [result.value] : []);
     if (done.length) check(await db.from("insolvency_scans").insert(done));
-    pending -= done.length;
+    for (const { key } of done) scanned.add(key);
+    processed += group.length;
     const failure = results.find(r => r.status === "rejected");
     if (failure?.status === "rejected") throw failure.reason;
     // At most eight report requests per batch, including document lookups.
     await new Promise(resolve => setTimeout(resolve, Math.max(0, 500 - (Date.now() - started))));
   }
-  return { checked: items.length, pending_reports: pending };
+  // A backlog must not delay the first branch-based alert for a newly declared company.
+  for (const item of queue.slice(processed)) {
+    if (!known.has(item.number)) await save(db, item, undefined, null, now.toISOString());
+  }
+  const pending = queue.filter(item => !scanned.has(scanKey(item, full)));
+  return { checked: items.length, pending_reports: pending.length, pending_since: pending[0]?.lastReport ?? null };
 }
 
 async function digest(db: SupabaseClient, now: Date) {
@@ -100,6 +106,7 @@ async function digest(db: SupabaseClient, now: Date) {
   if (!enabled || !config.deliveryStartedAt) throw new Error("recipient_unavailable");
   const rows = check(await db.from("insolvency_cases").select("*").not("source_id", "is", null)
     .is("terminated_on", null).is("mailed_at", null).gt("score", 10).in("stage", ["new", "review", "contacted", "bid"])
+    .in("ownership", ["unknown", "owned", "mixed"]).neq("sale_hint", "sold")
     .gte("signal_at", config.deliveryStartedAt).order("signal_at").order("id").limit(500)) as Dossier[] | null;
   const leads = (rows ?? []).filter(promising);
   if (!leads.length) return;
@@ -116,8 +123,10 @@ async function digest(db: SupabaseClient, now: Date) {
   await sendResendEmail(config.resendApiKey, "insolvency-" + identity, {
     from: config.resendFromEmail, to: [recipient], subject, text,
   });
-  check(await db.from("insolvency_cases").update({ mailed_at: now.toISOString() })
-    .in("id", leads.map(x => x.id)).lte("signal_at", now.toISOString()));
+  for (let i = 0; i < leads.length; i += 50) {
+    check(await db.from("insolvency_cases").update({ mailed_at: now.toISOString() })
+      .in("id", leads.slice(i, i + 50).map(x => x.id)).lte("signal_at", now.toISOString()));
+  }
 }
 
 export async function runTracker() {

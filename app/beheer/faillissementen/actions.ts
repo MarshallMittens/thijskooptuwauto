@@ -99,6 +99,7 @@ export async function saveTracker(form: FormData) {
       }
     }
     revalidatePath(trackerPath);
+    revalidatePath(trackerPath + "/[id]", "page");
     return { success: true };
   } catch {
     return failed;

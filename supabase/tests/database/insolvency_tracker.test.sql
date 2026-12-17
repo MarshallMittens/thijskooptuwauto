@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(58);
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -72,6 +72,10 @@ select throws_ok($$ insert into public.insolvency_cases(source_id,case_number,co
 select lives_ok($$ insert into public.insolvency_curators(name,office,email,phone) values ('Testpersoon',null,null,null) $$,'Beheer kan handmatig een curator toevoegen');
 select lives_ok($$ update public.insolvency_curators set relationship = 'listed' where source_id = 'fictional-curator' $$,'Beheer kan een vaste relatie vastleggen');
 select lives_ok($$ insert into public.insolvency_cases(case_number,company,declared_on) values ('F.00/00/2','Testkoerier B.V.',current_date) $$,'Beheer kan handmatig een dossier toevoegen');
+update public.insolvency_cases set curator_id = (select id from public.insolvency_curators where name = 'Testpersoon') where case_number = 'F.00/00/2';
+select is((select curator_manual from public.insolvency_cases where case_number = 'F.00/00/2'),true,'Handmatig toegewezen curator is beschermd tegen de automatische import');
+update public.insolvency_cases set curator_id = null where case_number = 'F.00/00/2';
+select is((select curator_manual from public.insolvency_cases where case_number = 'F.00/00/2'),false,'Zonder handmatige toewijzing mag de bron weer aanvullen');
 select throws_ok($$ insert into public.insolvency_cases(case_number,company,declared_on) values ('F.00/00/1','Dubbel',current_date) $$,'23505',null,'Zaaknummer is uniek');
 select throws_ok($$ update public.insolvency_cases set sale_url = 'javascript:void(0)' $$,'23514',null,'Alleen HTTPS-verkooplinks zijn geldig');
 select throws_ok($$ update public.insolvency_cases set ownership = 'owned', evidence = ' ' $$,'23514',null,'Een aanwijzing is geen eigendomsbewijs');

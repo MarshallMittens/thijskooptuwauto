@@ -14,6 +14,7 @@ export type SourceCase = {
   curator: { name: string; slug: string | null } | null;
   lastReport: string | null;
   reportCount: number;
+  summary?: string;
 };
 
 const api = "https://api.faillissement.app/api/v1/";
@@ -22,7 +23,7 @@ const maxPages = 100;
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,249}$/);
 const day = z.string().date();
 const entry = z.object({
-  id, slug: id, name: z.string().trim().min(1), insolvency_number: z.string(),
+  id, slug: id, name: z.string().trim().min(1), insolvency_number: z.string(), summary: z.string().nullish(),
   procedure: z.string(), status: z.enum(["active", "terminated", "converted", "transferred", "annulled"]),
   declared_on: day, terminated_on: day.nullable(), legal_form: z.string().nullable(),
   sbi_code: z.string().nullable(), last_report_on: day.nullable(), report_count: z.number().int().nonnegative(),
@@ -65,7 +66,7 @@ function normalize(row: z.infer<typeof entry>, today: string): SourceCase | null
     declared: row.declared_on, terminated: row.terminated_on ?? (row.status === "active" ? null : today),
     url: `https://faillissement.app/faillissement/${row.slug}`, sbi: row.sbi_code,
     curator: row.curator && { name: row.curator.name.slice(0, 250), slug: row.curator.slug },
-    lastReport: row.last_report_on, reportCount: row.report_count,
+    lastReport: row.last_report_on, reportCount: row.report_count, ...(row.summary ? { summary: row.summary } : {}),
   };
 }
 
