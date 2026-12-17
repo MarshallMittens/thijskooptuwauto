@@ -1,7 +1,7 @@
 import { analyse } from "./analyse";
 import type { Feed, Listing } from "./geveild";
 
-export function listingStatus(item: Listing, today: string) {
+export function listingStatus(item: Listing, today: string): "running" | "ended" | "declared" {
   if (item.status === "uitgesproken") return "declared";
   return item.status === "geveild" || item.date < today ? "ended" : "running";
 }
