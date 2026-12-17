@@ -537,3 +537,9 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 - Homepage-intro bijgewerkt en USP-bediening vereenvoudigd zonder zichtbare play-/pauzeknop. Handmatige navigatie stopt autoplay en de taalkeuze blijft vrij van overlap.
 
 - Mobiele USP-balk vereenvoudigd zonder zichtbare pijl of scheidingslijn naast taalkeuze; swipe, toetsenbord en automatisch wisselen blijven. Cijferweergave van de mechanische teller op telefoons vergroot.
+
+## 17 december 2026 · Faillissementen in beheer
+
+De testbranch bevat het overzicht met prioriteiten, de lijst van curatoren, een dagelijkse controle van Nederlandse bedrijfsfaillissementen en een intern logboek. De pagina staat onder Beheer → Faillissementen. Preview toont alleen fictieve voorbeelden na aanmelding als admin. De bestaande publieke website en het dealerportaal krijgen geen toegang.
+
+Open voor ingebruikname staan de test met een geïsoleerd Supabase-project, bevestiging van bronrechten, een proef met de juiste zakelijke API-sleutel, controle van de dagmail en een afzonderlijk goedgekeurde productie-uitrol. Zie [Faillissementstracker](FAILLISSEMENTEN.md).
