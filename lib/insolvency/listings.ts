@@ -6,9 +6,13 @@ export function listingStatus(item: Listing, today: string): "running" | "ended"
   return item.status === "geveild" || item.date < today ? "ended" : "running";
 }
 
+function vehicleCategory(item: Listing) {
+  return item.branch === "autos" || item.category === "autos-en-voertuigen";
+}
+
 // A category is a reason to check lots, never a count of available vehicles.
 export function listingReason(item: Listing): string | null {
-  if (item.branch === "autos" || item.category === "autos-en-voertuigen") return "Rubriek Auto’s en voertuigen";
+  if (vehicleCategory(item)) return "Rubriek Auto’s en voertuigen";
   const result = analyse({ name: item.company, summary: item.branch });
   if (result.sector) return result.sector;
   if (/\b(?:taxi\w*|transport\w*|logistiek\w*|distributie\w*|verhuis\w*|goederenvervoer|bezorgdienst\w*)\b/i.test(item.company)) return "Vervoer en logistiek";
@@ -17,7 +21,10 @@ export function listingReason(item: Listing): string | null {
   return null;
 }
 
-export const selections = { priority: "Kansrijk", running: "Lopende veilingen", declared: "Uitspraken", ended: "Afgelopen", all: "Alle" };
+export const selections = {
+  priority: "Kansrijk", running: "Lopende veilingen", vehicles: "Voertuigveilingen",
+  declared: "Uitspraken", ended: "Afgelopen", all: "Alle",
+};
 export type Selection = keyof typeof selections;
 
 export function listingRows(items: Listing[], today: string) {
@@ -29,6 +36,13 @@ export function listingRows(items: Listing[], today: string) {
   }).sort((a, b) => ranks[a.status] - ranks[b.status]
     || (a.status === "running" ? a.item.date.localeCompare(b.item.date) : b.item.date.localeCompare(a.item.date))
     || a.item.company.localeCompare(b.item.company, "nl"));
+}
+
+export function selectListings(rows: ReturnType<typeof listingRows>, key: Selection) {
+  if (key === "all") return rows;
+  if (key === "priority") return rows.filter(row => row.priority);
+  if (key === "vehicles") return rows.filter(row => row.status === "running" && vehicleCategory(row.item));
+  return rows.filter(row => row.status === key);
 }
 
 export function recentSnapshot(feed: Feed | null, checked: string | null, now: Date) {

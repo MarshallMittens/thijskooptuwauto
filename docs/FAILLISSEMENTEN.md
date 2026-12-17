@@ -2,7 +2,7 @@
 
 ## Dagelijks gebruik
 
-1. Ga als beheerder naar **Beheer → Faillissementen → Meldingen**. **Kansrijk** toont lopende veilingen en uitspraken die op basis van de bedrijfsnaam of rubriek bij de inkoop passen. Bij een lege selectie opent het volledige overzicht. Zoek op naam of plaats. Kies **Alle** om ook meldingen zonder herkende branche te zien.
+1. Ga als beheerder naar **Beheer → Faillissementen → Meldingen**. Kies **Voertuigveilingen** voor lopende veilingen in de rubriek Auto’s en voertuigen van Geveild.com. Zoek op naam of plaats om de selectie verder te beperken. Gemengde veilingen onder een andere rubriek vind je bij **Lopende veilingen**. **Kansrijk** toont ook uitspraken die op basis van de bedrijfsnaam of rubriek bij de inkoop passen.
 2. Bekijk via **Veiling** of **Bron** de melding bij [Geveild.com](https://geveild.com/faillissementen/). Controleer de kavels en de exacte sluitingstijd bij het veilinghuis. Het kavelgetal telt alle soorten goederen. Bij een uitspraak kan een veiling nog ontbreken.
 3. Kies **Volgen** om één bedrijf in **Mijn dossiers** te bewaren. Een tweede klik opent hetzelfde dossier. Vul het officiële nummer en de uitspraakdatum aan als je ze hebt gecontroleerd. Bevestigde waarden kun je daarna niet meer overschrijven. Maak via **Curatoren** een nieuw contact en koppel dit aan het dossier. Bij **Zelf een verslag controleren** kun je in de browser een toegestane passage op voertuigtermen controleren.
 4. Noteer in de beoordeling wie heeft bevestigd welke voertuigen tot de boedel behoren, wanneer dat gebeurde en of de curator ze mag verkopen. Sla de verkooplink en een opvolgdatum op. Een vermelding kan ook betrekking hebben op lease of een afgelopen verkoop.

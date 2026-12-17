@@ -51,6 +51,7 @@ describe("afgeschermd beheer", () => {
     expect(html).toContain("Testomgeving");
     expect(html).toContain("Demo Koeriers B.V.");
     expect(html).toContain("Veiling loopt");
+    expect(html).toContain('Voertuigveilingen <span class="tabular-nums">0</span>');
     expect(html).toContain("Veilingdatum");
     expect(html).toContain("6 kavels");
     expect(html).toContain('href="https://geveild.com/faillissementen/"');
