@@ -35,6 +35,7 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
   });
   const selected = (key: Selection) => selectListings(matching, key);
   const shown = selected(filter);
+  const otherCount = filter === "vehicles" ? selected("running").length - shown.length : 0;
   function choose(key: Selection) { setFilter(key); setLimit(20); }
 
   return <>
@@ -76,9 +77,9 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
             <p className="mt-1 text-slate-600">{[item.city, item.province].filter(Boolean).join(" · ") || "Nederland"}</p>
             {reason ? <p className="mt-1 font-bold text-[#9a4700]">{reason}</p> :
               item.category && <p className="mt-1 capitalize text-slate-600">{item.category.replaceAll("-", " ")}</p>}
-            {item.vehicleLots?.map(lot =>
+            {item.vehicleLots?.map((lot, index, links) =>
               <a key={lot.id} href={lot.url} target="_blank" rel="noreferrer" className="mt-1 flex min-h-9 items-center gap-1 font-bold text-emerald-800 underline underline-offset-4">
-                {lot.label} <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                {lot.label}{links.length > 1 ? " (" + (index + 1) + ")" : ""} <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
               </a>)}
           </div>
           <div>
@@ -107,5 +108,11 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
       </div>}
     </div>
     {limit < shown.length && <button className={chip + neutral + " mt-4"} onClick={() => setLimit(limit + 20)}>Meer meldingen tonen</button>}
+    {otherCount > 0 && shown.length > 0 && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+      <p>Ook tussen andere kavels kunnen voertuigen staan. Controleer de veiling en voeg een voertuig toe met de kavellink.</p>
+      <button type="button" className="mt-1 min-h-10 font-bold text-[#9a4700] underline" onClick={() => choose("running")}>
+        Alle lopende veilingen bekijken ({selected("running").length})
+      </button>
+    </div>}
   </>;
 }

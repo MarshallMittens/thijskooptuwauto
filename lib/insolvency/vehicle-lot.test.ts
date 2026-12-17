@@ -13,6 +13,7 @@ describe("voertuigen in afzonderlijke kaveltitels", () => {
       ["Ford - Transit Custom 2.0 TDCI", "Ford Transit Custom"],
       ["RENAULT Master L3H2, inclusief trekhaak", "Renault Master"],
       ["DAF XF 480 4x2", "DAF XF"],
+      ["Bedrijfsauto Dacia Dokker", "Dacia Dokker"],
       ["Volvo FH16", "Vrachtwagen"],
       ["Scania R450 6x2", "Vrachtwagen"],
       ["Volkswagen ID.3 Pro", "Volkswagen ID.3"],

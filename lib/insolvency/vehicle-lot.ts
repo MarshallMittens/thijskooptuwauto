@@ -4,6 +4,7 @@ const models: [string, string[]][] = [
   ["Volkswagen", ["Transporter", "Crafter", "Caddy", "Amarok", "Multivan", "LT", "T4", "T5", "T6", "T7", "Golf", "Polo", "Passat", "Tiguan", "Up", "ID.3", "ID.4", "ID. Buzz"]],
   ["Ford", ["Transit Custom", "Transit Connect", "Transit Courier", "Transit", "Tourneo", "Ranger", "Focus", "Fiesta", "Mondeo", "Kuga"]],
   ["Renault", ["Master", "Trafic", "Kangoo", "Express", "Clio", "Mégane", "Scénic", "Captur", "Zoe"]],
+  ["Dacia", ["Dokker", "Duster", "Sandero", "Logan", "Jogger", "Spring", "Lodgy"]],
   ["Opel", ["Movano", "Vivaro", "Combo", "Astra", "Corsa", "Insignia", "Mokka"]],
   ["Citroën", ["Jumper", "Jumpy", "Berlingo", "Nemo", "C1", "C3", "C4", "C5"]],
   ["Peugeot", ["Boxer", "Expert", "Partner", "Bipper", "107", "108", "206", "207", "208", "308", "508", "2008", "3008"]],
