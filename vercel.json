@@ -1,7 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "crons": [
-    { "path": "/api/internal/operations/insolvency", "schedule": "0 6 * * *" }
-  ]
+    {
+      "path": "/api/internal/operations/insolvency",
+      "schedule": "0 6 * * *"
+    }
+  ],
+  "buildCommand": "env -i PATH=\"$PATH\" node scripts/check-auction-feeds.mjs && npm run build"
 }

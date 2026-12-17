@@ -1,0 +1,10 @@
+const host="https://geveild.com/faillissementen/";
+const rss=await (await fetch(host+"feed/",{signal:AbortSignal.timeout(9000)})).text();
+const items=rss.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/g)||[];
+console.log("RSS metadata",items.length,[...new Set((items[0]??"").match(/<[\w:]+/g))].join(" "), "contains vehicle names:",items.filter(x=>/mercedes|sprinter|volkswagen|bestelbus/i.test(x)).length,"example description length:",items[0]?.match(/<description>(.*?)<\/description>/s)?.[1]?.length);
+const all=await (await fetch(host+"feed/?format=json",{signal:AbortSignal.timeout(9000)})).json();
+const cars=await (await fetch(host+"feed/?format=json&branche=autos",{signal:AbortSignal.timeout(9000)})).json();
+const active=all.items.filter(x=>x.land==="NL"&&x.status==="veiling-loopt"), overlaps=active.filter(x=>x.branche!=="autos"&&cars.items.some(y=>y.url===x.url&&y.status==="veiling-loopt"));
+console.log("JSON metadata",Object.keys(all.items[0]),"active NL:",active.length,"car feed count:",cars.items.length,"other branches also in car selection:",overlaps.length);
+const widget=await (await fetch(host+"widget/",{signal:AbortSignal.timeout(9000)})).text();
+console.log("Widget vehicle keywords:", /mercedes|sprinter|volkswagen|bestelbus/i.test(widget), "lot links:",widget.includes("/kavel/"));
