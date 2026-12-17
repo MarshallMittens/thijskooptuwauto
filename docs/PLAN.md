@@ -537,3 +537,9 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 - Homepage-intro bijgewerkt en USP-bediening vereenvoudigd zonder zichtbare play-/pauzeknop. Handmatige navigatie stopt autoplay en de taalkeuze blijft vrij van overlap.
 
 - Mobiele USP-balk vereenvoudigd zonder zichtbare pijl of scheidingslijn naast taalkeuze; swipe, toetsenbord en automatisch wisselen blijven. Cijferweergave van de mechanische teller op telefoons vergroot.
+
+## 17 december 2026 · Faillissementen in beheer
+
+Beheer → Faillissementen opent met de gratis Nederlandse meldingen uit Geveild.com. De beheerder filtert op potentiële wagenparken en lopende veilingen en kan een melding volgen. Curatoren, dossiercontrole, contactmomenten en interne biedingen staan in hetzelfde afgeschermde portaal. Preview toont de bron met fictieve, alleen-lezen dossiers.
+
+De dagelijkse controle van de gratis bron en de selectie bij het openen werken zonder betaalde sleutel. Eventuele betaalde verslagimport en de optionele dagmail hebben afzonderlijke instellingen. Zie [Faillissementstracker](FAILLISSEMENTEN.md).

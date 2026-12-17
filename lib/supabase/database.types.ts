@@ -8,7 +8,7 @@ export type Json =
 
 export type Database = {
   public: {
-    Tables: {
+    Tables: import("../insolvency/model").TrackerTables & {
       bid_rounds: { Row: { id: string; listing_id: string; status: "scheduled" | "active" | "closed" | "cancelled"; starts_at: string; ends_at: string; created_at: string; highest_bid_id: string | null; outcome_status: "pending" | "closed_no_bids" | "closed_with_winner" | "disputed" }; Insert: never; Update: never; Relationships: [] };
       deal_cases: { Row: { id: string; application_id: string; selected_bid_id: string | null; status: "not_started" | "discussing" | "agreement_pending" | "agreed" | "completed" | "not_sold" | "withdrawn"; completed_at: string | null }; Insert: never; Update: never; Relationships: [] };
       listings: { Row: { id: string; application_id: string; vehicle_revision_id: string; status: "draft" | "published" | "withdrawn"; published_at: string | null; withdrawn_at: string | null; created_at: string }; Insert: never; Update: never; Relationships: [] };
@@ -65,6 +65,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      log_insolvency_event: {
+        Args: { p_case_id: string; p_kind: string; p_note: string; p_amount_cents: number | null; p_request_id: string };
+        Returns: undefined;
+      };
       record_dealer_activity: { Args: Record<PropertyKey, never>; Returns: undefined };
       get_admin_dealer_activity: { Args: Record<PropertyKey, never>; Returns: {company_id:string;last_seen_at:string|null;is_online:boolean}[] };
       admin_archive_application: { Args: { p_application_id: string; p_reason: string }; Returns: undefined };
