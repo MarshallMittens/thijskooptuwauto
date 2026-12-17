@@ -56,6 +56,14 @@ export type ContactEvent = {
   created_by: string | null;
   request_id: string;
 };
+export type VehicleLot = {
+  id: string;
+  source_url: string;
+  auction_date: string;
+  lot_url: string;
+  hidden: boolean;
+  created_at: string;
+};
 export type SyncState = {
   id: number;
   locked_until: string;
@@ -73,6 +81,7 @@ export type SyncState = {
 
 type Table<Row, Insert = never, Update = never> = { Row: Row; Insert: Insert; Update: Update; Relationships: [] };
 export type TrackerTables = {
+  insolvency_vehicle_lots: Table<VehicleLot, Pick<VehicleLot, "source_url" | "auction_date" | "lot_url">, Pick<VehicleLot, "hidden">>;
   insolvency_cases: Table<Dossier,
     Pick<Dossier, "case_number" | "company" | "city" | "declared_on" | "source_url" | "curator_id" | "sector" | "stars" | "vehicles" | "ownership_hint" | "sale_hint" | "score">,
     Partial<Pick<Dossier, "case_number" | "declared_on" | "stage" | "ownership" | "evidence" | "sale_url" | "follow_up" | "seen_at" | "curator_id">>>;

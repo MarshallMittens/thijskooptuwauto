@@ -7,7 +7,8 @@ import { sendResendEmail, waitForResendSlot } from "@/lib/email/resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadGeveild, type Feed } from "./geveild";
 import { listingRows, selectListings } from "./listings";
-import { amsterdamDay, promising, trackerPath, type Dossier, type SyncState } from "./model";
+import { attachVehicleLots } from "./lot-links";
+import { amsterdamDay, promising, trackerPath, type Dossier, type SyncState, type VehicleLot } from "./model";
 import { createProvider, type SourceCase } from "./provider";
 import { scanKey, sourceChanges, startDay } from "./signals";
 
@@ -104,7 +105,15 @@ async function ingest(db: SupabaseClient, state: SyncState, now: Date, full: boo
 }
 
 async function newAuctions(db: SupabaseClient, feed: Feed, today: string, vehiclesOnly: boolean) {
-  const rows = listingRows(feed.items, today);
+  const lots: VehicleLot[] = [];
+  for (let offset = 0; ; offset += 500) {
+    const batch = check(await db.from("insolvency_vehicle_lots").select("*").eq("hidden", false)
+      .gte("auction_date", today).order("id").range(offset, offset + 499)) as VehicleLot[] | null;
+    if (!batch) throw new Error("storage_error");
+    lots.push(...batch);
+    if (batch.length < 500) break;
+  }
+  const rows = listingRows(attachVehicleLots(feed, lots, today).items, today);
   const matches = vehiclesOnly ? selectListings(rows, "vehicles") : rows.filter(row => row.status === "running" && row.priority);
   const keys = matches
     .map(({ item }) => createHash("sha256").update(JSON.stringify(["geveild", item.url, item.date])).digest("hex"))
@@ -139,7 +148,7 @@ async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeC
     ? (auctions.length === 1 ? "1 nieuwe voertuigveiling" : auctions.length + " nieuwe voertuigveilingen") + " · Thijskooptuwauto"
     : "Faillissementen · nieuw in beheer";
   const auctionText = vehiclesOnly
-    ? "Bekijk de nieuwe veilingen in de rubriek Auto’s en voertuigen. Controleer bij het veilinghuis welke kavels nog beschikbaar zijn en wanneer het bieden sluit."
+    ? "Bekijk de nieuwe voertuigveilingen, waaronder gemengde veilingen met een gevonden voertuigkavel. Controleer bij het veilinghuis welke kavels nog beschikbaar zijn en wanneer het bieden sluit."
     : "Nieuwe lopende veilingen met mogelijke voertuigen bij Geveild.com (" + auctions.length + ").";
   const text = [
     subject,
@@ -181,6 +190,7 @@ export async function runTracker() {
   const result: Partial<SyncState> = { error_code: null, notify_error: false };
   try {
     check(await db.rpc("prune_insolvency_data"));
+    check(await db.from("insolvency_vehicle_lots").delete().lt("auction_date", amsterdamDay(new Date(now.getTime() - 35 * 86400000))));
     if (config.geveild) {
       const cutoff = now.getTime() - 48 * 3600_000;
       try {

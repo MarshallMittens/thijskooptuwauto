@@ -3,6 +3,8 @@
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { analyse, type Analysis } from "@/lib/insolvency/analyse";
+import type { Listing } from "@/lib/insolvency/geveild";
+import { parseVehicleLot } from "@/lib/insolvency/lot-links";
 import { canRecordBid, kinds, ownerships, relationships, stages, trackerPath, type Curator, type Dossier } from "@/lib/insolvency/model";
 import { saveTracker } from "./actions";
 
@@ -11,14 +13,17 @@ export const button = "inline-flex min-h-11 items-center justify-center gap-2 ro
 export const panel = "min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6";
 const grid = "grid gap-4 text-sm font-bold text-slate-700 sm:grid-cols-2";
 
-function SaveForm({ task, label, children }: { task: string; label: string; children: ReactNode }) {
+function SaveForm({ task, label, children, onSaved, disabled }: {
+  task: string; label: string; children: ReactNode; onSaved?: () => void; disabled?: boolean;
+}) {
   const [pending, start] = useTransition();
   const [status, setStatus] = useState<{ error?: string; ok?: boolean }>({});
   const requestId = useRef("");
   const router = useRouter();
-  return <form className={task === "follow" ? undefined : "mt-4"} onChange={() => setStatus({})} onSubmit={event => {
+  const compact = task === "follow" || task === "hideLot";
+  return <form className={compact ? undefined : "mt-4"} onChange={() => setStatus({})} onSubmit={event => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || disabled) return;
     const element = event.currentTarget;
     const form = new FormData(element);
     if (task === "event") {
@@ -32,6 +37,7 @@ function SaveForm({ task, label, children }: { task: string; label: string; chil
         if (result.dossier) return router.push(trackerPath + "/" + result.dossier);
         requestId.current = "";
         if (task === "curator" || task === "event") element.reset();
+        onSaved?.();
         setStatus({ ok: true });
       } catch {
         setStatus({ error: "Opslaan kon niet worden bevestigd. Controleer het dossier voor je het opnieuw probeert." });
@@ -40,8 +46,9 @@ function SaveForm({ task, label, children }: { task: string; label: string; chil
   }}>
     <input type="hidden" name="task" value={task} />
     <fieldset className="min-w-0" disabled={pending}>{children}</fieldset>
-    <div className={"flex flex-wrap items-center gap-3" + (task === "follow" ? "" : " mt-4")}>
-      <button className={button} disabled={pending} type="submit">{pending ? "Bezig…" : label}</button>
+    <div className={"flex flex-wrap items-center gap-3" + (compact ? "" : " mt-4")}>
+      <button className={task === "hideLot" ? "min-h-10 font-semibold text-slate-700 underline" : button}
+        disabled={pending || disabled} type="submit">{pending ? "Bezig…" : label}</button>
       {status.error && <p role="alert" className="text-sm font-bold text-red-800">{status.error}</p>}
       {status.ok && <p role="status" className="text-sm font-bold text-emerald-800">Opgeslagen</p>}
     </div>
@@ -52,6 +59,38 @@ export function FollowForm({ url }: { url: string }) {
   return <SaveForm task="follow" label="Volgen">
     <input type="hidden" name="source_url" value={url} />
   </SaveForm>;
+}
+
+export function LotForm({ item }: { item: Listing }) {
+  const [url, setUrl] = useState("");
+  const lot = parseVehicleLot(url.trim());
+  const linked = item.vehicleLots ?? [];
+  return <details className="min-w-0 text-sm">
+    <summary className="cursor-pointer py-2 font-bold text-[#9a4700]">
+      {linked.length ? "Voertuigkavels beheren" : "Voertuigkavel toevoegen"}
+    </summary>
+    {linked.map((row, i) => <div key={row.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
+      <a href={row.url} target="_blank" rel="noreferrer" className="font-semibold underline">{row.label} ↗</a>
+      <SaveForm task="hideLot" label={linked.length > 1 ? "Kavel " + (i + 1) + " verbergen" : "Kavel verbergen"}>
+        <input type="hidden" name="id" value={row.id} />
+      </SaveForm>
+    </div>)}
+    <SaveForm task="lot" label="Kavel koppelen" disabled={!lot} onSaved={() => setUrl("")}>
+      <input type="hidden" name="source_url" value={item.url} />
+      <input type="hidden" name="auction_date" value={item.date} />
+      <label className="block font-bold">Kavellink van Geveild.com of Troostwijk
+        <input type="url" required name="lot_url" maxLength={2048} value={url} onChange={event => setUrl(event.target.value)}
+          placeholder="Plak de link naar het voertuig" autoComplete="off" className={input} />
+      </label>
+      <p className="mt-2 text-slate-700" role="status">{lot
+        ? <a href={lot.url} target="_blank" rel="noreferrer" className="font-semibold underline">Bekijk {lot.label} ↗</a>
+        : url.trim() ? "Geen voertuig herkend. Gebruik de directe link naar de kavel." : "Een verborgen kavel kun je opnieuw koppelen."}</p>
+      {lot && <label key={lot.url} className="mt-3 flex items-start gap-2">
+        <input type="checkbox" className="mt-0.5 size-4 shrink-0" name="verified" value="yes" required />
+        Ik heb gecontroleerd dat dit voertuig bij de veiling van {item.company} hoort en nog te koop staat.
+      </label>}
+    </SaveForm>
+  </details>;
 }
 
 export function ReportCheck({ company }: { company: string }) {
