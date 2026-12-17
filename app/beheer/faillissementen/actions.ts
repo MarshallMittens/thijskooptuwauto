@@ -7,6 +7,7 @@ import { parseEuroAmountToCents } from "@/lib/bids/amount";
 import { analyse } from "@/lib/insolvency/analyse";
 import { loadGeveild } from "@/lib/insolvency/geveild";
 import { listingStatus } from "@/lib/insolvency/listings";
+import { parseVehicleLot } from "@/lib/insolvency/lot-links";
 import { amsterdamDay, secureLink, trackerPath } from "@/lib/insolvency/model";
 import { fields } from "@/lib/insolvency/signals";
 import { createClient } from "@/lib/supabase/server";
@@ -17,6 +18,7 @@ const optional = (value: z.ZodString) => z.union([z.literal(""), value]).transfo
 const link = optional(z.string().max(2048)).refine(v => !v || !!secureLink(v), "Gebruik een geldige https-link.");
 const caseNumber = z.string().transform(s => s.toUpperCase().replace(/\s/g, "")).pipe(z.string().regex(/^F[./-]?\d[A-Z0-9./-]{1,61}$/));
 const declaration = z.string().date().refine(day => day <= amsterdamDay(new Date()));
+const listingUrl = z.string().max(2048).startsWith("https://geveild.com/faillissement/");
 const curator_id = optional(uuid);
 const contact = {
   office: optional(z.string().max(250)),
@@ -24,7 +26,12 @@ const contact = {
   phone: optional(z.string().max(50).regex(/^[0-9+(). -]+$/)),
 };
 const command = z.discriminatedUnion("task", [
-  z.object({ task: z.literal("follow"), source_url: z.string().max(2048).startsWith("https://geveild.com/faillissement/") }),
+  z.object({ task: z.literal("follow"), source_url: listingUrl }),
+  z.object({
+    task: z.literal("lot"), source_url: listingUrl, auction_date: z.string().date(),
+    lot_url: z.string().min(1).max(2048), verified: z.literal("yes"),
+  }),
+  z.object({ task: z.literal("hideLot"), id: uuid }),
   z.object({ task: z.literal("curator"), name: z.string().min(1).max(250), ...contact }),
   z.object({ task: z.literal("relationship"), id: uuid, relationship: z.enum(["new", "asked", "listed", "declined"]), ...contact }),
   z.object({
@@ -59,6 +66,32 @@ export async function saveTracker(form: FormData) {
   const failed = { error: "Opslaan is niet gelukt. Controleer de invoer en probeer opnieuw." };
   try {
     switch (entry.task) {
+      case "lot": {
+        const lot = parseVehicleLot(entry.lot_url);
+        if (!lot) return { error: "Gebruik de directe link naar een herkenbare voertuigkavel op Geveild.com of Troostwijk." };
+        const feed = await loadGeveild().catch(() => null);
+        if (!feed) return { error: "Geveild.com kon niet worden gecontroleerd. Probeer het later opnieuw." };
+        const listing = feed.items.find(item => item.url === entry.source_url && item.date === entry.auction_date);
+        if (!listing || listingStatus(listing, amsterdamDay(new Date())) !== "running") {
+          return { error: "Deze veiling is gewijzigd of afgelopen. Vernieuw het overzicht." };
+        }
+        const linked = { source_url: listing.url, auction_date: listing.date, lot_url: lot.url };
+        const { error } = await db.from("insolvency_vehicle_lots").insert(linked);
+        if (error?.code === "23505") {
+          // A verified resubmission can restore a hidden lot, never move it to another auction.
+          const restored = await db.from("insolvency_vehicle_lots").update({ hidden: false })
+            .eq("source_url", linked.source_url).eq("auction_date", linked.auction_date).eq("lot_url", linked.lot_url)
+            .select("id").maybeSingle();
+          if (restored.error) return failed;
+          if (!restored.data) return { error: "Deze kavel is al aan een andere veiling gekoppeld." };
+        } else if (error) return failed;
+        break;
+      }
+      case "hideLot": {
+        const { error } = await db.from("insolvency_vehicle_lots").update({ hidden: true }).eq("id", entry.id).select("id").single();
+        if (error) return failed;
+        break;
+      }
       case "follow": {
         // The form sends only a lookup key. The URL is never fetched directly.
         const feed = await loadGeveild().catch(() => null);

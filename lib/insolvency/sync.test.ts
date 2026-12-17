@@ -25,6 +25,7 @@ type Entry = Record<string, unknown>;
 function setup(busy = false, recipientEnabled = true) {
   const cases: Entry[] = [], sync: Entry = { last_success: null };
   const scans: { key: string }[] = [];
+  const lots: Entry[] = [];
   const endpoints: string[] = [];
   const db = createClient("https://example.test", "test", { auth: { persistSession: false }, global: {
     fetch: async (target, options) => {
@@ -36,6 +37,10 @@ function setup(busy = false, recipientEnabled = true) {
         return Response.json(busy ? [] : url.searchParams.has("locked_until") && url.searchParams.get("select") === "*" ? [sync] : sync);
       }
       if (table === "prune_insolvency_data") return new Response(null, { status: 204 });
+      if (table === "insolvency_vehicle_lots") {
+        if (options?.method === "DELETE") return new Response(null, { status: 204 });
+        return Response.json(lots);
+      }
       if (table === "insolvency_scans") {
         if (options?.method === "POST") scans.push(...body);
         return Response.json(scans.filter(s => url.searchParams.get("key")?.includes(s.key)));
@@ -52,7 +57,7 @@ function setup(busy = false, recipientEnabled = true) {
     },
   } });
   mocks.db.mockReturnValue(db);
-  return { cases, sync, endpoints, scans };
+  return { cases, sync, endpoints, scans, lots };
 }
 
 describe("dagcontrole met vervangende databron en maildienst", () => {
@@ -211,6 +216,26 @@ describe("dagcontrole met vervangende databron en maildienst", () => {
     expect(sync.notify_error).toBe(true);
     expect(mocks.send).not.toHaveBeenCalled();
     expect(scans).toHaveLength(0);
+  });
+  it("mailt een gemengde veiling zodra de eerste voertuigkavel bekend is, ook buiten de voertuigrubriek", async () => {
+    vi.stubEnv("INSOLVENCY_VEHICLE_ALERTS_ENABLED", "true");
+    vi.stubEnv("INSOLVENCY_IMPORT_ENABLED", "false");
+    const { lots, scans } = setup();
+    const mixed = { ...listing, branch: "magazijn", category: "heftrucks-en-magazijn" };
+    mocks.feed.mockResolvedValue({ updated: new Date().toISOString(), items: [mixed] });
+    expect(await runTracker()).toMatchObject({ mail: "idle" });
+    const proof = { id: "a", source_url: listing.url, auction_date: listing.date, hidden: false,
+      lot_url: "https://geveild.com/kavel/mercedes-benz-sprinter-bestelbus-123/" };
+    lots.push({ ...proof, hidden: true });
+    expect(await runTracker()).toMatchObject({ mail: "idle" });
+    lots[0] = proof;
+    expect(await runTracker()).toMatchObject({ mail: "sent" });
+    lots.push({ ...proof, id: "b", lot_url: "https://geveild.com/kavel/ford-transit-456/" });
+    expect(await runTracker()).toMatchObject({ mail: "idle" });
+    expect(mocks.send).toHaveBeenCalledOnce();
+    expect(mocks.send.mock.calls[0][2].subject).toContain("1 nieuwe voertuigveiling");
+    expect(mocks.send.mock.calls[0][2].text).not.toContain(proof.lot_url);
+    expect(scans).toHaveLength(1);
   });
   it("verwerkt de gratis bron ook met uitgeschakelde dagmail", async () => {
     vi.stubEnv("INSOLVENCY_DIGEST_ENABLED", "false");

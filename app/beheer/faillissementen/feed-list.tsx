@@ -7,7 +7,7 @@ import { ArrowUpRight, RefreshCw, Search } from "lucide-react";
 import type { Feed } from "@/lib/insolvency/geveild";
 import { listingRows, selectListings, selections, type Selection } from "@/lib/insolvency/listings";
 import { trackerPath, type Overview } from "@/lib/insolvency/model";
-import { FollowForm, input, panel } from "./forms";
+import { FollowForm, LotForm, input, panel } from "./forms";
 
 const chip = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold";
 const neutral = " border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
@@ -27,13 +27,15 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(20);
   const following = new Map(rows.filter(r => r.source_url).map(r => [r.source_url, r.id]));
-  const terms = query.toLowerCase().trim().split(/\s+/);
+  const terms = query.toLowerCase().replaceAll("-", " ").trim().split(/\s+/);
   const matching = entries.filter(({ item, reason }) => {
-    const text = [item.company, item.city, item.province, item.house, item.branch, item.category, reason].join(" ").toLowerCase();
+    const text = [item.company, item.city, item.province, item.house, item.branch, item.category, reason,
+      ...(item.vehicleLots ?? []).map(lot => lot.label)].join(" ").toLowerCase().replaceAll("-", " ");
     return terms.every(t => text.includes(t));
   });
   const selected = (key: Selection) => selectListings(matching, key);
   const shown = selected(filter);
+  const otherCount = filter === "vehicles" ? selected("running").length - shown.length : 0;
   function choose(key: Selection) { setFilter(key); setLimit(20); }
 
   return <>
@@ -41,7 +43,7 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
       <label className="relative min-w-0 grow">
         <Search className="absolute bottom-3 left-3 size-5 text-slate-500" aria-hidden="true" />
         <input type="search" aria-label="Zoek in meldingen" value={query} className={input + " pl-10"}
-          placeholder="Bedrijf, plaats, branche of veilinghuis" onChange={e => { setQuery(e.target.value); setLimit(20); }} />
+          placeholder="Bedrijf, plaats, voertuig of veilinghuis" onChange={e => { setQuery(e.target.value); setLimit(20); }} />
       </label>
       <button type="button" className={chip + neutral + " min-h-11 disabled:opacity-60"} disabled={pending}
         aria-label="Vernieuw meldingen" onClick={() => start(() => router.refresh())}>
@@ -60,7 +62,7 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
       {pending ? "Meldingen worden opgehaald…" : filter === "priority"
         ? "Geselecteerd op bedrijfsnaam en rubriek. Lopende veilingen staan bovenaan. Een wagenpark is nog niet bevestigd."
         : filter === "vehicles"
-          ? "Lopende veilingen in de rubriek Auto’s en voertuigen. Bekijk de kavels bij de bron voor het actuele aanbod."
+          ? "Lopende veilingen uit de voertuigrubriek én gemengde veilingen met een gevonden voertuigkavel. De bron toont niet alle kavels."
           : shown.length + " meldingen · De veilingdatum is geen bevestigde bieddeadline."}
     </p>
     <div className="grid gap-3" aria-busy={pending}>
@@ -75,6 +77,10 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
             <p className="mt-1 text-slate-600">{[item.city, item.province].filter(Boolean).join(" · ") || "Nederland"}</p>
             {reason ? <p className="mt-1 font-bold text-[#9a4700]">{reason}</p> :
               item.category && <p className="mt-1 capitalize text-slate-600">{item.category.replaceAll("-", " ")}</p>}
+            {item.vehicleLots?.map((lot, index, links) =>
+              <a key={lot.id} href={lot.url} target="_blank" rel="noreferrer" className="mt-1 flex min-h-9 items-center gap-1 font-bold text-emerald-800 underline underline-offset-4">
+                {lot.label}{links.length > 1 ? " (" + (index + 1) + ")" : ""} <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+              </a>)}
           </div>
           <div>
             <span className={"inline-flex rounded-lg px-2.5 py-1 text-xs font-bold " + tone}>{label}</span>
@@ -88,6 +94,7 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
             {id ? <Link prefetch={false} href={trackerPath + "/" + id} className={chip + neutral}>Open dossier</Link> :
               status !== "ended" && <fieldset className="min-w-0" disabled={!canFollow} aria-label={"Volg " + item.company}><FollowForm url={item.url} /></fieldset>}
           </div>
+          {status === "running" && canFollow && <div className="min-w-0 sm:col-span-2 lg:col-span-3"><LotForm item={item} /></div>}
         </article>;
       })}
       {!shown.length && <div className={panel + " text-center text-slate-600"}>
@@ -101,5 +108,11 @@ export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
       </div>}
     </div>
     {limit < shown.length && <button className={chip + neutral + " mt-4"} onClick={() => setLimit(limit + 20)}>Meer meldingen tonen</button>}
+    {otherCount > 0 && shown.length > 0 && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+      <p>Ook tussen andere kavels kunnen voertuigen staan. Controleer de veiling en voeg een voertuig toe met de kavellink.</p>
+      <button type="button" className="mt-1 min-h-10 font-bold text-[#9a4700] underline" onClick={() => choose("running")}>
+        Alle lopende veilingen bekijken ({selected("running").length})
+      </button>
+    </div>}
   </>;
 }

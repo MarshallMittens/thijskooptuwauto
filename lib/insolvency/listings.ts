@@ -12,6 +12,7 @@ function vehicleCategory(item: Listing) {
 
 // A category is a reason to check lots, never a count of available vehicles.
 export function listingReason(item: Listing): string | null {
+  if (item.vehicleLots?.length) return item.vehicleLots.length === 1 ? "Voertuigkavel gevonden" : "Voertuigkavels gevonden";
   if (vehicleCategory(item)) return "Rubriek Auto’s en voertuigen";
   const result = analyse({ name: item.company, summary: item.branch });
   if (result.sector) return result.sector;
@@ -41,7 +42,8 @@ export function listingRows(items: Listing[], today: string) {
 export function selectListings(rows: ReturnType<typeof listingRows>, key: Selection) {
   if (key === "all") return rows;
   if (key === "priority") return rows.filter(row => row.priority);
-  if (key === "vehicles") return rows.filter(row => row.status === "running" && vehicleCategory(row.item));
+  if (key === "vehicles") return rows.filter(({ status, item }) =>
+    status === "running" && (vehicleCategory(item) || !!item.vehicleLots?.length));
   return rows.filter(row => row.status === key);
 }
 

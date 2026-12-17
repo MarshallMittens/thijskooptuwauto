@@ -25,6 +25,7 @@ const feed = z.object({
 export type Listing = {
   company: string; url: string; city: string; province: string; branch: string; category: string;
   status: keyof typeof priority; date: string; lots: number; house: string;
+  vehicleLots?: { id: string; url: string; label: string }[];
 };
 export type Feed = { updated: string; items: Listing[] };
 

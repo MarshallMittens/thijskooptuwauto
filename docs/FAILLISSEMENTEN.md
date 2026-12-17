@@ -2,13 +2,21 @@
 
 ## Dagelijks gebruik
 
-1. Ga als beheerder naar **Beheer → Faillissementen → Meldingen**. Kies **Voertuigveilingen** voor lopende veilingen in de rubriek Auto’s en voertuigen van Geveild.com. Zoek op naam of plaats om de selectie verder te beperken. Gemengde veilingen onder een andere rubriek vind je bij **Lopende veilingen**. **Kansrijk** toont ook uitspraken die op basis van de bedrijfsnaam of rubriek bij de inkoop passen.
+1. Ga als beheerder naar **Beheer → Faillissementen → Meldingen**. Kies **Voertuigveilingen** voor lopende veilingen in de voertuigrubriek én gemengde veilingen met een gekoppelde voertuigkavel. Zoek op plaats, bedrijf of herkend model. **Kansrijk** toont ook uitspraken die op basis van de bedrijfsnaam of rubriek bij de inkoop passen.
 2. Bekijk via **Veiling** of **Bron** de melding bij [Geveild.com](https://geveild.com/faillissementen/). Controleer de kavels en de exacte sluitingstijd bij het veilinghuis. Het kavelgetal telt alle soorten goederen. Bij een uitspraak kan een veiling nog ontbreken.
 3. Kies **Volgen** om één bedrijf in **Mijn dossiers** te bewaren. Een tweede klik opent hetzelfde dossier. Vul het officiële nummer en de uitspraakdatum aan als je ze hebt gecontroleerd. Bevestigde waarden kun je daarna niet meer overschrijven. Maak via **Curatoren** een nieuw contact en koppel dit aan het dossier. Bij **Zelf een verslag controleren** kun je in de browser een toegestane passage op voertuigtermen controleren.
 4. Noteer in de beoordeling wie heeft bevestigd welke voertuigen tot de boedel behoren, wanneer dat gebeurde en of de curator ze mag verkopen. Sla de verkooplink en een opvolgdatum op. Een vermelding kan ook betrekking hebben op lease of een afgelopen verkoop.
 5. Leg onder **Contact en biedingen** elk gesprek, elke e-mail of elk uitgebracht bod apart vast. Een bod vereist een open dossier, onderbouwing en eigendom of gemengd bezit. Noteer bij een gemengd wagenpark precies welke eigen voertuigen het bod betreft. Een klik verstuurt geen bericht en brengt geen bod uit.
 6. Houd per curator het kantoor en de status van de opkoperslijst bij. Kies **Op de opkoperslijst** na bevestiging. Respecteer **Geen contact gewenst**. De lijst koppelt dossiers aan de curator via de broncode of handmatige selectie, nooit uitsluitend op basis van de naam. Een handmatig gekozen curator blijft staan. Kies **Nog onbekend** om latere bronaanvulling weer mogelijk te maken.
 7. Voeg een eigen dossier toe met het officiële insolventienummer, bijvoorbeeld F.00/26/123. Gebruik alleen toegestane gegevens van rechtspersonen. Een meegegeven verslagtekst wordt eenmalig geanalyseerd. De tekst gaat niet naar een externe AI-dienst en wordt niet opgeslagen. Een bestaand handmatig dossier houdt zijn eigen herkomst en wordt niet stilzwijgend vervangen bij een nummerovereenkomst.
+
+## Voertuigen in een gemengde veiling
+
+De bron levert één hoofdrubriek en het totale aantal kavels. Een bus kan dus onder magazijninventaris vallen. **Voertuigveilingen** en de dagmail gebruiken dezelfde aanvullende controle. Een geldige voertuigkavel telt alleen mee bij de juiste bedrijfslink en veilingdatum zolang de veiling loopt. Ook met meerdere voertuigen telt een veiling één keer. Een gekoppeld model is rechtstreeks aanklikbaar.
+
+Zie je zelf een voertuig bij **Lopende veilingen**? Kies **Voertuigkavel toevoegen**, plak de rechtstreekse kavellink van Geveild.com of Troostwijk en controleer het bedrijf, de datum en het voertuig. Bevestig de koppeling. Via **Voertuigkavels beheren** kun je een onjuiste link verbergen en een verborgen link opnieuw koppelen. Bij een onbekend model, ontbrekende titelinformatie of een andere aanbieder kan de herkenning tekortschieten.
+
+De website herkent voertuigen aan de titel in de kavellink en sluit onder meer onderdelen, speelgoed en machines uit. De gratis feed bevat geen volledige kavellijst. Geveild.com staat [gebruik van de feed](https://geveild.com/voor-curatoren/) en [losse bronvermeldingen](https://geveild.com/voorwaarden/) toe. De site leest geen detailpagina’s stelselmatig uit.
 
 ## Gratis bron
 

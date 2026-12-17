@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { saveTracker } from "./actions";
 import { overview } from "./data";
+import { FeedList } from "./feed-list";
 import TrackerPage from "./page";
 import DossierPage from "./[id]/page";
 
@@ -103,6 +104,36 @@ describe("afgeschermd beheer", () => {
     expect((await saveTracker(data)).error).toBeTruthy();
     expect((await saveTracker(form({ task: "follow", source_url: "https://geveild.com/faillissement/verzonnen/" }))).error).toBeTruthy();
     expect(insert).toHaveBeenCalledTimes(2);
+  });
+
+  it("toont de rechtstreeks gekoppelde bestelbus bij een gemengde veiling", () => {
+    const url = "https://geveild.com/kavel/mercedes-benz-sprinter-123/";
+    const item = { ...example, status: "veiling-loopt" as const, branch: "magazijn", category: "heftrucks-en-magazijn",
+      vehicleLots: [{ id, label: "Mercedes-Benz Sprinter", url }] };
+    const html = renderToStaticMarkup(<FeedList feed={{ updated: "2026-12-17T09:00:00Z", items: [item] }}
+      rows={[]} today="2026-12-17" canFollow startWithVehicles />);
+    expect(html).toContain('Voertuigveilingen <span class="tabular-nums">1</span>');
+    expect(html).toContain("Mercedes-Benz Sprinter");
+    expect(html).toContain('href="' + url + '"');
+  });
+
+  it("controleert een kavel tegen de juiste lopende veiling en stuurt uitsluitend de bronvelden naar opslag", async () => {
+    vi.stubEnv("VERCEL_ENV", "development");
+    const insert = vi.fn().mockResolvedValue({ error: null });
+    const update = vi.fn().mockReturnValue({ eq: () => ({ select: () => ({ single: async () => ({ error: null }) }) }) });
+    mocks.client.mockResolvedValue({ from: () => ({ insert, update }) });
+    const data = { source_url: example.url, auction_date: example.date, lot_url: "https://geveild.com/kavel/ford-transit-123/" };
+    const entry = { task: "lot", verified: "yes", ...data };
+    for (const invalid of [{ verified: "" }, { lot_url: "https://example.test/ford-transit" }, { auction_date: "2099-12-18" }]) {
+      expect((await saveTracker(form({ ...entry, ...invalid }))).error).toBeTruthy();
+    }
+    mocks.feed.mockResolvedValueOnce({ items: [{ ...example, status: "geveild" }] });
+    expect((await saveTracker(form(entry))).error).toBeTruthy();
+    expect(insert).not.toHaveBeenCalled();
+    expect((await saveTracker(form({ ...entry, hidden: "true" }))).success).toBe(true);
+    expect(insert).toHaveBeenCalledWith(data);
+    expect((await saveTracker(form({ task: "hideLot", id }))).success).toBe(true);
+    expect(update).toHaveBeenCalledWith({ hidden: true });
   });
 
   it("weigert ongeldige bedragen en schrijft in centen via de transactie", async () => {

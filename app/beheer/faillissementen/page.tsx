@@ -1,5 +1,6 @@
 import { PortalHeader } from "@/components/portal/portal-header";
 import { recentSnapshot } from "@/lib/insolvency/listings";
+import { attachVehicleLots } from "@/lib/insolvency/lot-links";
 import { amsterdamDay } from "@/lib/insolvency/model";
 import { trackerConfig } from "@/lib/insolvency/sync";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
@@ -10,11 +11,12 @@ import { previewOnly } from "./preview";
 export const metadata = { title: "Faillissementen | Beheer" };
 
 export default async function TrackerPage({ searchParams }: { searchParams: Promise<{ filter?: string | string[] }> }) {
-  const { cases, curators, state, live } = await overview();
+  const { cases, curators, state, live, vehicleLots } = await overview();
   const startWithVehicles = (await searchParams).filter === "voertuigen";
   const config = trackerConfig();
   const now = new Date();
-  const feed = live ?? recentSnapshot(state.geveild_feed, state.geveild_checked_at, now);
+  const source = live ?? recentSnapshot(state.geveild_feed, state.geveild_checked_at, now);
+  const feed = source && attachVehicleLots(source, vehicleLots, amsterdamDay(now));
   const old = feed && now.getTime() - Date.parse(feed.updated) > 36 * 3600000;
   const late = state.geveild_checked_at && now.getTime() - Date.parse(state.geveild_checked_at) > 36 * 3600000;
   return <main className="portal-page"><section className="portal-panel">

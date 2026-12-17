@@ -2,7 +2,7 @@ import "server-only";
 import { requireAdminRole } from "@/lib/auth/dal";
 import { loadGeveild } from "@/lib/insolvency/geveild";
 import { createClient } from "@/lib/supabase/server";
-import type { Curator, Overview, ContactEvent } from "@/lib/insolvency/model";
+import { amsterdamDay, type Curator, type Overview, type ContactEvent, type VehicleLot } from "@/lib/insolvency/model";
 import { previewData, previewOnly } from "./preview";
 
 async function allRows<T>(read: (start: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
@@ -22,16 +22,19 @@ const people = (db: Client) => allRows<Curator>(offset =>
 export async function overview() {
   await requireAdminRole();
   const source = loadGeveild().catch(() => null);
-  if (previewOnly()) return { ...previewData(), live: await source };
+  if (previewOnly()) return { ...previewData(), live: await source, vehicleLots: [] };
   const db = await createClient();
-  const [cases, curators, state, live] = await Promise.all([
+  const [cases, curators, state, live, vehicleLots] = await Promise.all([
     allRows<Overview>(offset => db.from("insolvency_cases")
       .select("id,company,source_url,case_number,city,declared_on,curator_id,sector,stars,score,vehicles,ownership_hint,sale_hint,ownership,stage,terminated_on,follow_up,signal_at,seen_at")
       .order("score", { ascending: false }).order("signal_at", { ascending: false }).order("id").range(offset, offset + 499)),
     people(db), db.from("insolvency_sync").select("*").eq("id", 1).single(), source,
+    allRows<Omit<VehicleLot, "created_at">>(offset => db.from("insolvency_vehicle_lots")
+      .select("id,source_url,auction_date,lot_url,hidden").eq("hidden", false)
+      .gte("auction_date", amsterdamDay(new Date())).order("id").range(offset, offset + 499)),
   ]);
   if (state.error) throw new Error("tracker_unavailable");
-  return { cases, curators, state: state.data, live };
+  return { cases, curators, state: state.data, live, vehicleLots };
 }
 
 export async function dossier(id: string) {

@@ -543,3 +543,5 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 Beheer → Faillissementen opent met de gratis Nederlandse meldingen uit Geveild.com. De beheerder filtert op potentiële wagenparken en lopende veilingen en kan een melding volgen. Curatoren, dossiercontrole, contactmomenten en interne biedingen staan in hetzelfde afgeschermde portaal. Preview toont de bron met fictieve, alleen-lezen dossiers.
 
 De dagelijkse controle van de gratis bron en de selectie bij het openen werken zonder betaalde sleutel. Eventuele betaalde verslagimport en de optionele dagmail hebben afzonderlijke instellingen. Zie [Faillissementstracker](FAILLISSEMENTEN.md).
+
+De voertuigfilter en de dagmail nemen ook afzonderlijk gekoppelde voertuigkavels uit gemengde veilingen mee. Beheerders kunnen een kavellink toevoegen en een onjuiste koppeling verbergen.
