@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Listing } from "./geveild";
-import { listingReason, listingRows, listingStatus, recentSnapshot } from "./listings";
+import { listingReason, listingRows, listingStatus, recentSnapshot, selectListings } from "./listings";
 
 const today = "2026-12-17";
 const item: Listing = {
@@ -30,6 +30,26 @@ describe("Selectie voor Thijs", () => {
     ], today);
     expect(rows.filter(r => r.priority).map(r => r.item.date)).toEqual([today, "2026-12-28", "2026-12-16", "2026-12-13"]);
     expect(rows.filter(r => r.status === "ended")).toHaveLength(2);
+  });
+  it("selecteert alleen lopende voertuigveilingen, met de eerstvolgende veiling bovenaan", () => {
+    const category = { ...item, category: "autos-en-voertuigen", date: "2026-12-19" };
+    const branch = { ...item, branch: "autos", lots: 0 };
+    const rows = listingRows([
+      category, { ...category, status: "geveild" }, { ...branch, status: "uitgesproken" },
+      { ...branch, date: "2026-12-16" }, { ...item, company: "Voorbeeld Transport BV" },
+      { ...item, category: "machines-en-industrie" }, branch,
+    ], today);
+    expect(selectListings(rows, "vehicles").map(row => row.item)).toEqual([branch, category]);
+    expect(selectListings(rows, "running")).toHaveLength(4);
+    expect(selectListings(rows, "priority")).toHaveLength(4);
+    expect(selectListings(rows, "ended")).toHaveLength(2);
+    expect(selectListings(rows, "declared")).toHaveLength(1);
+    expect(selectListings(rows, "all")).toHaveLength(7);
+  });
+  it("telt alleen voertuigveilingen die ook bij de zoekopdracht passen", () => {
+    const rows = listingRows([{ ...item, city: "Voorbeelddam", branch: "autos" }, item], today);
+    expect(selectListings(rows.filter(r => r.item.city === ""), "vehicles")).toHaveLength(0);
+    expect(selectListings(rows, "vehicles")).toHaveLength(1);
   });
   it("toont alleen een recente reservekopie bij een storing", () => {
     const feed = { updated: "2026-12-16T08:30:00Z", items: [item] };

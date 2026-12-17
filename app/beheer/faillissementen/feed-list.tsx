@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, RefreshCw, Search } from "lucide-react";
 import type { Feed } from "@/lib/insolvency/geveild";
-import { listingRows, selections, type Selection } from "@/lib/insolvency/listings";
+import { listingRows, selectListings, selections, type Selection } from "@/lib/insolvency/listings";
 import { trackerPath, type Overview } from "@/lib/insolvency/model";
 import { FollowForm, input, panel } from "./forms";
 
@@ -32,7 +32,7 @@ export function FeedList({ feed, rows, today, canFollow }: {
     const text = [item.company, item.city, item.province, item.house, item.branch, item.category, reason].join(" ").toLowerCase();
     return terms.every(t => text.includes(t));
   });
-  const selected = (key: Selection) => matching.filter(r => key === "all" || (key === "priority" ? r.priority : key === r.status));
+  const selected = (key: Selection) => selectListings(matching, key);
   const shown = selected(filter);
   function choose(key: Selection) { setFilter(key); setLimit(20); }
 
@@ -59,7 +59,9 @@ export function FeedList({ feed, rows, today, canFollow }: {
     <p className="my-3 text-sm text-slate-600" role="status">
       {pending ? "Meldingen worden opgehaald…" : filter === "priority"
         ? "Geselecteerd op bedrijfsnaam en rubriek. Lopende veilingen staan bovenaan. Een wagenpark is nog niet bevestigd."
-        : shown.length + " meldingen · De veilingdatum is geen bevestigde bieddeadline."}
+        : filter === "vehicles"
+          ? "Lopende veilingen in de rubriek Auto’s en voertuigen. Bekijk de kavels bij de bron voor het actuele aanbod."
+          : shown.length + " meldingen · De veilingdatum is geen bevestigde bieddeadline."}
     </p>
     <div className="grid gap-3" aria-busy={pending}>
       {shown.slice(0, limit).map(({ item, status, reason }) => {
@@ -89,8 +91,13 @@ export function FeedList({ feed, rows, today, canFollow }: {
         </article>;
       })}
       {!shown.length && <div className={panel + " text-center text-slate-600"}>
-        <p>{!feed ? "Geen actuele gegevens beschikbaar." : "Geen meldingen binnen deze selectie."}</p>
-        {feed && <button className="mt-2 min-h-11 font-bold text-[#9a4700] underline" onClick={() => { choose("all"); setQuery(""); }}>Alle meldingen bekijken</button>}
+        <p>{!feed ? "Geen actuele gegevens beschikbaar." : filter === "vehicles"
+          ? query.trim() ? "Geen voertuigveilingen gevonden voor deze zoekopdracht." : "Er zijn momenteel geen lopende voertuigveilingen in dit overzicht."
+          : "Geen meldingen binnen deze selectie."}</p>
+        {feed && <button className="mt-2 min-h-11 font-bold text-[#9a4700] underline"
+          onClick={() => { choose(filter === "vehicles" ? "running" : "all"); setQuery(""); }}>
+          {filter === "vehicles" ? "Alle lopende veilingen bekijken" : "Alle meldingen bekijken"}
+        </button>}
       </div>}
     </div>
     {limit < shown.length && <button className={chip + neutral + " mt-4"} onClick={() => setLimit(limit + 20)}>Meer meldingen tonen</button>}
