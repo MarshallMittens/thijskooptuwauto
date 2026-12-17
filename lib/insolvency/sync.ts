@@ -6,18 +6,20 @@ import { getOperationsConfig } from "@/lib/env";
 import { sendResendEmail, waitForResendSlot } from "@/lib/email/resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadGeveild, type Feed } from "./geveild";
-import { listingReason, listingStatus } from "./listings";
+import { listingRows, selectListings } from "./listings";
 import { amsterdamDay, promising, trackerPath, type Dossier, type SyncState } from "./model";
 import { createProvider, type SourceCase } from "./provider";
 import { scanKey, sourceChanges, startDay } from "./signals";
 
 export function trackerConfig() {
   const key = process.env.INSOLVENCY_API_KEY?.trim();
+  const vehiclesOnly = process.env.INSOLVENCY_VEHICLE_ALERTS_ENABLED === "true";
   return {
     geveild: process.env.VERCEL_ENV === "production",
     enabled: !!key && process.env.INSOLVENCY_IMPORT_ENABLED === "true" && process.env.VERCEL_ENV !== "preview",
     full: process.env.INSOLVENCY_FULL_REPORTS === "true",
-    mail: process.env.INSOLVENCY_DIGEST_ENABLED === "true" && process.env.OUTBOX_DELIVERY_ENABLED === "true"
+    vehiclesOnly,
+    mail: (vehiclesOnly || process.env.INSOLVENCY_DIGEST_ENABLED === "true") && process.env.OUTBOX_DELIVERY_ENABLED === "true"
       && process.env.VERCEL_ENV === "production",
   };
 }
@@ -101,10 +103,11 @@ async function ingest(db: SupabaseClient, state: SyncState, now: Date, full: boo
   return { checked: items.length, pending_reports: pending.length, pending_since: pending[0]?.lastReport ?? null };
 }
 
-async function newAuctions(db: SupabaseClient, feed: Feed, today: string) {
-  const keys = feed.items
-    .filter(item => listingStatus(item, today) === "running" && listingReason(item))
-    .map(item => createHash("sha256").update(JSON.stringify(["geveild", item.url, item.date])).digest("hex"))
+async function newAuctions(db: SupabaseClient, feed: Feed, today: string, vehiclesOnly: boolean) {
+  const rows = listingRows(feed.items, today);
+  const matches = vehiclesOnly ? selectListings(rows, "vehicles") : rows.filter(row => row.status === "running" && row.priority);
+  const keys = matches
+    .map(({ item }) => createHash("sha256").update(JSON.stringify(["geveild", item.url, item.date])).digest("hex"))
     .sort();
   const seen = new Set<string>();
   for (let i = 0; i < keys.length; i += 50) {
@@ -114,12 +117,12 @@ async function newAuctions(db: SupabaseClient, feed: Feed, today: string) {
   return keys.filter(key => !seen.has(key));
 }
 
-async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeCases: boolean) {
+async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeCases: boolean, vehiclesOnly: boolean) {
   const config = getOperationsConfig();
   const recipient = "info@thijskooptuwauto.nl";
   if (!config.deliveryStartedAt) throw new Error("recipient_unavailable");
   if (now.getTime() < Date.parse(config.deliveryStartedAt)) return;
-  const auctions = feed ? await newAuctions(db, feed, amsterdamDay(now)) : [];
+  const auctions = feed ? await newAuctions(db, feed, amsterdamDay(now), vehiclesOnly) : [];
   if (!auctions.length && !includeCases) return;
   const enabled = check(await db.from("application_alert_recipients").select("enabled")
     .eq("email", recipient).eq("enabled", true).maybeSingle());
@@ -132,11 +135,16 @@ async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeC
   if (!leads.length && !auctions.length) return;
   const vehicles = leads.filter(row => row.vehicles.length).length;
   const sale = leads.filter(row => row.sale_hint === "open").length;
-  const subject = "Faillissementen · nieuw in beheer";
+  const subject = vehiclesOnly
+    ? (auctions.length === 1 ? "1 nieuwe voertuigveiling" : auctions.length + " nieuwe voertuigveilingen") + " · Thijskooptuwauto"
+    : "Faillissementen · nieuw in beheer";
+  const auctionText = vehiclesOnly
+    ? "Bekijk de nieuwe veilingen in de rubriek Auto’s en voertuigen. Controleer bij het veilinghuis welke kavels nog beschikbaar zijn en wanneer het bieden sluit."
+    : "Nieuwe lopende veilingen met mogelijke voertuigen bij Geveild.com (" + auctions.length + ").";
   const text = [
     subject,
     ...(auctions.length ? [
-      "Nieuwe lopende veilingen met mogelijke voertuigen bij Geveild.com (" + auctions.length + ").",
+      auctionText,
       "Bron Geveild.com · https://geveild.com/faillissementen/",
     ] : []),
     ...(leads.length ? [
@@ -144,7 +152,7 @@ async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeC
       "Vermelding van voertuigen in " + vehicles + " dossiers. Mogelijke verkoop in " + sale + " dossiers.",
     ] : []),
     "Controleer de kavels, verkoopvoorwaarden en eigendom voordat je biedt.",
-    getAppUrl() + trackerPath,
+    getAppUrl() + trackerPath + (vehiclesOnly ? "?filter=voertuigen" : ""),
   ].join("\n\n");
   const identity = createHash("sha256").update(JSON.stringify([auctions, leads.map(x => [x.id, x.signal_at])])).digest("hex");
   await waitForResendSlot();
@@ -156,6 +164,7 @@ async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeC
     check(await db.from("insolvency_cases").update({ mailed_at: now.toISOString() })
       .in("id", leads.slice(i, i + 50).map(x => x.id)).lte("signal_at", now.toISOString()));
   }
+  return true;
 }
 
 export async function runTracker() {
@@ -168,6 +177,7 @@ export async function runTracker() {
   const state = check(await db.from("insolvency_sync").update({ locked_until: until, last_attempt: timestamp })
     .eq("id", 1).lt("locked_until", timestamp).select("*").maybeSingle()) as SyncState | null;
   if (!state) return { busy: true };
+  let mailed = false;
   const result: Partial<SyncState> = { error_code: null, notify_error: false };
   try {
     check(await db.rpc("prune_insolvency_data"));
@@ -196,8 +206,9 @@ export async function runTracker() {
         result.error_code = e instanceof Error && /^provider_[a-z0-9_]{1,60}$/.test(e.message) ? e.message : "sync_failed";
       }
     }
-    if (config.mail && (result.geveild_feed || result.last_success)) {
-      try { await digest(db, now, result.geveild_feed ?? null, !!result.last_success); }
+    const includeCases = !config.vehiclesOnly && !!result.last_success;
+    if (config.mail && (result.geveild_feed || includeCases)) {
+      try { mailed = !!(await digest(db, now, result.geveild_feed ?? null, includeCases, config.vehiclesOnly)); }
       catch { result.notify_error = true; }
     }
   } catch {
@@ -209,6 +220,7 @@ export async function runTracker() {
   if (result.error_code || result.geveild_failed || result.notify_error) throw new Error("tracker_failed");
   return {
     disabled: !config.enabled && !config.geveild, geveild: result.geveild_feed?.items.length,
+    mail: !config.mail ? "disabled" : mailed ? "sent" : "idle",
     checked: result.checked, pending: result.pending_reports,
   };
 }

@@ -22,7 +22,7 @@ const source = { id: "fake", number: "F.00/26/1", name: company, city: null, sbi
 type Entry = Record<string, unknown>;
 
 // Use the Supabase client's actual PostgREST requests against a private in-memory fixture.
-function setup(busy = false) {
+function setup(busy = false, recipientEnabled = true) {
   const cases: Entry[] = [], sync: Entry = { last_success: null };
   const scans: { key: string }[] = [];
   const endpoints: string[] = [];
@@ -40,7 +40,7 @@ function setup(busy = false) {
         if (options?.method === "POST") scans.push(...body);
         return Response.json(scans.filter(s => url.searchParams.get("key")?.includes(s.key)));
       }
-      if (table === "application_alert_recipients") return Response.json([{ enabled: true }]);
+      if (table === "application_alert_recipients") return Response.json(recipientEnabled ? [{ enabled: true }] : []);
       if (table === "insolvency_curators") return Response.json({ id: "curator" });
       if (table === "insolvency_cases") {
         if (options?.method === "POST") cases.push({ ...body, id: "new", stage: "new", ownership: "unknown", revision: 1 });
@@ -62,6 +62,7 @@ describe("dagcontrole met vervangende databron en maildienst", () => {
     vi.stubEnv("INSOLVENCY_API_KEY", "fixture");
     vi.stubEnv("INSOLVENCY_IMPORT_ENABLED", "true");
     vi.stubEnv("INSOLVENCY_DIGEST_ENABLED", "true");
+    vi.stubEnv("INSOLVENCY_VEHICLE_ALERTS_ENABLED", "false");
     vi.stubEnv("OUTBOX_DELIVERY_ENABLED", "true");
     mocks.recent.mockResolvedValue([source]);
     mocks.feed.mockResolvedValue({ updated: new Date().toISOString(), items: [{ ...listing, status: "uitgesproken" }] });
@@ -159,6 +160,57 @@ describe("dagcontrole met vervangende databron en maildienst", () => {
     expect(mocks.send.mock.calls[1][2].text).toContain("Geveild.com");
     expect(mocks.send.mock.calls[1][2].text).toContain("Faillissement.app");
     expect(scans).toHaveLength(1);
+  });
+  it("mailt alleen de filter Voertuigveilingen, bundelt nieuwe treffers en slaat herhalingen over", async () => {
+    vi.stubEnv("INSOLVENCY_VEHICLE_ALERTS_ENABLED", "true");
+    vi.stubEnv("INSOLVENCY_IMPORT_ENABLED", "false");
+    vi.stubEnv("INSOLVENCY_DIGEST_ENABLED", "false");
+    const { scans } = setup();
+    const updated = new Date().toISOString();
+    const other = { ...listing, branch: "bouw", category: "bouw-en-grondverzet" };
+    const second = { ...listing, branch: "", url: "https://geveild.com/faillissement/voorbeeld-twee/" };
+    mocks.feed.mockResolvedValueOnce({ updated, items: [
+      other, { ...listing, status: "uitgesproken" }, { ...listing, status: "geveild" },
+      { ...listing, date: "2020-01-01" },
+    ] });
+    expect(await runTracker()).toMatchObject({ mail: "idle" });
+    expect(mocks.send).not.toHaveBeenCalled();
+    mocks.feed.mockResolvedValue({ updated, items: [{ ...listing, category: "" }, second] });
+    expect(await runTracker()).toMatchObject({ mail: "sent" });
+    expect(await runTracker()).toMatchObject({ mail: "idle" });
+    expect(mocks.send).toHaveBeenCalledOnce();
+    expect(scans).toHaveLength(2);
+    const mail = mocks.send.mock.calls[0][2];
+    expect(mail.to).toEqual(["info@thijskooptuwauto.nl"]);
+    expect(mail.subject).toContain("2 nieuwe voertuigveilingen");
+    expect(mail.text).toContain("https://example.test/beheer/faillissementen?filter=voertuigen");
+    expect(mail.text).not.toContain(listing.company);
+    expect(mail.text).not.toContain(listing.url);
+    mocks.feed.mockResolvedValue({ updated, items: [listing, second, { ...listing, url: "https://geveild.com/faillissement/derde/" }] });
+    await runTracker();
+    expect(mocks.send.mock.calls[1][2].subject).toContain("1 nieuwe voertuigveiling");
+    expect(scans).toHaveLength(3);
+  });
+  it("stuurt bij de voertuigfilter geen losse dossiers, ook niet bij een storing of dubbele configuratie", async () => {
+    vi.stubEnv("INSOLVENCY_VEHICLE_ALERTS_ENABLED", "true");
+    const { cases } = setup();
+    await runTracker();
+    expect(cases).toHaveLength(1);
+    mocks.feed.mockRejectedValueOnce(new Error("provider_timeout"));
+    await expect(runTracker()).rejects.toThrow("tracker_failed");
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("respecteert de bezorgschakelaar en een uitgeschakelde ontvanger bij voertuigveilingen", async () => {
+    vi.stubEnv("INSOLVENCY_VEHICLE_ALERTS_ENABLED", "true");
+    vi.stubEnv("OUTBOX_DELIVERY_ENABLED", "false");
+    const { scans, sync } = setup(false, false);
+    mocks.feed.mockResolvedValue({ updated: new Date().toISOString(), items: [listing] });
+    expect(await runTracker()).toMatchObject({ mail: "disabled" });
+    vi.stubEnv("OUTBOX_DELIVERY_ENABLED", "true");
+    await expect(runTracker()).rejects.toThrow("tracker_failed");
+    expect(sync.notify_error).toBe(true);
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(scans).toHaveLength(0);
   });
   it("verwerkt de gratis bron ook met uitgeschakelde dagmail", async () => {
     vi.stubEnv("INSOLVENCY_DIGEST_ENABLED", "false");

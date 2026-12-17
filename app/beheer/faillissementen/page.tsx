@@ -9,8 +9,9 @@ import { previewOnly } from "./preview";
 
 export const metadata = { title: "Faillissementen | Beheer" };
 
-export default async function TrackerPage() {
+export default async function TrackerPage({ searchParams }: { searchParams: Promise<{ filter?: string | string[] }> }) {
   const { cases, curators, state, live } = await overview();
+  const startWithVehicles = (await searchParams).filter === "voertuigen";
   const config = trackerConfig();
   const now = new Date();
   const feed = live ?? recentSnapshot(state.geveild_feed, state.geveild_checked_at, now);
@@ -35,10 +36,11 @@ export default async function TrackerPage() {
         "De bron is tijdelijk onbereikbaar. Je eigen dossiers en curatoren blijven beschikbaar." :
         "De bron is meer dan 36 uur oud. Controleer de actuele status bij het veilinghuis."}
     </p>}
-    <Dashboard rows={cases} people={curators} today={amsterdamDay(now)} preview={previewOnly()} feed={feed} canFollow={!!live && !previewOnly()} />
+    <Dashboard rows={cases} people={curators} today={amsterdamDay(now)} preview={previewOnly()} feed={feed} canFollow={!!live && !previewOnly()}
+      startWithVehicles={startWithVehicles} />
     <footer className="mt-7 space-y-1 border-t border-slate-200 pt-4 text-sm text-slate-600">
       <p>Geveild.com toont een selectie van recente meldingen. Controleer voertuigen, eigendom en verkoopvoorwaarden altijd bij de curator of het veilinghuis.</p>
-      {config.geveild && <p>{state.geveild_checked_at ? "Laatste dagcontrole " + formatAmsterdamDateTime(state.geveild_checked_at) : "Eerste dagcontrole gepland"} · Dagmail {config.mail ? "aan" : "uit"}</p>}
+      {config.geveild && <p>{state.geveild_checked_at ? "Laatste dagcontrole " + formatAmsterdamDateTime(state.geveild_checked_at) : "Eerste dagcontrole gepland"} · Dagmail {config.mail ? config.vehiclesOnly ? "bij nieuwe voertuigveilingen" : "aan" : "uit"}</p>}
       {(state.geveild_failed || late || state.error_code) && <p role="alert" className="font-bold text-red-800">De automatische dagcontrole is onvolledig of verouderd. Controleer de planning en de bron.</p>}
       {config.enabled && <p>Extra bron · <a className="underline" href="https://faillissement.app/" rel="noreferrer" target="_blank">Faillissement.app</a> · {state.checked} rechtspersonen gecontroleerd · {state.pending_reports} verslagen in de wachtrij</p>}
       {state.notify_error && <p role="alert" className="text-red-800">De dagmail kon niet worden bevestigd.</p>}

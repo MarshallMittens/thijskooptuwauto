@@ -1,7 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "crons": [
-    { "path": "/api/internal/operations/insolvency", "schedule": "0 6 * * *" }
-  ]
+    {
+      "path": "/api/internal/operations/insolvency",
+      "schedule": "0 6 * * *"
+    }
+  ],
+  "buildCommand": "npm run typecheck && npm run lint && npm run test && npm run build"
 }

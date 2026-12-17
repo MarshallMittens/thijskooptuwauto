@@ -17,13 +17,13 @@ const statuses = {
   ended: ["Afgelopen", "bg-slate-100 text-slate-700"],
 };
 
-export function FeedList({ feed, rows, today, canFollow }: {
-  feed: Feed | null; rows: Overview[]; today: string; canFollow: boolean;
+export function FeedList({ feed, rows, today, canFollow, startWithVehicles }: {
+  feed: Feed | null; rows: Overview[]; today: string; canFollow: boolean; startWithVehicles: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const entries = listingRows(feed?.items ?? [], today);
-  const [filter, setFilter] = useState<Selection>(entries.some(r => r.priority) ? "priority" : "all");
+  const [filter, setFilter] = useState<Selection>(startWithVehicles ? "vehicles" : entries.some(r => r.priority) ? "priority" : "all");
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(20);
   const following = new Map(rows.filter(r => r.source_url).map(r => [r.source_url, r.id]));

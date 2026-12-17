@@ -47,7 +47,7 @@ describe("afgeschermd beheer", () => {
   });
 
   it("toont de testdossiers alleen-lezen zonder databasecontact", async () => {
-    const html = renderToStaticMarkup(await TrackerPage());
+    const html = renderToStaticMarkup(await TrackerPage({ searchParams: Promise.resolve({}) }));
     expect(html).toContain("Testomgeving");
     expect(html).toContain("Demo Koeriers B.V.");
     expect(html).toContain("Veiling loopt");
@@ -65,9 +65,18 @@ describe("afgeschermd beheer", () => {
     expect(mocks.client).not.toHaveBeenCalled();
   });
 
+  it("opent via de dagmail direct de voertuigveilingen na de rolcontrole", async () => {
+    mocks.feed.mockResolvedValue({ items: [example, { ...example, company: "Demo Mobiliteit", branch: "autos",
+      url: "https://geveild.com/faillissement/demo-mobiliteit/" }], updated: new Date().toISOString() });
+    const html = renderToStaticMarkup(await TrackerPage({ searchParams: Promise.resolve({ filter: "voertuigen" }) }));
+    expect(mocks.authorize).toHaveBeenCalledOnce();
+    expect(html).toContain("Demo Mobiliteit");
+    expect(html).not.toContain(example.company);
+  });
+
   it("houdt dossiers bereikbaar bij een storing bij de bron", async () => {
     mocks.feed.mockRejectedValue(new Error("provider_timeout"));
-    const html = renderToStaticMarkup(await TrackerPage());
+    const html = renderToStaticMarkup(await TrackerPage({ searchParams: Promise.resolve({}) }));
     expect(html).toContain("tijdelijk onbereikbaar");
     expect(html).toContain("Mijn dossiers");
     expect(html).not.toContain("provider_timeout");

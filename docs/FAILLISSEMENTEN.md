@@ -34,7 +34,8 @@ Een extra import is optioneel. Controleer vóór activering de toegestane doelei
 | `INSOLVENCY_IMPORT_ENABLED` | Alleen `true` met ingestelde sleutel activeert de import buiten Preview. |
 | `INSOLVENCY_API_KEY` | Zakelijke sleutel voor cases:read en reports:read. Gebruik de vastgestelde licentie en stel een harde bestedingslimiet in bij de leverancier. |
 | `INSOLVENCY_FULL_REPORTS` | Standaard analyse van beschikbare kopjes en bronfragmenten. Alleen `true` met reports:text voor volledige paginatekst. |
-| `INSOLVENCY_DIGEST_ENABLED` | Alleen `true` op productie met actieve bezorging via de bestaande Resend-instellingen, een geldige begindatum en een ingeschakelde ontvanger. |
+| `INSOLVENCY_VEHICLE_ALERTS_ENABLED` | Met `true` krijgt Thijs alleen mail over nieuwe lopende voertuigveilingen. Deze filter heeft voorrang op de brede dagmail. |
+| `INSOLVENCY_DIGEST_ENABLED` | Brede dagmail over kansrijke veilingen en relevante dossierwijzigingen. Beide mailopties werken alleen op productie met actieve bezorging, een geldige begindatum en een ingeschakelde ontvanger. |
 
 ## Dagtaak en herstel
 
@@ -42,8 +43,8 @@ Vercel plant `GET /api/internal/operations/insolvency` dagelijks om 06.00 UTC, i
 
 Voor de optionele extra import kijkt de eerste controle zes dagen terug. Daarna overlapt de controle drie dagen met de vorige geslaagde run. De import controleert registerwijzigingen en doorzoekt recentste verslagen ook voor oudere faillissementen. Per run verwerkt de taak maximaal 500 verslagen met een tijdbudget. Onvoltooide verslagen schuiven mee tot maximaal 30 dagen terug. Controleer na een langere onderbreking of aanvullende handmatige dossiers nodig zijn.
 
-De optionele dagmail gaat alleen bij nieuwe kansrijke lopende veilingen of relevante, nog niet gemelde imports naar het ingeschakelde interne adres info@thijskooptuwauto.nl in application_alert_recipients. De mail bevat alleen aantallen, bronvermelding en een beheerlink. De details, notities en biedingen blijven in beheer. De bestaande configuratie voor bezorging en de begindatum gelden ook hier. De taak gebruikt een idempotentiesleutel per selectie. Na een onduidelijke bezorgstatus en een gewijzigde selectie kan een eerder signaal opnieuw meetellen.
+De voertuigmelding gebruikt dezelfde selectie als **Voertuigveilingen**. De dagcontrole bundelt alle nieuwe treffers in één bericht aan info@thijskooptuwauto.nl. De link opent de filter in beheer. Zonder nieuwe treffers blijft de mailbox stil. Een herhaling met dezelfde Geveild-link en veilingdatum telt pas na bevestiging door de maildienst als verwerkt. Een andere veilingdatum kan een nieuwe melding opleveren. De mail bevat alleen aantallen, bronvermelding en een beheerlink. De details, notities en biedingen blijven in beheer.
 
-Bij een fout blijft het laatste succes zichtbaar. Bekijk de beperkte foutcode in insolvency_sync, de rechten van de API-sleutel, het aantal openstaande verslagen en de geplande taak. Controleer bij 429 het krediet en het toegestane tempo. Een handmatige herhaling gebruikt dezelfde beveiligde route met de serverauthenticatie. De geplande taak is uit in de preview. Stop de import en dagmail door de twee schakelaars uit te zetten en opnieuw uit te rollen.
+Bij een fout blijft het laatste succes zichtbaar. Bekijk de beperkte foutcode in insolvency_sync, de rechten van de API-sleutel, het aantal openstaande verslagen en de geplande taak. Controleer bij 429 het krediet en het toegestane tempo. Een handmatige herhaling gebruikt dezelfde beveiligde route met de serverauthenticatie. De geplande taak is uit in de preview. Zet beide mailopties uit en rol opnieuw uit om de dagmail te stoppen.
 
 De dagelijkse opruiming blijft op productie draaien wanneer de import uitstaat. De taak wist technische scansleutels na 35 dagen en via Faillissement.app ingelezen dossiers inclusief historie 170 dagen na de vastgelegde beëindiging. Ongekoppelde broncuratoren zonder aangevulde gegevens of relatiestatus verdwijnen. Controleer eigen invoer, contactvoorkeuren, ontbrekende einddatums en bewaartermijnen afzonderlijk. Houd noodzakelijke administratieve documenten buiten deze tijdelijke tracker.
