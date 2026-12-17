@@ -13,11 +13,16 @@ create table public.insolvency_curators (
 create table public.insolvency_cases (
   id uuid primary key default gen_random_uuid(),
   source_id text unique check (length(source_id) between 1 and 250),
-  case_number text not null unique check (case_number ~ '^[A-Z0-9][A-Z0-9./-]{2,63}$'),
+  case_number text unique check (case_number ~ '^[A-Z0-9][A-Z0-9./-]{2,63}$'),
   company text not null check (length(company) <= 250 and company ~ '[^[:space:]]'),
   city text check (length(city) between 1 and 150),
-  declared_on date not null check (isfinite(declared_on)),
+  declared_on date check (isfinite(declared_on)),
   source_url text check (length(source_url) <= 2048 and source_url ~ '^https://[a-zA-Z0-9][a-zA-Z0-9.-]*(:[0-9]{1,5})?([/?#][^[:space:][:cntrl:]]*)?$'),
+  -- An auction listing alone does not establish a case number or declaration date.
+  constraint insolvency_case_identity check (
+    (case_number is not null and declared_on is not null)
+    or (source_id is null and source_url is not null and source_url ~ '^https://geveild[.]com/faillissement/[a-z0-9-]+/$')
+  ),
   curator_id uuid references public.insolvency_curators(id) on delete set null,
   curator_manual boolean not null default false,
   sector text check (length(sector) between 1 and 150),
@@ -40,6 +45,8 @@ create table public.insolvency_cases (
   created_at timestamptz not null default now(),
   revision integer not null default 1
 );
+create unique index insolvency_geveild_listing on public.insolvency_cases(source_url)
+  where source_id is null and source_url ~ '^https://geveild[.]com/faillissement/[a-z0-9-]+/$';
 create index insolvency_cases_curator on public.insolvency_cases(curator_id);
 create index insolvency_cases_signals on public.insolvency_cases(signal_at desc);
 create index insolvency_cases_follow_up on public.insolvency_cases(follow_up) where follow_up is not null;
@@ -70,7 +77,13 @@ create table public.insolvency_sync (
   checked integer not null default 0 check (checked >= 0),
   pending_reports integer not null default 0 check (pending_reports >= 0),
   pending_since date,
-  notify_error boolean not null default false
+  notify_error boolean not null default false,
+  geveild_feed jsonb check (geveild_feed is null or (
+    jsonb_typeof(geveild_feed) = 'object' and jsonb_typeof(geveild_feed->'updated') = 'string'
+    and jsonb_typeof(geveild_feed->'items') = 'array'
+  ) is true),
+  geveild_checked_at timestamptz,
+  geveild_failed boolean not null default false
 );
 insert into public.insolvency_sync(id) values (1);
 
@@ -97,7 +110,7 @@ grant select, insert, delete on public.insolvency_scans to service_role;
 grant select on public.insolvency_cases, public.insolvency_curators, public.insolvency_events,
   public.insolvency_sync to authenticated;
 grant insert (case_number, company, city, declared_on, source_url, curator_id, sector, stars, vehicles, ownership_hint, sale_hint, score),
-      update (stage, ownership, evidence, sale_url, follow_up, seen_at, curator_id)
+      update (stage, ownership, evidence, sale_url, follow_up, seen_at, curator_id, case_number, declared_on)
   on public.insolvency_cases to authenticated;
 grant insert (name, office, email, phone), update (office, email, phone, relationship)
   on public.insolvency_curators to authenticated;
@@ -105,7 +118,7 @@ grant insert (name, office, email, phone), update (office, email, phone, relatio
 create policy insolvency_cases_read on public.insolvency_cases for select to authenticated
   using ((select private.has_authenticated_session() and private.is_staff(array['admin']::public.staff_role[])));
 create policy insolvency_cases_manual on public.insolvency_cases for insert to authenticated
-  with check (source_id is null and declared_on <= (now() at time zone 'Europe/Amsterdam')::date
+  with check (source_id is null and (declared_on is null or declared_on <= (now() at time zone 'Europe/Amsterdam')::date)
     and (select private.has_authenticated_session() and private.is_staff(array['admin']::public.staff_role[])));
 create policy insolvency_cases_edit on public.insolvency_cases for update to authenticated
   using ((select private.has_authenticated_session() and private.is_staff(array['admin']::public.staff_role[])))
@@ -126,6 +139,13 @@ create function private.revise_insolvency_case()
 returns trigger language plpgsql security invoker set search_path = ''
 as $$
 begin
+  if current_user = 'authenticated' and (
+    (old.case_number is not null and new.case_number is distinct from old.case_number)
+    or (old.declared_on is not null and new.declared_on is distinct from old.declared_on)
+    or (old.declared_on is null and new.declared_on > (now() at time zone 'Europe/Amsterdam')::date)
+  ) then
+    raise exception 'invalid_case_identity';
+  end if;
   if new.stage = 'bid' and old.stage <> 'bid' then
     if not exists (select 1 from public.insolvency_events where case_id = new.id and kind = 'bid') then
       raise exception 'bid_event_required';

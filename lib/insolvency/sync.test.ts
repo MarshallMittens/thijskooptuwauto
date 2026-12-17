@@ -2,15 +2,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createClient } from "@supabase/supabase-js";
 import { runTracker } from "./sync";
 
-const mocks = vi.hoisted(() => ({ send: vi.fn(), recent: vi.fn(), report: vi.fn(), db: vi.fn() }));
+const mocks = vi.hoisted(() => ({ send: vi.fn(), recent: vi.fn(), report: vi.fn(), db: vi.fn(), feed: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: mocks.db }));
 vi.mock("./provider", () => ({ createProvider: () => ({ recent: mocks.recent, report: mocks.report }) }));
+vi.mock("./geveild", () => ({ loadGeveild: mocks.feed }));
 vi.mock("@/lib/config/app-url", () => ({ getAppUrl: () => "https://example.test" }));
 vi.mock("@/lib/email/resend", () => ({ sendResendEmail: mocks.send, waitForResendSlot: async () => {} }));
 vi.mock("@/lib/env", () => ({ getOperationsConfig: () => ({ deliveryStartedAt: "2026-01-01T00:00:00Z", resendFromEmail: "test@example.test" }) }));
 
 const company = "Voorbeeld Bouwbedrijf B.V.";
+const listing = {
+  company: "Fictief Koeriers B.V.", url: "https://geveild.com/faillissement/voorbeeld/",
+  city: "", province: "", branch: "autos", category: "autos-en-voertuigen",
+  status: "veiling-loopt", date: "2099-12-31", lots: 12, house: "Testveiling",
+};
 const source = { id: "fake", number: "F.00/26/1", name: company, city: null, sbi: null, curator: { slug: "fictief", name: "Testcurator" },
   url: "https://example.test/dossier", declared: "2026-12-01", terminated: null, lastReport: null, reportCount: 0 };
 type Entry = Record<string, unknown>;
@@ -18,6 +24,7 @@ type Entry = Record<string, unknown>;
 // Use the Supabase client's actual PostgREST requests against a private in-memory fixture.
 function setup(busy = false) {
   const cases: Entry[] = [], sync: Entry = { last_success: null };
+  const scans: { key: string }[] = [];
   const endpoints: string[] = [];
   const db = createClient("https://example.test", "test", { auth: { persistSession: false }, global: {
     fetch: async (target, options) => {
@@ -29,7 +36,10 @@ function setup(busy = false) {
         return Response.json(busy ? [] : url.searchParams.has("locked_until") && url.searchParams.get("select") === "*" ? [sync] : sync);
       }
       if (table === "prune_insolvency_data") return new Response(null, { status: 204 });
-      if (table === "insolvency_scans") return Response.json([]);
+      if (table === "insolvency_scans") {
+        if (options?.method === "POST") scans.push(...body);
+        return Response.json(scans.filter(s => url.searchParams.get("key")?.includes(s.key)));
+      }
       if (table === "application_alert_recipients") return Response.json([{ enabled: true }]);
       if (table === "insolvency_curators") return Response.json({ id: "curator" });
       if (table === "insolvency_cases") {
@@ -42,7 +52,7 @@ function setup(busy = false) {
     },
   } });
   mocks.db.mockReturnValue(db);
-  return { cases, sync, endpoints };
+  return { cases, sync, endpoints, scans };
 }
 
 describe("dagcontrole met vervangende databron en maildienst", () => {
@@ -54,6 +64,7 @@ describe("dagcontrole met vervangende databron en maildienst", () => {
     vi.stubEnv("INSOLVENCY_DIGEST_ENABLED", "true");
     vi.stubEnv("OUTBOX_DELIVERY_ENABLED", "true");
     mocks.recent.mockResolvedValue([source]);
+    mocks.feed.mockResolvedValue({ updated: new Date().toISOString(), items: [{ ...listing, status: "uitgesproken" }] });
   });
   afterEach(() => { vi.unstubAllEnvs(); });
 
@@ -65,6 +76,7 @@ describe("dagcontrole met vervangende databron en maildienst", () => {
     setup(true);
     expect(await runTracker()).toEqual({ busy: true });
     expect(mocks.recent).not.toHaveBeenCalled();
+    expect(mocks.feed).not.toHaveBeenCalled();
   });
   it("maakt één kandidaat, beschermt een gekozen curator en mailt bij herhaling geen duplicaat", async () => {
     const { cases, endpoints } = setup();
@@ -86,8 +98,74 @@ describe("dagcontrole met vervangende databron en maildienst", () => {
     const { sync } = setup();
     mocks.recent.mockRejectedValue(new Error("provider_status_429"));
     await expect(runTracker()).rejects.toThrow("tracker_failed");
-    expect(sync).toMatchObject({ last_success: null, error_code: "provider_status_429" });
+    expect(sync).toMatchObject({ last_success: null, error_code: "provider_status_429", geveild_failed: false });
+    expect(sync.geveild_feed).toBeTruthy();
     expect(sync.locked_until).toBe(sync.last_attempt);
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+  it("volgt de gratis bron zonder API-sleutel en verstuurt alleen nieuwe lopende kansen", async () => {
+    vi.stubEnv("INSOLVENCY_API_KEY", "");
+    vi.stubEnv("INSOLVENCY_IMPORT_ENABLED", "false");
+    const { sync, endpoints, scans } = setup();
+    const feed = { updated: new Date().toISOString(), items: [
+      listing,
+      { ...listing, url: listing.url + "oud/", status: "geveild" },
+      { ...listing, url: listing.url + "nieuw/", status: "uitgesproken" },
+      { ...listing, url: listing.url + "zonder/", company: "Testkantoor", branch: "", category: "" },
+    ] };
+    mocks.feed.mockResolvedValue(feed);
+    expect(await runTracker()).toMatchObject({ disabled: false, geveild: 4 });
+    await runTracker();
+    expect(sync).toMatchObject({ geveild_feed: feed, geveild_failed: false });
+    expect(sync.geveild_checked_at).toBeTruthy();
+    expect(mocks.recent).not.toHaveBeenCalled();
+    expect(endpoints).not.toContain("insolvency_cases");
+    expect(mocks.send).toHaveBeenCalledOnce();
+    expect(scans).toHaveLength(1);
+    expect(scans[0].key).toMatch(/^[a-f0-9]{64}$/);
+    const mail = mocks.send.mock.calls[0][2];
+    expect(mail.text).toContain("Geveild.com (1)");
+    expect(mail.text).toContain("https://geveild.com/faillissementen/");
+    expect(mail.text).not.toContain(listing.company);
+    expect(mail.text).not.toContain(listing.url);
+  });
+  it("bewaart de eerdere momentopname maximaal 48 uur en laat de andere bron onafhankelijk werken", async () => {
+    const { sync, cases } = setup();
+    const recent = new Date(Date.now() - 3600_000).toISOString();
+    const previous = { updated: recent, items: [listing] };
+    Object.assign(sync, { geveild_checked_at: recent, geveild_feed: previous });
+    mocks.feed.mockRejectedValue(new Error("provider_status_503"));
+    await expect(runTracker()).rejects.toThrow("tracker_failed");
+    expect(sync).toMatchObject({ geveild_feed: previous, geveild_failed: true, geveild_checked_at: recent, error_code: null });
+    expect(sync.last_success).toBeTruthy();
+    expect(cases).toHaveLength(1);
+    expect(mocks.send.mock.calls[0][2].text).not.toContain("Geveild.com");
+    sync.geveild_checked_at = new Date(Date.now() - 49 * 3600_000).toISOString();
+    await expect(runTracker()).rejects.toThrow("tracker_failed");
+    expect(sync.geveild_feed).toBeNull();
+    expect(sync.locked_until).toBe(sync.last_attempt);
+  });
+  it("bundelt beide bronnen en markeert alleen een bevestigde mail als verstuurd", async () => {
+    const { sync, scans } = setup();
+    mocks.feed.mockResolvedValue({ updated: new Date().toISOString(), items: [listing] });
+    mocks.send.mockRejectedValueOnce(new Error("mail failed"));
+    await expect(runTracker()).rejects.toThrow("tracker_failed");
+    expect(sync.notify_error).toBe(true);
+    expect(scans).toHaveLength(0);
+    await runTracker();
+    expect(sync.notify_error).toBe(false);
+    expect(mocks.send).toHaveBeenCalledTimes(2);
+    expect(mocks.send.mock.calls[0][1]).toBe(mocks.send.mock.calls[1][1]);
+    expect(mocks.send.mock.calls[1][2].text).toContain("Geveild.com");
+    expect(mocks.send.mock.calls[1][2].text).toContain("Faillissement.app");
+    expect(scans).toHaveLength(1);
+  });
+  it("verwerkt de gratis bron ook met uitgeschakelde dagmail", async () => {
+    vi.stubEnv("INSOLVENCY_DIGEST_ENABLED", "false");
+    const { sync } = setup();
+    mocks.feed.mockResolvedValue({ updated: new Date().toISOString(), items: [listing] });
+    await runTracker();
+    expect(sync.geveild_failed).toBe(false);
     expect(mocks.send).not.toHaveBeenCalled();
   });
 });

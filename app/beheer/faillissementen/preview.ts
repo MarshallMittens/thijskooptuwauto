@@ -34,6 +34,7 @@ export function previewData() {
   ];
   const state: SyncState = {
     id: 1, locked_until: "", last_success: null, last_attempt: null, error_code: null, checked: 0, pending_reports: 0, pending_since: null, notify_error: false,
+    geveild_feed: null, geveild_checked_at: null, geveild_failed: false,
   };
   const events: Pick<ContactEvent, "id" | "kind" | "note" | "created_at" | "amount_cents">[] = [
     { id: id(20), kind: "call", note: "Voorbeeldgesprek. De curator stuurt de inventarislijst en de uiterste bieddatum.", created_at: stamp, amount_cents: null },

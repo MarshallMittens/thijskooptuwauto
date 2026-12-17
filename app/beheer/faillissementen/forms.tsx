@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { analyse, type Analysis } from "@/lib/insolvency/analyse";
 import { canRecordBid, kinds, ownerships, relationships, stages, trackerPath, type Curator, type Dossier } from "@/lib/insolvency/model";
 import { saveTracker } from "./actions";
 
@@ -15,7 +16,7 @@ function SaveForm({ task, label, children }: { task: string; label: string; chil
   const [status, setStatus] = useState<{ error?: string; ok?: boolean }>({});
   const requestId = useRef("");
   const router = useRouter();
-  return <form className="mt-4" onChange={() => setStatus({})} onSubmit={event => {
+  return <form className={task === "follow" ? undefined : "mt-4"} onChange={() => setStatus({})} onSubmit={event => {
     event.preventDefault();
     if (pending) return;
     const element = event.currentTarget;
@@ -39,12 +40,41 @@ function SaveForm({ task, label, children }: { task: string; label: string; chil
   }}>
     <input type="hidden" name="task" value={task} />
     <fieldset className="min-w-0" disabled={pending}>{children}</fieldset>
-    <div className="mt-4 flex flex-wrap items-center gap-3">
+    <div className={"flex flex-wrap items-center gap-3" + (task === "follow" ? "" : " mt-4")}>
       <button className={button} disabled={pending} type="submit">{pending ? "Bezig…" : label}</button>
       {status.error && <p role="alert" className="text-sm font-bold text-red-800">{status.error}</p>}
       {status.ok && <p role="status" className="text-sm font-bold text-emerald-800">Opgeslagen</p>}
     </div>
   </form>;
+}
+
+export function FollowForm({ url }: { url: string }) {
+  return <SaveForm task="follow" label="Volgen">
+    <input type="hidden" name="source_url" value={url} />
+  </SaveForm>;
+}
+
+export function ReportCheck({ company }: { company: string }) {
+  const [result, setResult] = useState<Analysis | null>(null);
+  return <details className="mt-4 text-sm">
+    <summary className="cursor-pointer font-bold text-[#a64b00]">Zelf een verslag controleren</summary>
+    <label className="mt-3 block font-bold">Verslagtekst
+      <textarea className={input} rows={4} maxLength={80000} autoComplete="off" spellCheck={false}
+        placeholder="Plak een toegestane passage zonder persoonsgegevens."
+        onChange={event => {
+          const report = event.target.value.trim();
+          setResult(report ? analyse({ name: company, report }) : null);
+        }} />
+    </label>
+    <p className="mt-2">De tekst blijft in deze browser en wordt niet opgeslagen. Leg gecontroleerde informatie apart vast in het dossier.</p>
+    <div role="status" className="mt-2 font-semibold">
+      {result && (result.vehicles.length ? <>
+        <p>Gevonden termen · {result.vehicles.join(", ")}</p>
+        <p>Indicatie · {ownerships[result.ownershipHint]}</p>
+        <p>Verkoop · {{ unknown: "Onbekend", open: "Mogelijke verkoop", sold: "Mogelijk al verkocht" }[result.saleHint]}</p>
+      </> : "Geen voertuigtermen gevonden.")}
+    </div>
+  </details>;
 }
 
 function CuratorSelect({ people, selected }: { people: Curator[]; selected?: string | null }) {
@@ -93,10 +123,12 @@ export function AddCase({ people, today }: { people: Curator[]; today: string })
   </div>;
 }
 
-export function Review({ row, people }: { row: Dossier; people: Curator[] }) {
+export function Review({ row, people, today }: { row: Dossier; people: Curator[]; today: string }) {
   return <SaveForm task="review" label="Beoordeling opslaan">
     <input type="hidden" name="id" value={row.id} /><input type="hidden" name="revision" value={row.revision} />
     <div className={grid}>
+      {!row.case_number && <label>Insolventienummer indien bekend<input className={input} name="case_number" maxLength={64} placeholder="F.00/26/123" /></label>}
+      {!row.declared_on && <label>Uitspraakdatum indien bekend<input className={input} name="declared_on" type="date" max={today} /></label>}
       <label>Fase<select className={input} name="stage" defaultValue={row.stage}>
         {Object.entries(stages).filter(([v]) => v !== "bid" || row.stage === "bid").map(([v, text]) => <option key={v} value={v}>{text}</option>)}
       </select></label>

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(58);
+select plan(80);
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -33,6 +33,10 @@ insert into public.insolvency_scans(key) values ('test-key');
 update public.insolvency_cases set mailed_at = now() where source_id = 'fictional-case';
 select is((select revision from public.insolvency_cases where source_id = 'fictional-case'),1,'Mailstatus veroorzaakt geen bewerkingsconflict');
 select is((select count(*) from public.insolvency_sync where id = 1),1::bigint,'Dagtaak heeft een singleton');
+select lives_ok($$ update public.insolvency_sync set geveild_feed = '{"updated":"2026-01-03","items":[]}', geveild_checked_at = now() where id = 1 $$,'Worker slaat de Nederlandse veilingfeed op');
+select throws_ok($$ update public.insolvency_sync set geveild_feed = '{"updated":"2026-01-03"}' $$,'23514',null,'Ontbrekende lijst met veilingen is ongeldig');
+select throws_ok($$ update public.insolvency_sync set geveild_feed = '{"updated":false,"items":{}}' $$,'23514',null,'Verkeerde veldtypen zijn ongeldig');
+select throws_ok($$ insert into public.insolvency_cases(source_id,company,source_url) values ('test-id','Test','https://geveild.com/faillissement/proef-bv/') $$,'23514',null,'Een automatische import blijft nummer en datum vereisen');
 select throws_ok($$ select public.log_insolvency_event(null,null,null,null,null) $$,'42501',null,'Worker kan geen bod invoeren');
 reset role;
 
@@ -54,6 +58,7 @@ select set_config('request.jwt.claims','{"sub":"a2170000-0000-4000-8000-00000000
 select is((select count(*) from public.insolvency_cases),0::bigint,'Goedgekeurde dealer ziet geen dossiers');
 select is((select count(*) from public.insolvency_curators),0::bigint,'Dealer ziet geen curatoren');
 select is((select count(*) from public.insolvency_sync),0::bigint,'Dealer ziet geen importstatus');
+select throws_ok($$ insert into public.insolvency_cases(company,source_url) values ('Test','https://geveild.com/faillissement/proef-bv/') $$,'42501',null,'Dealer kan een veiling niet overnemen');
 select throws_ok($$ insert into public.insolvency_curators(name) values ('Test') $$,'42501',null,'Dealer kan geen curator toevoegen');
 select throws_ok($$ insert into public.insolvency_cases(case_number,company,declared_on) values ('F.00/00/2','Test',current_date) $$,'42501',null,'Dealer kan geen dossier toevoegen');
 select throws_ok($$ select public.log_insolvency_event(null,null,null,null,null) $$,'P0001','admin_required','Dealer kan geen contactmoment registreren');
@@ -67,11 +72,28 @@ select is((select stage from public.insolvency_cases where source_id = 'fictiona
 select throws_ok($$ select public.prune_insolvency_data() $$,'42501',null,'Beheer kan de opruimtaak niet uitvoeren');
 select throws_ok($$ select * from public.insolvency_scans $$,'42501',null,'Zelfs beheer ziet geen technische deduplicatiesleutels');
 select throws_ok($$ update public.insolvency_sync set checked = 4 $$,'42501',null,'Beheer kan de taakstatus niet wijzigen');
+select is((select geveild_feed->>'updated' from public.insolvency_sync where id = 1),'2026-01-03','Admin kan de feed lezen');
+select throws_ok($$ update public.insolvency_sync set geveild_feed = null $$,'42501',null,'Admin kan de bronfeed niet wijzigen');
 select throws_ok($$ update public.insolvency_cases set score = 99 $$,'42501',null,'Beheer kan importgegevens niet overschrijven');
 select throws_ok($$ insert into public.insolvency_cases(source_id,case_number,company,declared_on) values ('spoof','F.00/00/3','Test',current_date) $$,'42501',null,'Beheer kan geen import simuleren');
 select lives_ok($$ insert into public.insolvency_curators(name,office,email,phone) values ('Testpersoon',null,null,null) $$,'Beheer kan handmatig een curator toevoegen');
 select lives_ok($$ update public.insolvency_curators set relationship = 'listed' where source_id = 'fictional-curator' $$,'Beheer kan een vaste relatie vastleggen');
 select lives_ok($$ insert into public.insolvency_cases(case_number,company,declared_on) values ('F.00/00/2','Testkoerier B.V.',current_date) $$,'Beheer kan handmatig een dossier toevoegen');
+select throws_ok($$ insert into public.insolvency_cases(company,declared_on) values ('Test',current_date) $$,'23514',null,'Een gewoon dossier vereist een nummer');
+select throws_ok($$ insert into public.insolvency_cases(company,case_number) values ('Test','F.00/00/3') $$,'23514',null,'Een gewoon dossier vereist een uitspraakdatum');
+select throws_ok($$ insert into public.insolvency_cases(company,source_url) values ('Test','https://geveild.com.example.test/faillissement/proef-bv/') $$,'23514',null,'Een misleidend domein krijgt geen uitzondering');
+select throws_ok($$ insert into public.insolvency_cases(company,source_url) values ('Test','https://geveild.com/faillissement/proef-bv/?extra=1') $$,'23514',null,'Alleen de exacte veilinglink is geldig zonder uitspraak');
+select throws_ok($$ insert into public.insolvency_cases(company,source_url,declared_on) values ('Test','https://geveild.com/faillissement/proef-bv/',current_date+2) $$,'42501',null,'Veiling geeft geen vrijstelling voor een toekomstige uitspraak');
+select lives_ok($$ insert into public.insolvency_cases(company,source_url) values ('Proef B.V.','https://geveild.com/faillissement/proef-bv/') $$,'Beheer kan een veiling zonder uitspraakgegevens vastleggen');
+select throws_ok($$ insert into public.insolvency_cases(company,source_url) values ('Proef B.V.','https://geveild.com/faillissement/proef-bv/') $$,'23505',null,'Dubbele klik geeft geen tweede veilingdossier');
+select throws_ok($$ update public.insolvency_cases set case_number = 'ongeldig nummer' where company = 'Proef B.V.' $$,'23514',null,'Aanvulling vereist een geldig zaaknummer');
+select throws_ok($$ update public.insolvency_cases set declared_on = current_date+2 where company = 'Proef B.V.' $$,'P0001','invalid_case_identity','Aanvulling met toekomstige datum geweigerd');
+select lives_ok($$ update public.insolvency_cases set case_number = 'F.00/00/3' where company = 'Proef B.V.' $$,'Nummer mag afzonderlijk worden aangevuld');
+select is((select declared_on is null and case_number = 'F.00/00/3' from public.insolvency_cases where company = 'Proef B.V.'),true,'Onbekende datum blijft leeg bij invoer van nummer');
+select lives_ok($$ update public.insolvency_cases set declared_on = current_date where company = 'Proef B.V.' $$,'Datum mag later worden aangevuld');
+select throws_ok($$ update public.insolvency_cases set declared_on = current_date-1 where company = 'Proef B.V.' $$,'P0001','invalid_case_identity','Een vastgelegde datum mag niet worden vervangen');
+select throws_ok($$ update public.insolvency_cases set case_number = null where company = 'Proef B.V.' $$,'P0001','invalid_case_identity','Een vastgesteld nummer mag niet worden gewist');
+select throws_ok($$ update public.insolvency_cases set case_number = 'F.00/00/4' where source_id = 'fictional-case' $$,'P0001','invalid_case_identity','Nummers van andere dossiers blijven beschermd');
 update public.insolvency_cases set curator_id = (select id from public.insolvency_curators where name = 'Testpersoon') where case_number = 'F.00/00/2';
 select is((select curator_manual from public.insolvency_cases where case_number = 'F.00/00/2'),true,'Handmatig toegewezen curator is beschermd tegen de automatische import');
 update public.insolvency_cases set curator_id = null where case_number = 'F.00/00/2';

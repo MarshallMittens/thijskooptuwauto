@@ -1,5 +1,6 @@
 import "server-only";
 import { requireAdminRole } from "@/lib/auth/dal";
+import { loadGeveild } from "@/lib/insolvency/geveild";
 import { createClient } from "@/lib/supabase/server";
 import type { Curator, Overview, ContactEvent } from "@/lib/insolvency/model";
 import { previewData, previewOnly } from "./preview";
@@ -20,16 +21,17 @@ const people = (db: Client) => allRows<Curator>(offset =>
 
 export async function overview() {
   await requireAdminRole();
-  if (previewOnly()) return previewData();
+  const source = loadGeveild().catch(() => null);
+  if (previewOnly()) return { ...previewData(), live: await source };
   const db = await createClient();
-  const [cases, curators, state] = await Promise.all([
+  const [cases, curators, state, live] = await Promise.all([
     allRows<Overview>(offset => db.from("insolvency_cases")
-      .select("id,company,case_number,city,declared_on,curator_id,sector,stars,score,vehicles,ownership_hint,sale_hint,ownership,stage,terminated_on,follow_up,signal_at,seen_at")
+      .select("id,company,source_url,case_number,city,declared_on,curator_id,sector,stars,score,vehicles,ownership_hint,sale_hint,ownership,stage,terminated_on,follow_up,signal_at,seen_at")
       .order("score", { ascending: false }).order("signal_at", { ascending: false }).order("id").range(offset, offset + 499)),
-    people(db), db.from("insolvency_sync").select("*").eq("id", 1).single(),
+    people(db), db.from("insolvency_sync").select("*").eq("id", 1).single(), source,
   ]);
   if (state.error) throw new Error("tracker_unavailable");
-  return { cases, curators, state: state.data };
+  return { cases, curators, state: state.data, live };
 }
 
 export async function dossier(id: string) {

@@ -1,3 +1,4 @@
+import type { Feed } from "./geveild";
 import type { Analysis } from "./analyse";
 
 export const trackerPath = "/beheer/faillissementen";
@@ -9,10 +10,10 @@ export const kinds = { note: "Notitie", call: "Telefoongesprek", email: "E-mail"
 export type Dossier = {
   id: string;
   source_id: string | null;
-  case_number: string;
+  case_number: string | null;
   company: string;
   city: string | null;
-  declared_on: string;
+  declared_on: string | null;
   source_url: string | null;
   curator_id: string | null;
   curator_manual: boolean;
@@ -65,13 +66,16 @@ export type SyncState = {
   pending_reports: number;
   pending_since: string | null;
   notify_error: boolean;
+  geveild_feed: Feed | null;
+  geveild_checked_at: string | null;
+  geveild_failed: boolean;
 };
 
 type Table<Row, Insert = never, Update = never> = { Row: Row; Insert: Insert; Update: Update; Relationships: [] };
 export type TrackerTables = {
   insolvency_cases: Table<Dossier,
     Pick<Dossier, "case_number" | "company" | "city" | "declared_on" | "source_url" | "curator_id" | "sector" | "stars" | "vehicles" | "ownership_hint" | "sale_hint" | "score">,
-    Partial<Pick<Dossier, "stage" | "ownership" | "evidence" | "sale_url" | "follow_up" | "seen_at" | "curator_id">>>;
+    Partial<Pick<Dossier, "case_number" | "declared_on" | "stage" | "ownership" | "evidence" | "sale_url" | "follow_up" | "seen_at" | "curator_id">>>;
   insolvency_curators: Table<Curator, Pick<Curator, "name" | "office" | "email" | "phone">,
     Pick<Curator, "office" | "email" | "phone" | "relationship">>;
   insolvency_events: Table<ContactEvent>;
@@ -82,7 +86,7 @@ export function amsterdamDay(at: Date) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(at);
 }
 
-export type Overview = Pick<Dossier, "id" | "company" | "case_number" | "city" | "declared_on" | "curator_id" | "sector" | "stars" | "score" | "vehicles" | "ownership_hint" | "sale_hint" | "ownership" | "stage" | "terminated_on" | "follow_up" | "signal_at" | "seen_at">;
+export type Overview = Pick<Dossier, "id" | "source_url" | "company" | "case_number" | "city" | "declared_on" | "curator_id" | "sector" | "stars" | "score" | "vehicles" | "ownership_hint" | "sale_hint" | "ownership" | "stage" | "terminated_on" | "follow_up" | "signal_at" | "seen_at">;
 
 export function active(row: Overview) {
   return !row.terminated_on && row.stage !== "closed" && row.stage !== "won";

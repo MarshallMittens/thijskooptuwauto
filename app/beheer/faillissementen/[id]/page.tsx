@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { PortalHeader } from "@/components/portal/portal-header";
 import { formatEuroCents } from "@/lib/bids/amount";
-import { kinds, ownerships, relationships, secureLink, stages, trackerPath } from "@/lib/insolvency/model";
+import { amsterdamDay, kinds, ownerships, relationships, secureLink, stages, trackerPath } from "@/lib/insolvency/model";
 import { formatAmsterdamDateTime } from "@/lib/time/format";
 import { dossier } from "../data";
-import { AddEvent, CuratorForm, Review, panel } from "../forms";
+import { AddEvent, CuratorForm, ReportCheck, Review, panel } from "../forms";
 import { previewOnly } from "../preview";
 
 export const metadata = { title: "Faillissementsdossier | Beheer" };
@@ -20,6 +20,7 @@ export default async function DossierPage({ params }: { params: Promise<{ id: st
   if (!row) notFound();
   const person = curators.find(p => p.id === row.curator_id);
   const source = secureLink(row.source_url);
+  const geveild = source?.startsWith("https://geveild.com/faillissement/");
   const sale = secureLink(row.sale_url);
   const demo = previewOnly();
   return <main className="portal-page"><section className="portal-panel">
@@ -28,12 +29,13 @@ export default async function DossierPage({ params }: { params: Promise<{ id: st
     {demo && <p className="mt-4 rounded-xl bg-amber-100 px-4 py-3 text-sm font-bold text-amber-950">Fictief voorbeelddossier · alleen-lezen</p>}
     <div className="my-6 flex flex-wrap items-start justify-between gap-4">
       <div>
-        <p className="eyebrow">{row.case_number} · {row.terminated_on ? "Niet meer actief" : stages[row.stage]}</p>
+        <p className="eyebrow">{row.case_number ?? "Insolventienummer onbekend"} · {row.terminated_on ? "Niet meer actief" : stages[row.stage]}</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight">{row.company}</h1>
-        <p className="mt-2 text-slate-600">{row.city && row.city + " · "}Uitspraak op {row.declared_on.split("-").reverse().join("-")}</p>
+        <p className="mt-2 text-slate-600">{row.city && row.city + " · "}{row.declared_on
+          ? "Uitspraak op " + row.declared_on.split("-").reverse().join("-") : "Uitspraakdatum onbekend"}</p>
       </div>
       <div className="flex flex-wrap gap-4">
-        {source && <a className={link} href={source} target="_blank" rel="noreferrer">{row.source_id ? "Dossier bij Faillissement.app" : "Bekijk bron"} ↗</a>}
+        {source && <a className={link} href={source} target="_blank" rel="noreferrer">{geveild ? "Bekijk melding op Geveild.com" : row.source_id ? "Dossier bij Faillissement.app" : "Bekijk bron"} ↗</a>}
         {sale && <a className={link} href={sale} target="_blank" rel="noreferrer">Verkoopinformatie ↗</a>}
       </div>
     </div>
@@ -43,16 +45,17 @@ export default async function DossierPage({ params }: { params: Promise<{ id: st
           <h2 className={title}>Wagenparksignalen</h2>
           <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
             <dt>Branche</dt><dd className="font-bold">{row.sector ?? "Onbekend"} <span className="text-[#a64b00]">{"★".repeat(row.stars)}</span></dd>
-            <dt>Gevonden</dt><dd className="font-bold">{row.vehicles.join(", ") || "Geen voertuigtermen gevonden"}</dd>
+            <dt>Gevonden</dt><dd className="font-bold">{row.vehicles.join(", ") || (geveild ? "Controleer de kavels bij de bron" : "Geen voertuigtermen gevonden")}</dd>
             {row.report_on && <><dt>Verslag</dt><dd className="font-bold">{row.report_on.split("-").reverse().join("-")}</dd></>}
             <dt>Indicatie</dt><dd className="font-bold">{ownerships[row.ownership_hint]}</dd>
             <dt>Verkoop</dt><dd className="font-bold">{{ unknown: "Onbekend", open: "Mogelijke verkoop", sold: "Mogelijk al verkocht" }[row.sale_hint]}</dd>
           </dl>
           <p className="mt-4 text-sm leading-6 text-amber-950">Controleer de inventarislijst en eventuele leasecontracten. Vraag de curator welke voertuigen verkocht mogen worden en tot wanneer bieden mogelijk is.</p>
+          {geveild && <ReportCheck company={row.company} />}
         </section>
         <section className={panel}>
           <h2 className={title}>Beoordeling en opvolging</h2>
-          <fieldset disabled={demo} className="min-w-0"><Review row={row} people={curators} /></fieldset>
+          <fieldset disabled={demo} className="min-w-0"><Review row={row} people={curators} today={amsterdamDay(new Date())} /></fieldset>
         </section>
       </div>
       <div className="grid min-w-0 gap-5">

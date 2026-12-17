@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, Bell, CalendarDays, CarFront, ChevronDown, Plus, Search, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChevronDown, Plus, Search } from "lucide-react";
+import type { Feed } from "@/lib/insolvency/geveild";
+import { FeedList } from "./feed-list";
 import { active, ownerships, promising, relationships, stages, trackerPath, type Curator, type Overview } from "@/lib/insolvency/model";
 import { AddCase, button, CuratorForm, input, panel } from "./forms";
 
@@ -12,8 +14,8 @@ const tab = "inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2
 const tone = (on: boolean) => on ? " border-slate-950 bg-slate-950 text-white" : " border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
 const filters = { open: "Lopend", fresh: "Nieuw", sale: "Mogelijke verkoop", due: "Opvolgen", archived: "Afgerond", all: "Alle dossiers" };
 
-export function Dashboard({ rows, people, today, preview }: { rows: Overview[]; people: Curator[]; today: string; preview: boolean }) {
-  const [view, setView] = useState<"cases" | "people" | "add">("cases");
+export function Dashboard({ rows, people, today, preview, feed, canFollow }: { feed: Feed | null; canFollow: boolean; rows: Overview[]; people: Curator[]; today: string; preview: boolean }) {
+  const [view, setView] = useState<"feed" | "cases" | "people" | "add">("feed");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<keyof typeof filters>("open");
   const [sector, setSector] = useState("");
@@ -37,27 +39,15 @@ export function Dashboard({ rows, people, today, preview }: { rows: Overview[]; 
     setView(newView); setFilter(selection); setSector(""); setQuery(""); setLimit(30);
   }
   return <>
-    <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {([
-        ["fresh", "Nieuwe signalen", rows.filter(fresh).length, Bell],
-        ["sale", "Mogelijke verkoop", rows.filter(sale).length, CarFront],
-        ["due", "Nu opvolgen", rows.filter(due).length, CalendarDays],
-        ["people", "Op opkoperslijst", people.filter(p => p.relationship === "listed").length, Users],
-      ] as const).map(([key, title, count, Icon]) =>
-        <button key={key} type="button" className={"rounded-2xl border p-4 text-left transition hover:border-orange-400 " +
-          (view === "cases" && key === filter || view === key ? "border-orange-400 bg-orange-50" : "border-slate-200 bg-slate-50")}
-          onClick={() => key === "people" ? switchView("people") : switchView("cases", key)}>
-          <span className="flex items-center justify-between gap-2"><strong className="text-3xl font-black tabular-nums">{count}</strong>
-            <Icon className="size-5 shrink-0 text-[#ad5100]" aria-hidden="true" /></span>
-          <span className="mt-1 block text-sm font-semibold text-slate-600">{title}</span>
-        </button>)}
+    <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Onderdelen faillissementen">
+      <button className={tab + tone(view === "feed")} aria-pressed={view === "feed"} onClick={() => switchView("feed")}>Meldingen</button>
+      <button className={tab + tone(view === "cases")} aria-pressed={view === "cases"} onClick={() => switchView("cases")}>Mijn dossiers ({rows.length})</button>
+      <button className={tab + tone(view === "people")} aria-pressed={view === "people"} onClick={() => switchView("people")}>Curatoren ({people.length})</button>
+      <button className={button + " text-sm sm:ml-auto"} aria-pressed={view === "add"} onClick={() => switchView("add")}><Plus className="size-4" aria-hidden="true" />Dossier toevoegen</button>
     </div>
-    <div className="mb-4 flex flex-wrap gap-2">
-      <button className={tab + tone(view === "cases")} onClick={() => switchView("cases")}>Dossiers</button>
-      <button className={tab + tone(view === "people")} onClick={() => switchView("people")}>Curatoren ({people.length})</button>
-      <button className={button + " text-sm sm:ml-auto"} onClick={() => switchView("add")}><Plus className="size-4" aria-hidden="true" />Dossier toevoegen</button>
-    </div>
-    {view === "add" ? <fieldset disabled={preview} className="min-w-0"><AddCase people={people} today={today} /></fieldset> : <>
+    {rows.some(due) && <button className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-50 px-3 text-sm font-bold text-amber-950 hover:underline"
+      onClick={() => switchView("cases", "due")}><CalendarDays className="size-4" aria-hidden="true" />Nu opvolgen ({rows.filter(due).length})</button>}
+    {view === "feed" ? <FeedList feed={feed} rows={rows} today={today} canFollow={canFollow} /> : view === "add" ? <fieldset disabled={preview} className="min-w-0"><AddCase people={people} today={today} /></fieldset> : <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="relative min-w-0 grow basis-64">
           <Search className="absolute bottom-3 left-3 size-5 text-slate-500" aria-hidden="true" />
@@ -87,7 +77,7 @@ export function Dashboard({ rows, people, today, preview }: { rows: Overview[]; 
                   {fresh(row) && <span className="mt-2 size-2 shrink-0 rounded-full bg-orange-500" aria-label="Nieuw signaal" />}
                   <h3 className="text-lg font-extrabold leading-tight">{row.company}</h3>
                 </div>
-                <p className="mt-1 text-slate-600">{[row.city, date(row.declared_on), row.case_number].filter(Boolean).join(" · ")}</p>
+                <p className="mt-1 text-slate-600">{[row.city, row.declared_on && date(row.declared_on), row.case_number].filter(Boolean).join(" · ")}</p>
                 {row.sector && <p className="mt-1 font-semibold">{row.sector} <span className="whitespace-nowrap text-[#ab5000]" aria-label={row.stars + " van 5 sterren"}>{"★".repeat(row.stars)}</span></p>}
               </div>
               <div>
@@ -107,13 +97,14 @@ export function Dashboard({ rows, people, today, preview }: { rows: Overview[]; 
               <ArrowUpRight aria-hidden="true" className="hidden size-5 text-[#a64b00] lg:block" />
             </Link>;
           })}
-          {!shown.length && <div className={panel + " text-center text-slate-600"}>{rows.length ? "Geen dossiers binnen deze selectie." : "Nog geen dossiers. Voeg een faillissement toe of wacht op de eerste dagcontrole."}</div>}
+          {!shown.length && <div className={panel + " text-center text-slate-600"}>{rows.length ? "Geen dossiers binnen deze selectie." : "Nog geen dossiers. Kies Volgen bij een melding of voeg zelf een dossier toe."}</div>}
         </div>
       </> : <div className="grid gap-3">
         <details className={panel}>
           <summary className="cursor-pointer font-bold text-[#a64b00]">Curator toevoegen</summary>
           <fieldset className="min-w-0" disabled={preview}><CuratorForm /></fieldset>
         </details>
+        <p className="text-sm text-slate-600">Op de opkoperslijst bij {people.filter(p => p.relationship === "listed").length} van {people.length} curatoren</p>
         {persons.slice(0, limit).map(p => {
           const linked = rows.filter(r => r.curator_id === p.id);
           return <details key={p.id} className={panel}>

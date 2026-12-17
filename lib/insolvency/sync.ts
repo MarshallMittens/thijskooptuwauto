@@ -5,6 +5,8 @@ import { getAppUrl } from "@/lib/config/app-url";
 import { getOperationsConfig } from "@/lib/env";
 import { sendResendEmail, waitForResendSlot } from "@/lib/email/resend";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadGeveild, type Feed } from "./geveild";
+import { listingReason, listingStatus } from "./listings";
 import { amsterdamDay, promising, trackerPath, type Dossier, type SyncState } from "./model";
 import { createProvider, type SourceCase } from "./provider";
 import { scanKey, sourceChanges, startDay } from "./signals";
@@ -12,6 +14,7 @@ import { scanKey, sourceChanges, startDay } from "./signals";
 export function trackerConfig() {
   const key = process.env.INSOLVENCY_API_KEY?.trim();
   return {
+    geveild: process.env.VERCEL_ENV === "production",
     enabled: !!key && process.env.INSOLVENCY_IMPORT_ENABLED === "true" && process.env.VERCEL_ENV !== "preview",
     full: process.env.INSOLVENCY_FULL_REPORTS === "true",
     mail: process.env.INSOLVENCY_DIGEST_ENABLED === "true" && process.env.OUTBOX_DELIVERY_ENABLED === "true"
@@ -98,31 +101,57 @@ async function ingest(db: SupabaseClient, state: SyncState, now: Date, full: boo
   return { checked: items.length, pending_reports: pending.length, pending_since: pending[0]?.lastReport ?? null };
 }
 
-async function digest(db: SupabaseClient, now: Date) {
+async function newAuctions(db: SupabaseClient, feed: Feed, today: string) {
+  const keys = feed.items
+    .filter(item => listingStatus(item, today) === "running" && listingReason(item))
+    .map(item => createHash("sha256").update(JSON.stringify(["geveild", item.url, item.date])).digest("hex"))
+    .sort();
+  const seen = new Set<string>();
+  for (let i = 0; i < keys.length; i += 50) {
+    const records = check(await db.from("insolvency_scans").select("key").in("key", keys.slice(i, i + 50)));
+    for (const row of records ?? []) seen.add(row.key);
+  }
+  return keys.filter(key => !seen.has(key));
+}
+
+async function digest(db: SupabaseClient, now: Date, feed: Feed | null, includeCases: boolean) {
   const config = getOperationsConfig();
   const recipient = "info@thijskooptuwauto.nl";
+  if (!config.deliveryStartedAt) throw new Error("recipient_unavailable");
+  if (now.getTime() < Date.parse(config.deliveryStartedAt)) return;
+  const auctions = feed ? await newAuctions(db, feed, amsterdamDay(now)) : [];
+  if (!auctions.length && !includeCases) return;
   const enabled = check(await db.from("application_alert_recipients").select("enabled")
     .eq("email", recipient).eq("enabled", true).maybeSingle());
-  if (!enabled || !config.deliveryStartedAt) throw new Error("recipient_unavailable");
-  const rows = check(await db.from("insolvency_cases").select("*").not("source_id", "is", null)
+  if (!enabled) throw new Error("recipient_unavailable");
+  const rows = includeCases ? check(await db.from("insolvency_cases").select("*").not("source_id", "is", null)
     .is("terminated_on", null).is("mailed_at", null).gt("score", 10).in("stage", ["new", "review", "contacted", "bid"])
     .in("ownership", ["unknown", "owned", "mixed"]).neq("sale_hint", "sold")
-    .gte("signal_at", config.deliveryStartedAt).order("signal_at").order("id").limit(500)) as Dossier[] | null;
+    .gte("signal_at", config.deliveryStartedAt).order("signal_at").order("id").limit(500)) as Dossier[] | null : [];
   const leads = (rows ?? []).filter(promising);
-  if (!leads.length) return;
+  if (!leads.length && !auctions.length) return;
   const vehicles = leads.filter(row => row.vehicles.length).length;
   const sale = leads.filter(row => row.sale_hint === "open").length;
-  const subject = "Faillissementen · " + leads.length + " nieuwe of gewijzigde dossiers";
+  const subject = "Faillissementen · nieuw in beheer";
   const text = [
-    subject, "Vermelding van voertuigen in " + vehicles + " dossiers. Mogelijke verkoop in " + sale + " dossiers.",
-    "Controleer per dossier het verslag, de verkoopvoorwaarden en het eigendom bij de curator.",
-    getAppUrl() + trackerPath, "Bron: Faillissement.app",
+    subject,
+    ...(auctions.length ? [
+      "Nieuwe lopende veilingen met mogelijke voertuigen bij Geveild.com (" + auctions.length + ").",
+      "Bron Geveild.com · https://geveild.com/faillissementen/",
+    ] : []),
+    ...(leads.length ? [
+      "Nieuwe of gewijzigde dossiers bij Faillissement.app (" + leads.length + "). " +
+      "Vermelding van voertuigen in " + vehicles + " dossiers. Mogelijke verkoop in " + sale + " dossiers.",
+    ] : []),
+    "Controleer de kavels, verkoopvoorwaarden en eigendom voordat je biedt.",
+    getAppUrl() + trackerPath,
   ].join("\n\n");
-  const identity = createHash("sha256").update(JSON.stringify(leads.map(x => [x.id, x.signal_at]))).digest("hex");
+  const identity = createHash("sha256").update(JSON.stringify([auctions, leads.map(x => [x.id, x.signal_at])])).digest("hex");
   await waitForResendSlot();
   await sendResendEmail(config.resendApiKey, "insolvency-" + identity, {
     from: config.resendFromEmail, to: [recipient], subject, text,
   });
+  if (auctions.length) check(await db.from("insolvency_scans").insert(auctions.map(key => ({ key }))));
   for (let i = 0; i < leads.length; i += 50) {
     check(await db.from("insolvency_cases").update({ mailed_at: now.toISOString() })
       .in("id", leads.slice(i, i + 50).map(x => x.id)).lte("signal_at", now.toISOString()));
@@ -142,19 +171,44 @@ export async function runTracker() {
   const result: Partial<SyncState> = { error_code: null, notify_error: false };
   try {
     check(await db.rpc("prune_insolvency_data"));
-    if (config.enabled) {
-      const stats = await ingest(db, state, now, config.full);
-      Object.assign(result, stats, { last_success: timestamp });
-      if (config.mail) {
-        try { await digest(db, now); } catch { result.notify_error = true; }
+    if (config.geveild) {
+      const cutoff = now.getTime() - 48 * 3600_000;
+      try {
+        const feed = await loadGeveild();
+        if (Date.parse(feed.updated) <= cutoff) throw new Error("provider_stale");
+        result.geveild_feed = feed;
+        result.geveild_checked_at = timestamp;
+        result.geveild_failed = false;
+      } catch {
+        result.geveild_failed = true;
+        // Never extend a previous snapshot's lifetime or mail it again on failure.
+        if (!state.geveild_checked_at || Date.parse(state.geveild_checked_at) <= cutoff
+          || !state.geveild_feed || Date.parse(state.geveild_feed.updated) <= cutoff) {
+          result.geveild_feed = null;
+        }
       }
     }
-  } catch (e) {
-    result.error_code = e instanceof Error && /^provider_[a-z0-9_]{1,60}$/.test(e.message) ? e.message : "sync_failed";
+    if (config.enabled) {
+      try {
+        const stats = await ingest(db, state, now, config.full);
+        Object.assign(result, stats, { last_success: timestamp });
+      } catch (e) {
+        result.error_code = e instanceof Error && /^provider_[a-z0-9_]{1,60}$/.test(e.message) ? e.message : "sync_failed";
+      }
+    }
+    if (config.mail && (result.geveild_feed || result.last_success)) {
+      try { await digest(db, now, result.geveild_feed ?? null, !!result.last_success); }
+      catch { result.notify_error = true; }
+    }
+  } catch {
+    result.error_code = "sync_failed";
   } finally {
     check(await db.from("insolvency_sync").update({ ...result, locked_until: timestamp })
       .eq("id", 1).eq("locked_until", until).select("id").single());
   }
-  if (result.error_code || result.notify_error) throw new Error("tracker_failed");
-  return { disabled: !config.enabled, checked: result.checked, pending: result.pending_reports };
+  if (result.error_code || result.geveild_failed || result.notify_error) throw new Error("tracker_failed");
+  return {
+    disabled: !config.enabled && !config.geveild, geveild: result.geveild_feed?.items.length,
+    checked: result.checked, pending: result.pending_reports,
+  };
 }
