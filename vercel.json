@@ -9,5 +9,5 @@
       "schedule": "0 6 * * *"
     }
   ],
-  "buildCommand": "mkdir -p /tmp/tracktest/scripts && cp scripts/check-insolvency-db.mjs /tmp/tracktest/scripts/ && ln -s \"$PWD/supabase\" /tmp/tracktest/supabase && npm install --prefix /tmp/tracktest --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3 && env -i PATH=\"$PATH\" node /tmp/tracktest/scripts/check-insolvency-db.mjs && npm run lint && npm run typecheck && npm run test && npm run build"
+  "buildCommand": "npm install --no-save --ignore-scripts @electric-sql/pglite@0.3 && env -i PATH=\"$PATH\" node scripts/check-insolvency-db.mjs && npm run lint && npm run typecheck && npm run test && npm run build"
 }
