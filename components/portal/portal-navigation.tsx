@@ -25,9 +25,11 @@ const dealerItems: NavigationItem[] = [
 const base = "inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-center text-sm font-bold leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a64b00]";
 const outline = "border-[#c45b00] bg-white text-[#a64b00] hover:bg-orange-50 active:bg-orange-100";
 
-export function PortalNavigation({ area, canSwitchPortal }: { area: "beheer" | "dealer"; canSwitchPortal: boolean }) {
+export function PortalNavigation({ area, canSwitchPortal, showTracker = false }: { area: "beheer" | "dealer"; canSwitchPortal: boolean; showTracker?: boolean }) {
   const pathname = usePathname();
-  const items = area === "beheer" ? adminItems : dealerItems;
+  const items: NavigationItem[] = area === "beheer"
+    ? [...adminItems, ...(showTracker ? [{ href: "/beheer/faillissementen", label: "Faillissementen" }] : [])]
+    : dealerItems;
 
   const navigationItems = items.map((item) => {
       const active = pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`)) || Boolean(item.activePrefix && pathname.startsWith(item.activePrefix));

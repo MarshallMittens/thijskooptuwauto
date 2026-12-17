@@ -2,7 +2,7 @@ import type { Analysis } from "./analyse";
 
 export const trackerPath = "/beheer/faillissementen";
 export const stages = { new: "Nieuw", review: "In onderzoek", contacted: "Contact gelegd", bid: "Bod uitgebracht", won: "Gekocht", closed: "Afgesloten" };
-export const ownerships = { unknown: "Nog te controleren", owned: "Eigendom", lease: "Alleen lease", mixed: "Eigendom en lease", none: "Geen voertuigen" };
+export const ownerships = { unknown: "Nog te controleren", owned: "Eigendom", lease: "Alleen lease", mixed: "Eigendom en lease", none: "Geen voertuigen in de boedel" };
 export const relationships = { new: "Nog niet gevraagd", asked: "Aanmelding gevraagd", listed: "Op de opkoperslijst", declined: "Geen contact gewenst" };
 export const kinds = { note: "Notitie", call: "Telefoongesprek", email: "E-mail", bid: "Bod" };
 
@@ -80,11 +80,13 @@ export function amsterdamDay(at: Date) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(at);
 }
 
-export function active(row: Dossier) {
+export type Overview = Pick<Dossier, "id" | "company" | "case_number" | "city" | "declared_on" | "curator_id" | "sector" | "stars" | "score" | "vehicles" | "ownership_hint" | "sale_hint" | "ownership" | "stage" | "terminated_on" | "follow_up" | "signal_at" | "seen_at">;
+
+export function active(row: Overview) {
   return !row.terminated_on && row.stage !== "closed" && row.stage !== "won";
 }
 
-export function promising(row: Dossier) {
+export function promising(row: Overview) {
   if (!active(row) || row.sale_hint === "sold" || row.ownership === "none" || row.ownership === "lease") return false;
   return row.ownership !== "unknown" || row.score > 10;
 }

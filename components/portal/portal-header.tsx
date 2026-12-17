@@ -13,6 +13,6 @@ export async function PortalHeader({ area }: { area: "beheer" | "dealer" }) {
       <span className="rounded-xl bg-[#090909] px-2 py-1"><Image src="/tkua-logo.png" alt="" width={220} height={222} className="h-10 w-auto sm:h-14" /></span>
       <span className="font-black"><span className="min-[400px]:hidden">{area === "beheer" ? "Beheer" : "Dealer"}</span><span className="hidden min-[400px]:inline">{area === "beheer" ? "Beheeromgeving" : "Dealerportaal"}</span></span>
     </Link>
-    <PortalNavigation area={area} canSwitchPortal={canSwitchPortal} />
+    <PortalNavigation area={area} canSwitchPortal={canSwitchPortal} showTracker={area === "beheer" && context?.staffRole === "admin" && context.isStaff} />
   </header>;
 }

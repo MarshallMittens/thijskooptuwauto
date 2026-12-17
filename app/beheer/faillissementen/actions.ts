@@ -8,6 +8,7 @@ import { analyse } from "@/lib/insolvency/analyse";
 import { amsterdamDay, secureLink, trackerPath } from "@/lib/insolvency/model";
 import { fields } from "@/lib/insolvency/signals";
 import { createClient } from "@/lib/supabase/server";
+import { previewOnly } from "./preview";
 
 const uuid = z.string().uuid();
 const optional = (value: z.ZodString) => z.union([z.literal(""), value]).transform(s => s || null);
@@ -43,6 +44,7 @@ const command = z.discriminatedUnion("task", [
 
 export async function saveTracker(form: FormData) {
   await requireAdminRole();
+  if (previewOnly()) return { error: "De voorbeeldweergave is alleen-lezen." };
   const values = Object.fromEntries(Array.from(form, ([key, value]) => [key, typeof value === "string" ? value.trim() : null]));
   const parsed = command.safeParse(values);
   if (!parsed.success) return { error: "Controleer de verplichte velden, de datums, het zaaknummer en eventuele links." };
