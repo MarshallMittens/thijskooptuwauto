@@ -540,6 +540,6 @@ Deze voortgang beschrijft de historische sandboxbouw. Vervallen betaal- en simul
 
 ## 17 december 2026 · Faillissementen in beheer
 
-De testbranch bevat het overzicht met prioriteiten, de lijst van curatoren, een dagelijkse controle van Nederlandse bedrijfsfaillissementen en een intern logboek. De pagina staat onder Beheer → Faillissementen. Preview toont alleen fictieve voorbeelden na aanmelding als admin. De bestaande publieke website en het dealerportaal krijgen geen toegang.
+Beheer → Faillissementen opent met de gratis Nederlandse meldingen uit Geveild.com. De beheerder filtert op potentiële wagenparken en lopende veilingen en kan een melding volgen. Curatoren, dossiercontrole, contactmomenten en interne biedingen staan in hetzelfde afgeschermde portaal. Preview toont de bron met fictieve, alleen-lezen dossiers.
 
-Open voor ingebruikname staan de test met een geïsoleerd Supabase-project, bevestiging van bronrechten, een proef met de juiste zakelijke API-sleutel, controle van de dagmail en een afzonderlijk goedgekeurde productie-uitrol. Zie [Faillissementstracker](FAILLISSEMENTEN.md).
+De dagelijkse controle van de gratis bron en de selectie bij het openen werken zonder betaalde sleutel. Eventuele betaalde verslagimport en de optionele dagmail hebben afzonderlijke instellingen. Zie [Faillissementstracker](FAILLISSEMENTEN.md).
