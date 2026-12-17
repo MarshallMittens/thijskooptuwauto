@@ -14,7 +14,9 @@ const tab = "inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2
 const tone = (on: boolean) => on ? " border-slate-950 bg-slate-950 text-white" : " border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
 const filters = { open: "Lopend", fresh: "Nieuw", sale: "Mogelijke verkoop", due: "Opvolgen", archived: "Afgerond", all: "Alle dossiers" };
 
-export function Dashboard({ rows, people, today, preview, feed, canFollow }: { feed: Feed | null; canFollow: boolean; rows: Overview[]; people: Curator[]; today: string; preview: boolean }) {
+export function Dashboard({ rows, people, today, preview, feed, canFollow, startWithVehicles }: {
+  feed: Feed | null; canFollow: boolean; rows: Overview[]; people: Curator[]; today: string; preview: boolean; startWithVehicles: boolean;
+}) {
   const [view, setView] = useState<"feed" | "cases" | "people" | "add">("feed");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<keyof typeof filters>("open");
@@ -47,7 +49,7 @@ export function Dashboard({ rows, people, today, preview, feed, canFollow }: { f
     </div>
     {rows.some(due) && <button className="mb-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-amber-50 px-3 text-sm font-bold text-amber-950 hover:underline"
       onClick={() => switchView("cases", "due")}><CalendarDays className="size-4" aria-hidden="true" />Nu opvolgen ({rows.filter(due).length})</button>}
-    {view === "feed" ? <FeedList feed={feed} rows={rows} today={today} canFollow={canFollow} /> : view === "add" ? <fieldset disabled={preview} className="min-w-0"><AddCase people={people} today={today} /></fieldset> : <>
+    {view === "feed" ? <FeedList feed={feed} rows={rows} today={today} canFollow={canFollow} startWithVehicles={startWithVehicles} /> : view === "add" ? <fieldset disabled={preview} className="min-w-0"><AddCase people={people} today={today} /></fieldset> : <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <label className="relative min-w-0 grow basis-64">
           <Search className="absolute bottom-3 left-3 size-5 text-slate-500" aria-hidden="true" />
