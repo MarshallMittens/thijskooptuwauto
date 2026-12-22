@@ -41,7 +41,7 @@ async function start(page: Page, mode: "normal" | "denied" | "missing" | "delaye
   }, mode);
   await page.goto("/auto-aanmelden?kenteken=ZZZZZZ");
   await expect(button(page, "Foto’s maken")).toBeVisible();
-  await expect(button(page, "Galerij")).toBeVisible();
+  await expect(button(page, "Foto’s kiezen")).toBeVisible();
   await expect(page.locator("#handoff-title")).toHaveCount(0);
   expect(await page.evaluate(() => window.cameraTest.calls)).toEqual([]);
 }
@@ -152,7 +152,7 @@ test.describe("begeleide fotostap", () => {
     await page.locator("#camera-photo").setInputFiles(sample);
     await count(page, 1);
     const chooser = page.waitForEvent("filechooser");
-    await button(page, "Galerij").click();
+    await button(page, "Foto’s kiezen").click();
     await (await chooser).setFiles([sample, sample]);
     await count(page, 3);
     expect(await tracks(page)).toEqual([]);

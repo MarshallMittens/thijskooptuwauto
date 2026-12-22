@@ -559,3 +559,9 @@ Op telefoon en tablet biedt stap 4 direct en na de QR-overdracht de keuze tussen
 Controleer op telefoon en tablet het staande en liggende scherm, tussentijds sluiten, hervatten, weigeren van toestemming, de fotolimiet en de combinatie met de galerij. Controleer op desktop de bestaande losse fotovakken, de QR-overdracht en de blokkade van een tweede scan.
 
 In de staande camera staat de hoeknaam op een eigen regel onder de illustratie. In de liggende camera staan beide in de zijbalk. De illustraties blijven vrij van knoppen en plustekens. Op desktop staat Foto toevoegen onder elk voorbeeld. Controleer ook de langste hoeknaam op een smalle telefoon in beide standen.
+
+
+## Fotostap volgens mobiel voorbeeld — 22 december 2026
+Stap 4 gebruikt een gedeeld blauw fotokeuzepaneel met twee knoppen, privacytekst en selectieteller op mobiel en desktop. De begeleide camera, galerij, vervangfuncties en desktopvoorbeelden blijven behouden. De losse camera staat onder een uitklapbare hulpoptie. De bestaande limiet van 12 foto’s blijft gelden.
+
+Validatie: lint, typecheck, 734 unit-tests, productiebuild en 13 camera-/fotoselectiecontroles geslaagd. Visueel gecontroleerd op 320 px, iPhone WebKit en desktop. Docker-databasetests overgeslagen: Docker-engine niet actief. Geen databasewijzigingen.

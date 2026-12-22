@@ -368,3 +368,7 @@ Een QR-code brengt de verkoper vanaf desktop rechtstreeks naar stap 4 op een and
 De fotostap herkent mobiele apparaten en tablets, ook een iPad met trackpad. De verkoper opent zelf de camera. Elke opname gaat na een korte bevestiging door naar de volgende ontbrekende hoek. Opnieuw maken vervangt alleen de gekozen foto. Dezelfde zes illustraties en hoeknamen worden op desktop en mobiel gebruikt. Galerijfoto’s vullen de reeks aan. Een vervangende galerijfoto behoudt de oorspronkelijke hoek.
 
 Een onderbroken sessie hervat binnen het open formulier bij de eerste ontbrekende hoek. Voor de aanvraag blijven minimaal één en maximaal twaalf foto’s gelden. De bestaande losse camera en galerij zijn beschikbaar als de browser de begeleide camera niet ondersteunt of de gebruiker toegang weigert.
+
+
+## Fotostap volgens mobiel voorbeeld — 22 december 2026
+Stap 4 gebruikt een gedeeld blauw fotokeuzepaneel met twee knoppen, privacytekst en selectieteller op mobiel en desktop. De begeleide camera, galerij, vervangfuncties en desktopvoorbeelden blijven behouden. De losse camera staat onder een uitklapbare hulpoptie. De bestaande limiet van 12 foto’s blijft gelden.
