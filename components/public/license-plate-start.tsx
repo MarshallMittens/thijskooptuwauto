@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -9,7 +8,6 @@ import { formatRegistration, normalizeRegistration } from "@/lib/applications/sc
 import { kentekenFont } from "@/lib/fonts";
 
 export function LicensePlateStart() {
-  const router = useRouter();
   const [registration, setRegistration] = useState("");
   const [error, setError] = useState("");
 
@@ -17,7 +15,9 @@ export function LicensePlateStart() {
     event.preventDefault();
     const normalized = normalizeRegistration(registration);
     if (!/^[A-Z0-9]{6,8}$/.test(normalized)) { setError("Vul een volledig Nederlands kenteken in."); return; }
-    router.push(`/auto-aanmelden?kenteken=${encodeURIComponent(normalized)}&ophalen=1`);
+    // A new document must apply the destination’s camera Permissions-Policy.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`/auto-aanmelden?kenteken=${encodeURIComponent(normalized)}&ophalen=1`);
   }
 
   return (

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { PublicLink as Link } from "@/components/public/public-link";
 import { Clock3, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 
 import { ContactForm } from "@/components/public/contact-form";

@@ -36,7 +36,6 @@ export async function normalizePhotoInBrowser(file: File): Promise<File> {
   const objectUrl = URL.createObjectURL(source);
   const image = new window.Image();
   let timer: number | undefined;
-  let canvas: HTMLCanvasElement | undefined;
   try {
     // Use the same native decoder as Safari's image preview, including orientation.
     await new Promise<void>((resolve, reject) => {
@@ -48,20 +47,7 @@ export async function normalizePhotoInBrowser(file: File): Promise<File> {
     if (!image.naturalWidth || !image.naturalHeight) throw new Error("photo_decode_failed");
     window.clearTimeout(timer);
 
-    const scale = Math.min(1, 2400 / image.naturalWidth, 2400 / image.naturalHeight);
-    canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("photo_canvas_unavailable");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas!.toBlob(resolve, "image/jpeg", 0.86));
-    if (!blob || !blob.size || blob.type !== "image/jpeg" || blob.size > MAX_PHOTO_BYTES) {
-      throw new Error("photo_encoding_failed");
-    }
-    return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.jpg`, { type: "image/jpeg", lastModified: file.lastModified });
+    return await encodePhoto(image, image.naturalWidth, image.naturalHeight, file.name, file.lastModified);
   } catch {
     throw new Error("Deze foto kon niet worden verwerkt. Maak een nieuwe foto of kies een JPEG-, PNG- of WebP-foto.");
   } finally {
@@ -70,6 +56,35 @@ export async function normalizePhotoInBrowser(file: File): Promise<File> {
     image.onerror = null;
     image.src = "";
     URL.revokeObjectURL(objectUrl);
-    if (canvas) { canvas.width = 0; canvas.height = 0; }
+  }
+}
+
+/** Draw only the video frame. The camera controls and illustration are separate DOM elements. */
+export function captureCameraFrame(video: HTMLVideoElement, name: string) {
+  if (video.readyState < 2 || !video.videoWidth || !video.videoHeight || video.paused) {
+    throw new Error("camera_not_ready");
+  }
+  return encodePhoto(video, video.videoWidth, video.videoHeight, name, Date.now());
+}
+
+async function encodePhoto(source: HTMLVideoElement | HTMLImageElement, width: number, height: number, name: string, lastModified: number) {
+  const scale = Math.min(1, 2400 / width, 2400 / height);
+  const canvas = document.createElement("canvas");
+  try {
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("photo_canvas_unavailable");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+    if (!blob?.size || blob.type !== "image/jpeg" || blob.size > MAX_PHOTO_BYTES) {
+      throw new Error("photo_encoding_failed");
+    }
+    return new File([blob], name.replace(/\.[^.]+$/, "") + ".jpg", { type: blob.type, lastModified });
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
   }
 }

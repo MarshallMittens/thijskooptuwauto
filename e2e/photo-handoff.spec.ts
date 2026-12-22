@@ -48,6 +48,8 @@ test("QR opent op een ander apparaat bij de foto's met hetzelfde concept", async
     expect(draft?.payload).not.toHaveProperty("vehicle.sourceData");
     await mobile.goto("/auto-aanmelden/verder#" + token);
     await expect(mobile.getByText("Stap 4 van 6")).toBeVisible();
+    await expect(mobile.getByRole("button", { name: "Foto’s maken", exact: true })).toBeVisible();
+    await expect(mobile.getByRole("button", { name: "Galerij", exact: true })).toBeVisible();
     await expect(mobile.locator("#camera-photo")).toHaveAttribute("capture", "environment");
     await expect(mobile.locator("#handoff-title")).toHaveCount(0);
     expect(await mobile.evaluate((key) => JSON.parse(sessionStorage.getItem(key)!), STORAGE_KEY)).toEqual({ step: 4, ...draft?.payload });

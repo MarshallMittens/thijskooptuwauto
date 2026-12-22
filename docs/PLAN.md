@@ -551,3 +551,9 @@ De voertuigfilter en de dagmail nemen ook afzonderlijk gekoppelde voertuigkavels
 De homepage zet de voordelen boven het kenteken en de klantervaringen direct onder het aanmeldblok. De verplichte vragen bij Staat blijven zichtbaar. De overige technische vragen staan onder Extra technische gegevens. Op desktop verschijnt bij Foto’s vanzelf een QR-code zolang er nog geen foto is gekozen. Op mobiel en tablet staan de camera en fotokiezer meteen bovenaan. De verkoper rondt de aanvraag op het gekozen apparaat af.
 
 Test met twee gescheiden browsers, een fictief kenteken en de normale aanmeldroute. Controleer de overgenomen antwoorden, de bevestiging op desktop, de afwijzing van een tweede scan en het verplichte akkoord bij de eindcontrole. Test vóór publicatie ook het vervallen van een concept en het gewone pad zonder QR-code.
+
+## 22 december 2026 – Alle foto’s in één camerasessie
+
+Op telefoon en tablet biedt stap 4 direct en na de QR-overdracht de keuze tussen Foto’s maken en Galerij. De camera begeleidt de verkoper langs schuin linksvoor, schuin rechtsachter, interieur, dashboard en kilometerstand. Alleen bij schade verschijnt Overslaan. De verkoper kan meerdere schadefoto’s toevoegen of afronden. Na sluiten toont het formulier de gemaakte foto’s. Tik op een foto voor een groter voorbeeld, vervangen of verwijderen.
+
+Controleer op telefoon en tablet het staande en liggende scherm, tussentijds sluiten, hervatten, weigeren van toestemming, de fotolimiet en de combinatie met de galerij. Controleer op desktop de bestaande losse fotovakken, de QR-overdracht en de blokkade van een tweede scan.

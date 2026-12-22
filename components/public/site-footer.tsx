@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { PublicLink as Link } from "@/components/public/public-link";
 
 function FacebookIcon({ className }: { className?: string }) {
   return <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true"><path d="M18.77 7.46h-4.27V5.32c0-.93.62-1.15 1.06-1.15h2.94V.02L14.44 0C10.4 0 9.5 3.03 9.5 4.97v2.49H6v4.79h3.5V24h5V12.25h3.85l.42-4.79Z" /></svg>;

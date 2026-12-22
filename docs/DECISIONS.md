@@ -362,3 +362,9 @@ Een voertuigkavel kan een lopende veiling uit elke hoofdrubriek laten meetellen.
 ## 22 december 2026 – Eenmalige overstap bij Foto’s
 
 Een QR-code brengt de verkoper vanaf desktop rechtstreeks naar stap 4 op een ander apparaat. De code verschijnt bij een groot scherm met een nauwkeurige aanwijzer en hover, met uitsluiting van bekende telefoons en tablets. Een hervat formulier toont geen nieuwe code. De overdracht duurt maximaal 15 minuten en bewaart de bewerkbare voertuigvelden, opties en antwoorden over de staat. Dezelfde aanvraagsleutel voorkomt een tweede aanvraag. Contactgegevens, akkoord, ruwe RDW-brongegevens en fotobestanden gaan niet mee. De reguliere foto-upload en eindcontrole blijven leidend. Bij een storing kan de verkoper op de computer doorgaan.
+
+## 22 december 2026 – Eén cameraverbinding voor de hele fotoreeks
+
+De fotostap herkent mobiele apparaten en tablets, ook een iPad met trackpad. De verkoper opent zelf de camera. Elke opname gaat na een korte bevestiging door naar de volgende ontbrekende hoek. Opnieuw maken vervangt alleen de gekozen foto. Dezelfde zes illustraties en hoeknamen worden op desktop en mobiel gebruikt. Galerijfoto’s vullen de reeks aan. Een vervangende galerijfoto behoudt de oorspronkelijke hoek.
+
+Een onderbroken sessie hervat binnen het open formulier bij de eerste ontbrekende hoek. Voor de aanvraag blijven minimaal één en maximaal twaalf foto’s gelden. De bestaande losse camera en galerij zijn beschikbaar als de browser de begeleide camera niet ondersteunt of de gebruiker toegang weigert.

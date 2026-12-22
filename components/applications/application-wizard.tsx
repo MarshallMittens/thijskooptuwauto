@@ -3,11 +3,12 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle, MessageSquare, Plus, ShieldCheck, Star, Wrench, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PhotoAnglePicker } from "@/components/applications/photo-angle-picker";
+import { useMobilePhotoDevice } from "./use-mobile-photo-device";
+import { anglePrefix, galleryPhoto, photoAngle } from "@/lib/applications/photo-angles";
 import { PhotoPreview } from "@/components/applications/photo-preview";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +23,7 @@ import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } fr
 import { trackTaxatieComplete, trackTaxatieError, trackTaxatieStart, trackTaxatieStep, type TaxatieErrorStage } from "@/lib/analytics/events";
 import { STORAGE_KEY, IDEMPOTENCY_KEY, RESUMED_KEY } from "@/lib/applications/session";
 
+const MobilePhotoStep = dynamic(() => import("./mobile-photo-step").then((m) => m.MobilePhotoStep), { ssr: false });
 const PhotoHandoff = dynamic(() => import("@/components/applications/photo-handoff").then((m) => m.PhotoHandoff), { ssr: false });
 const stepLabels = ["Kenteken", "Voertuig", "Staat", "Foto’s", "Contact", "Bevestigen"];
 const transportChoices = [{ label: "Zelf brengen", value: "zelf brengen" }, { label: "Transport regelen (kosten in overleg)", value: "transport regelen (kosten in overleg)" }, { label: "In overleg", value: "in overleg" }];
@@ -50,7 +52,7 @@ function getIdempotencyKey() {
 }
 
 export function ApplicationWizard({ initialRegistration, autoLookup = false }: { initialRegistration: string; autoLookup?: boolean }) {
-  const router = useRouter();
+  const mobilePhotoDevice = useMobilePhotoDevice();
   const ready = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
   const [step, setStep] = useState(autoLookup ? 2 : 1);
   const [vehicle, setVehicle] = useState<VehicleState>({ registration: normalizeRegistration(initialRegistration).slice(0, 6), make: "", model: "", variant: "", year: "", fuelType: "", color: "", vehicleType: "" });
@@ -210,11 +212,20 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     move(Math.min(6, step + 1));
   }
 
-  async function addPhotos(chosen: File[], prefix?: string) {
+  function saveCapture(file: File, replace?: File) {
+    setError("");
+    setPhotos((current) => replace
+      ? current.map((photo) => photo === replace ? file : photo)
+      : current.length < MAX_PHOTOS ? [...current, file] : current);
+    persist(4);
+  }
+
+  async function addPhotos(chosen: File[], prefix?: string, replace?: File) {
     if (!chosen.length || photoSelectionBusy.current) return;
     trackStart();
     trackTaxatieStep(idempotencyKey, 4);
-    const retained = prefix ? photos.filter((photo) => !photo.name.startsWith(prefix)) : photos;
+    const retained = photos.filter((photo) => photo !== replace && (!prefix || !photo.name.startsWith(prefix)));
+    const slot = replace && photoAngle(replace) >= 0 ? anglePrefix(photoAngle(replace)) : prefix;
     if (retained.length + chosen.length > MAX_PHOTOS) { setError(`Selecteer maximaal ${MAX_PHOTOS} foto’s.`); return; }
     photoSelectionBusy.current = true;
     setError("");
@@ -223,9 +234,11 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       for (const [index, file] of chosen.entries()) {
         setPhotoPreparation(`Foto ${index + 1} van ${chosen.length} verwerken…`);
         const normalized = await normalizePhotoInBrowser(file);
-        prepared.push(prefix ? new File([normalized], `${prefix}${normalized.name}`, { type: normalized.type, lastModified: normalized.lastModified }) : normalized);
+        prepared.push(slot ? new File([normalized], slot + normalized.name, { type: normalized.type, lastModified: normalized.lastModified }) : galleryPhoto(normalized));
       }
-      setPhotos((current) => [...(prefix ? current.filter((photo) => !photo.name.startsWith(prefix)) : current), ...prepared]);
+      setPhotos((current) => replace
+        ? current.map((photo) => photo === replace ? prepared[0] : photo)
+        : [...(prefix ? current.filter((photo) => !photo.name.startsWith(prefix)) : current), ...prepared]);
       persist(4);
     } catch (cause) {
       trackTaxatieError("foto_verwerken");
@@ -256,7 +269,9 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     } catch {
       // The application is already saved; storage failure must not hide success.
     }
-    router.push(`/auto-aanmelden/bedankt?referentie=${encodeURIComponent(reference)}`);
+    // A new document must apply the destination’s camera Permissions-Policy.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign(`/auto-aanmelden/bedankt?referentie=${encodeURIComponent(reference)}`);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -436,22 +451,28 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
         </section>}
 
         {step === 4 && <section aria-labelledby="step-4">
-          {photos.length === 0 && <PhotoHandoff attempt={idempotencyKey} vehicle={vehicle} condition={condition} onClaimed={onClaimed} />}
+          {!mobilePhotoDevice && photos.length === 0 && <PhotoHandoff attempt={idempotencyKey} vehicle={vehicle} condition={condition} onClaimed={onClaimed} />}
           <h3 id="step-4" className="text-xl font-bold">Laat je auto duidelijk zien</h3>
           <div ref={photoFeedback} aria-live="polite">
             {photoPreparation && <p className="mt-4 flex items-center gap-2 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]" role="status"><LoaderCircle className="size-4 animate-spin" />{photoPreparation}</p>}
             {error && <p className="mt-4 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Maak een foto</span><span className="mt-1 text-xs text-slate-600">Op telefoon of tablet opent dit de camera</span><input id="camera-photo" disabled={preparingPhotos} aria-label="Maak een extra autofoto" type="file" accept={CAMERA_PHOTO_ACCEPT} capture="environment" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => void selectPhotos(event)} /></label>
+          {mobilePhotoDevice ? (
+            <MobilePhotoStep photos={photos} disabled={preparingPhotos} onPhoto={saveCapture}
+              onSelect={(files, replace) => addPhotos(files, undefined, replace)}
+              onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} />
+          ) : <>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Maak een foto</span><span className="mt-1 text-xs text-slate-600">Op telefoon of tablet opent dit de camera</span><input id="camera-photo" disabled={preparingPhotos} aria-label="Maak een extra autofoto" type="file" accept={CAMERA_PHOTO_ACCEPT} capture="environment" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => void selectPhotos(event)} /></label>
 
-            <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Kies foto’s uit je apparaat</span><span className="mt-1 text-xs text-slate-500">JPEG, PNG of WebP · grote foto’s worden automatisch verkleind</span></label>
-            <input id="photos" disabled={preparingPhotos} type="file" accept={LIBRARY_PHOTO_ACCEPT} multiple className="sr-only" onChange={(event) => void selectPhotos(event)} />
-          </div>
-          <p className="mt-5 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen garages je auto beter beoordelen. Gebruik de voorbeelden hieronder en laat eventuele schade van dichtbij zien.</p>
-          <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
-          <p className="mt-4 text-sm text-slate-600">Let erop dat gezichten, documenten, huisnummers en andere persoonsgegevens niet zichtbaar zijn.</p>
-          <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg bg-slate-50 p-3 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="row-span-2 h-16 w-20 rounded-lg object-cover" /><span className="min-w-0 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="justify-self-start font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
+              <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Kies foto’s uit je apparaat</span><span className="mt-1 text-xs text-slate-500">JPEG, PNG of WebP · grote foto’s worden automatisch verkleind</span></label>
+              <input id="photos" disabled={preparingPhotos} type="file" accept={LIBRARY_PHOTO_ACCEPT} multiple className="sr-only" onChange={(event) => void selectPhotos(event)} />
+            </div>
+            <p className="mt-5 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen garages je auto beter beoordelen. Gebruik de voorbeelden hieronder en laat eventuele schade van dichtbij zien.</p>
+            <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
+            <p className="mt-4 text-sm text-slate-600">Let erop dat gezichten, documenten, huisnummers en andere persoonsgegevens niet zichtbaar zijn.</p>
+            <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg bg-slate-50 p-3 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="row-span-2 h-16 w-20 rounded-lg object-cover" /><span className="min-w-0 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="justify-self-start font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
+          </>}
           <p className="mt-3 text-sm text-slate-500">Geselecteerd: {photos.length} van {MAX_PHOTOS}. Na vernieuwen moet je foto’s opnieuw kiezen.</p>
         </section>}
 

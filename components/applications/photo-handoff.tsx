@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Smartphone } from "lucide-react";
+import { isMobilePhotoDevice } from "./use-mobile-photo-device";
 import { RESUMED_KEY } from "@/lib/applications/session";
 
 const desktopQuery = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
@@ -12,10 +13,7 @@ function subscribe(callback: () => void) {
   return () => media.removeEventListener("change", callback);
 }
 function desktop() {
-  // iPadOS with a trackpad can report a desktop pointer and a Mac user agent.
-  const tablet = /Android|iPad|iPhone|Mobile/i.test(navigator.userAgent) ||
-    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return !tablet && window.matchMedia(desktopQuery).matches;
+  return !isMobilePhotoDevice() && window.matchMedia(desktopQuery).matches;
 }
 
 type HandoffState =

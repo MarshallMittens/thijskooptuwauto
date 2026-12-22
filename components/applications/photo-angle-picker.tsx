@@ -1,26 +1,18 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Camera, CarFront, Car, Armchair, Gauge, CircleGauge, TriangleAlert, Check, Plus } from "lucide-react";
+import { Camera, Check, Plus } from "lucide-react";
 import { PhotoAngleIllustration } from "@/components/applications/photo-angle-illustration";
 import { PhotoPreview } from "@/components/applications/photo-preview";
 import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT } from "@/lib/uploads/browser-image";
-
-const angles = [
-  { name: "Schuin van voren (linksvoor)", hint: "Hele auto en leesbaar kenteken", Icon: CarFront },
-  { name: "Schuin van achteren (rechtsachter)", hint: "Hele auto en leesbaar kenteken", Icon: Car },
-  { name: "Interieur door open deur", hint: "Stoelen en binnenkant duidelijk zichtbaar", Icon: Armchair },
-  { name: "Dashboard", hint: "Overzicht van stuur en dashboard", Icon: Gauge },
-  { name: "Kilometerstand en tellers", hint: "Maak de kilometerstand goed leesbaar. Zorg dat de motor draait.", Icon: CircleGauge },
-  { name: "Schade van dichtbij", hint: "Optioneel · voeg ook extra schadefoto’s toe", Icon: TriangleAlert },
-];
+import { anglePrefix, photoAngles } from "@/lib/applications/photo-angles";
 
 export function PhotoAnglePicker({ photos, onSelect, onRemove, disabled = false }: { photos: File[]; onSelect: (file: File, prefix: string) => Promise<void>; onRemove: (file: File) => void; disabled?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const pickerId = useId();
   return <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Foto’s per autohoek">
-    {angles.map(({ name, hint }, index) => {
-      const prefix = `hoek-${index + 1}-`;
+    {photoAngles.map(({ name, hint }, index) => {
+      const prefix = anglePrefix(index);
       const selected = photos.find((photo) => photo.name.startsWith(prefix));
       return <div key={name} className={`overflow-hidden rounded-2xl border-2 ${selected ? "border-orange-400 bg-orange-50" : "border-slate-200 bg-white"}`}>
         <button type="button" disabled={disabled} aria-expanded={active === index} onClick={() => setActive(active === index ? null : index)} className="group flex min-h-44 w-full flex-col items-center justify-center gap-2 p-5 text-center transition-colors hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-orange-500 active:bg-orange-100 disabled:cursor-wait">

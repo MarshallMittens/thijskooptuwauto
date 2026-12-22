@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { PublicLink as Link } from "@/components/public/public-link";
 import { CheckCircle2, Star } from "lucide-react";
 import { LanguageSwitch } from "@/components/public/language-switch";
 import { TrustTicker } from "@/components/public/trust-ticker";

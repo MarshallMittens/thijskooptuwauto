@@ -272,3 +272,9 @@ De browser maakt de QR-afbeelding zelf. De link draagt alleen een willekeurig ge
 De server valideert de toegestane velden en lengtes. Alleen de serverrol mag de afgeschermde functie aanroepen. De privétabel heeft RLS en geen directe leesrechten voor browsers. Ze bevat alleen de hash van de code, een gehashte afzender voor de limiet, de aanvraagsleutel, een eindtijd en de tijdelijke antwoorden. Per afzender mogen maximaal 30 verschillende pogingen tegelijk in het venster bestaan. Een rijslot voorkomt dubbel inwisselen. Na ophalen of annuleren verdwijnt de inhoud direct. Een nieuwe code vervangt de vorige voor dezelfde poging. Vanaf minuut 15 is de code ongeldig. Een opruimtaak verwijdert verlopen rijen elke vijf minuten.
 
 Het concept geeft geen upload- of accountrechten. Statuscontrole op de computer vereist code én aanvraagsleutel en levert uitsluitend een status terug. De bestaande validatie, voorwaarden en eenmalige definitieve verwerking blijven verplicht.
+
+## 22 december 2026 – Tijdelijk cameragebruik
+
+Alleen het document op `/auto-aanmelden` staat cameratoegang voor de eigen herkomst toe. De navigatie naar en van het formulier laadt een nieuw document zodat de browser het passende beleid toepast. Microfoon en locatie blijven geblokkeerd. De browser vraagt op initiatief van de gebruiker alleen video aan, met voorkeur voor de achtercamera. Sluiten, afronden, een verborgen pagina en het verlaten van de fotostap beëindigen de cameraverbinding. Ook een vertraagd toegestane verbinding wordt na sluiten direct gestopt.
+
+De browser zet een stilstaand videobeeld zonder bediening om naar JPEG, maximaal 2400 pixels aan de langste zijde en maximaal 10 MB. De beelden blijven in het geheugen van het formulier tot de bestaande verzendstap. Vernieuwen wist de selectie. De QR-overdracht en de browseropslag voor het concept bevatten geen foto’s. Er zijn geen extra uploadroutes, opslagrechten of databasetabellen nodig.
