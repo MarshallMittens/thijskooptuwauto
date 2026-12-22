@@ -565,3 +565,5 @@ In de staande camera staat de hoeknaam op een eigen regel onder de illustratie. 
 Stap 4 gebruikt een gedeeld blauw fotokeuzepaneel met twee knoppen, privacytekst en selectieteller op mobiel en desktop. De begeleide camera, galerij, vervangfuncties en desktopvoorbeelden blijven behouden. De losse camera staat onder een uitklapbare hulpoptie. De teller toont de voortgang tot vijf. Extra foto’s blijven mogelijk en herkenbare schadefoto’s tellen niet mee.
 
 Validatie: lint, typecheck, 734 unit-tests, productiebuild en 13 camera-/fotoselectiecontroles geslaagd. Visueel gecontroleerd op 320 px, iPhone WebKit en desktop. Docker-databasetests overgeslagen: Docker-engine niet actief. Geen databasewijzigingen.
+
+De begeleide camera toont per hoek de blauwe aanwijzing bij het voorbeeld. Opnieuw en Overslaan hebben herkenbare knopvlakken met ruimte voor de schermranden in beide standen.

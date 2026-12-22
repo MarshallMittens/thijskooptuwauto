@@ -67,6 +67,7 @@ test.describe("begeleide fotostap", () => {
     expect(await page.evaluate(() => window.cameraTest.calls)).toEqual([
       { audio: false, video: expect.objectContaining({ facingMode: { ideal: "environment" } }) },
     ]);
+    await expect(button(page, "Overslaan")).toBeInViewport({ ratio: 1 });
     await button(page, "Overslaan").click();
     await count(page, 5);
     expect(await tracks(page)).toEqual(["ended"]);
@@ -176,10 +177,13 @@ test.describe("begeleide fotostap", () => {
     await shutter(page).click();
     await expect(heading(page)).toHaveText("Schuin rechtsachter");
     const dialog = page.getByRole("dialog");
+    await expect(page.locator("#camera-hint")).toHaveText("Hele auto en leesbaar kenteken");
     await expect(dialog.locator('img[src*="rear-right"]')).toBeVisible();
     await expect(dialog.locator("svg.lucide-plus")).toHaveCount(0);
     for (const [width, height, lines] of [[320, 568, 1], [568, 320, 2]]) {
       await page.setViewportSize({ width, height });
+      await expect(dialog.getByText("Opnieuw", { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.locator("#camera-hint")).toBeInViewport({ ratio: 1 });
       const layout = await heading(page).evaluate((title) => {
         const rect = title.getBoundingClientRect();
         const close = title.closest("dialog")!.querySelector("button")!.getBoundingClientRect();

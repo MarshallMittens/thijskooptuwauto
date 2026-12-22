@@ -141,7 +141,7 @@ export function GuidedCamera({ photos, replace, onPhoto, onClose }: Props) {
   }
 
   return (
-    <dialog ref={dialog} className={styles.camera} aria-labelledby="camera-angle"
+    <dialog ref={dialog} className={styles.camera} aria-labelledby="camera-angle" aria-describedby={current ? "camera-hint" : undefined}
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
       <div className={styles.top}>
         <span className={styles.progress}>
@@ -152,6 +152,7 @@ export function GuidedCamera({ photos, replace, onPhoto, onClose }: Props) {
             {current ? <PhotoAngleIllustration angle={angle} compact /> : <Camera aria-hidden="true" size={40} />}
           </div>
           <h2 id="camera-angle" aria-live="polite">{title}</h2>
+          {current && <p id="camera-hint" className={styles.hint}>{current.hint}</p>}
         </div>
         <button type="button" className={styles.close} aria-label="Camera sluiten" onClick={() => onClose()}><X /></button>
       </div>
@@ -174,7 +175,7 @@ export function GuidedCamera({ photos, replace, onPhoto, onClose }: Props) {
         {last && !redo && !replace ? (
           <button type="button" disabled={busy} className={styles.retake} onClick={() => retake(last)} aria-label="Vorige foto opnieuw maken">
             <span className={styles.thumbnail}><PhotoPreview file={last} className="size-full rounded-lg object-cover" alt="" /><RotateCcw aria-hidden="true" size={16} /></span>
-            Opnieuw
+            <span>Opnieuw</span>
           </button>
         ) : <span />}
         {reviewDamage
