@@ -6,7 +6,7 @@ const sample = path.resolve("public/photo-angles/front-left.png");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const shutter = (page: Page) => page.getByRole("button", { name: /^Maak foto van / });
 const heading = (page: Page) => page.locator("#camera-angle");
-const count = (page: Page, n: number) => expect(page.getByText(`Geselecteerd: ${n} van 12.`, { exact: false })).toBeVisible();
+const count = (page: Page, n: number) => expect(page.getByText(`Geselecteerd: ${n} van 5`, { exact: false })).toBeVisible();
 
 declare global {
   interface Window {
@@ -102,7 +102,8 @@ test.describe("begeleide fotostap", () => {
     await shutter(page).click();
     await expect(button(page, "Nog een foto")).toBeVisible();
     await button(page, "Klaar").click();
-    await count(page, 7);
+    await count(page, 5);
+    await expect(page.getByRole("button", { name: /^Bekijk foto / })).toHaveCount(7);
     await expect(page.locator('img[alt^="Geselecteerde foto: hoek-6-"]')).toHaveCount(2);
     expect(await tracks(page)).toEqual(["ended"]);
   });
@@ -222,17 +223,20 @@ test.describe("begeleide fotostap", () => {
   test("de twaalfde foto sluit de sessie en vervangen kan nog", async ({ page }) => {
     await start(page);
     await page.locator("#photos").setInputFiles(Array.from({ length: 11 }, () => sample));
-    await count(page, 11);
+    await count(page, 5);
+    await expect(page.getByRole("button", { name: /^Bekijk foto / })).toHaveCount(11);
     await button(page, "Foto’s maken").click();
     await shutter(page).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await count(page, 12);
+    await count(page, 5);
+    await expect(page.getByRole("button", { name: /^Bekijk foto / })).toHaveCount(12);
     await expect(button(page, "Foto’s maken")).toHaveCount(0);
     await button(page, "Bekijk foto 1, Foto 1").click();
     await button(page, "Opnieuw maken").click();
     await shutter(page).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await count(page, 12);
+    await count(page, 5);
+    await expect(page.getByRole("button", { name: /^Bekijk foto / })).toHaveCount(12);
     expect(await tracks(page)).toEqual(["ended", "ended"]);
   });
 });

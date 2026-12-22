@@ -74,7 +74,7 @@ export function MobilePhotoStep({ photos, disabled, onPhoto, onSelect, onRemove 
   return (
     <>
       {!full && (
-        <PhotoChoicePanel count={photos.length}>
+        <PhotoChoicePanel photos={photos}>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <button type="button" disabled={disabled} onClick={() => openCamera()} aria-label="Foto’s maken"
               className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-2 text-center text-base text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 disabled:opacity-60 sm:min-h-28">
@@ -91,7 +91,7 @@ export function MobilePhotoStep({ photos, disabled, onPhoto, onSelect, onRemove 
           </div>
         </PhotoChoicePanel>
       )}
-      {full && <PhotoChoicePanel count={photos.length}><p className="mt-3 text-sm font-bold">Je hebt het maximum bereikt.</p></PhotoChoicePanel>}
+      {full && <PhotoChoicePanel photos={photos}><p className="mt-3 text-sm font-bold">Je hebt het maximum bereikt.</p></PhotoChoicePanel>}
       {hint && <p role="status" className="mt-3 rounded-xl bg-orange-50 p-3 text-sm font-medium">{hint}</p>}
       <details className="mt-3 text-sm text-slate-600"><summary className="cursor-pointer py-2">Werkt de begeleide camera niet?</summary>
         <label className="relative inline-flex min-h-11 items-center gap-2 font-bold text-[#954500] underline focus-within:outline-2">

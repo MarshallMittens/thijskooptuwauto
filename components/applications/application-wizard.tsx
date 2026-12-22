@@ -463,7 +463,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
               onSelect={(files, replace) => addPhotos(files, undefined, replace)}
               onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} />
           ) : <>
-            <PhotoChoicePanel count={photos.length}><div className="mt-4 grid grid-cols-2 gap-3">
+            <PhotoChoicePanel photos={photos}><div className="mt-4 grid grid-cols-2 gap-3">
               <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold text-black">Foto’s maken</span><input id="camera-photo" disabled={preparingPhotos} aria-label="Maak een extra autofoto" type="file" accept={CAMERA_PHOTO_ACCEPT} capture="environment" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => void selectPhotos(event)} /></label>
 
               <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Images className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold text-black">Foto’s kiezen</span></label>

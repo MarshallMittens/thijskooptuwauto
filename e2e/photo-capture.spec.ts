@@ -29,23 +29,23 @@ test("camera capture shows an oriented JPEG, preserves it on failure and replace
   expect(encoded.type).toBe("image/jpeg");
   expect(encoded.size).toBeGreaterThan(0);
   await expect(input).toHaveValue("");
-  await expect(page.getByText("Geselecteerd: 1 van 12.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Geselecteerd: 1 van 5", { exact: false })).toBeVisible();
 
   await tile.getByRole("button", { name: "Vervangen", exact: true }).click();
   await input.setInputFiles({ name: "invalid.heic", mimeType: "image/heic", buffer: Buffer.from("invalid HEIC bytes") });
   await expect(page.locator("form").getByRole("alert")).toContainText("kon niet worden verwerkt");
   await expect(preview).toHaveAttribute("src", originalUrl!);
-  await expect(page.getByText("Geselecteerd: 1 van 12.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Geselecteerd: 1 van 5", { exact: false })).toBeVisible();
 
   const replacement = await sharp({ create: { width: 320, height: 200, channels: 3, background: "#66aacc" } }).jpeg().toBuffer();
   await input.setInputFiles({ name: "IMG_5678.JPG", mimeType: "", buffer: replacement });
   await expect(page.locator("form").getByRole("alert")).toHaveCount(0);
   await expect.poll(() => preview.getAttribute("src")).not.toBe(originalUrl);
   await expect(preview).toHaveCount(1);
-  await expect(page.getByText("Geselecteerd: 1 van 12.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Geselecteerd: 1 van 5", { exact: false })).toBeVisible();
   await tile.getByRole("button", { name: "Verwijderen", exact: true }).click();
   await expect(preview).toHaveCount(0);
-  await expect(page.getByText("Geselecteerd: 0 van 12.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Geselecteerd: 0 van 5", { exact: false })).toBeVisible();
 });
 
 test("a large extra camera photo is resized and visible in the photo list", async ({ page }) => {
@@ -62,7 +62,7 @@ test("a large extra camera photo is resized and visible in the photo list", asyn
   expect(result.size).toBeLessThan(10 * 1024 * 1024);
   expect([result.width, result.height]).toEqual([2400, 1800]);
   await input.setInputFiles({ name: "camera-large.jpg", mimeType: "image/jpeg", buffer: jpeg });
-  await expect(page.getByText("Geselecteerd: 2 van 12.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Geselecteerd: 2 van 5", { exact: false })).toBeVisible();
   await expect(page.getByRole("img", { name: "Geselecteerde foto: camera-large.jpg", exact: true })).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

@@ -562,6 +562,6 @@ In de staande camera staat de hoeknaam op een eigen regel onder de illustratie. 
 
 
 ## Fotostap volgens mobiel voorbeeld — 22 december 2026
-Stap 4 gebruikt een gedeeld blauw fotokeuzepaneel met twee knoppen, privacytekst en selectieteller op mobiel en desktop. De begeleide camera, galerij, vervangfuncties en desktopvoorbeelden blijven behouden. De losse camera staat onder een uitklapbare hulpoptie. De bestaande limiet van 12 foto’s blijft gelden.
+Stap 4 gebruikt een gedeeld blauw fotokeuzepaneel met twee knoppen, privacytekst en selectieteller op mobiel en desktop. De begeleide camera, galerij, vervangfuncties en desktopvoorbeelden blijven behouden. De losse camera staat onder een uitklapbare hulpoptie. De teller toont de voortgang tot vijf. Extra foto’s blijven mogelijk en herkenbare schadefoto’s tellen niet mee.
 
 Validatie: lint, typecheck, 734 unit-tests, productiebuild en 13 camera-/fotoselectiecontroles geslaagd. Visueel gecontroleerd op 320 px, iPhone WebKit en desktop. Docker-databasetests overgeslagen: Docker-engine niet actief. Geen databasewijzigingen.
