@@ -19,9 +19,13 @@ test("de kentekenactie opent de aanmeldwizard met genormaliseerd kenteken", asyn
     body: JSON.stringify({ found: false }),
   }));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Benieuwd wat uw auto oplevert?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wat bieden garages voor jouw auto?");
   await expect(page.getByText("Veilig en vrijblijvend aanmelden")).toBeVisible();
   await expect(page.getByRole("link", { name: "Google-beoordeling: 4,5 van 5 uit 28 reviews" })).toBeVisible();
+  const benefits = page.getByRole("list").filter({ hasText: "Geen account nodig" });
+  await expect(benefits).toContainText("Persoonlijk contact met Thijs");
+  expect((await benefits.boundingBox())!.y).toBeLessThan((await page.locator("#license-plate").boundingBox())!.y);
+  expect((await page.locator("#klantervaringen").boundingBox())!.y).toBeLessThan((await page.locator("#ervaring").boundingBox())!.y);
   const plateAndButton = await page.evaluate(() => {
     const plateElement = document.querySelector(".license-plate-text")?.parentElement;
     const buttonElement = document.querySelector(".license-plate-submit");
@@ -35,7 +39,7 @@ test("de kentekenactie opent de aanmeldwizard met genormaliseerd kenteken", asyn
   const registration = page.getByRole("textbox", { name: "Vul je kenteken in" });
   await registration.fill("zz-zz-zz");
   await expect(registration).toHaveValue("ZZ-ZZ-ZZ");
-  await page.getByRole("button", { name: "Start je aanvraag" }).click();
+  await page.getByRole("button", { name: "Gratis mijn auto aanmelden" }).click();
 
   await expect(page).toHaveURL(/\/auto-aanmelden\?kenteken=ZZZZZZ&ophalen=1$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Vertel ons over je auto");
@@ -47,7 +51,7 @@ test("de kentekenactie opent de aanmeldwizard met genormaliseerd kenteken", asyn
 test("een onvolledig kenteken geeft een fout en verzendt niet", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("textbox", { name: "Vul je kenteken in" }).fill("ZZ");
-  await page.getByRole("button", { name: "Start je aanvraag" }).click();
+  await page.getByRole("button", { name: "Gratis mijn auto aanmelden" }).click();
 
   await expect(page.locator("#plate-message")).toContainText("Vul een volledig Nederlands kenteken in");
   await expect(page).toHaveURL("/");
@@ -82,7 +86,7 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.getByRole("textbox", { name: "Vul je kenteken in" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Start je aanvraag" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Gratis mijn auto aanmelden" })).toBeVisible();
   await page.getByLabel("Hoofdmenu", { exact: true }).click();
   await expect(page.getByRole("link", { name: "Voor bedrijven: inloggen" })).toHaveAttribute("href", "/inloggen?returnTo=%2Fdealer");
   await page.keyboard.press("Escape");
@@ -108,7 +112,7 @@ test("publieke procespagina en mobiel kentekenveld blijven bruikbaar", async ({ 
   await expect(page.locator("#klantervaringen").getByRole("link", { name: "Bekijk alle reviews" })).toHaveAttribute("href", /google\.com\/maps/);
   await expect(page.locator("#klantervaringen").getByRole("img", { name: "4 van 5 sterren" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Volg Thijskooptuwauto op Facebook" })).toHaveAttribute("href", "https://www.facebook.com/thijskooptuwauto.nl");
-  await expect(page.getByLabel("Instagram-link nog instellen")).toContainText("Instagram");
+  await expect(page.getByRole("link", { name: "Volg Thijskooptuwauto op Instagram" })).toHaveAttribute("href", "https://www.instagram.com/thijskooptuwauto/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto("/hoe-werkt-het");
@@ -153,6 +157,9 @@ test("RDW-uitval laat handmatige invoer toe zonder contactgegevens op te slaan",
   await page.getByRole("group", { name: "Staat interieur" }).getByRole("button", { name: "Normale gebruikssporen" }).click();
   await page.getByLabel("Toelichting buitenkant (optioneel)").fill("Fictieve kras op rechterdeur");
   await page.getByLabel("Toelichting interieur (optioneel)").fill("Fictieve slijtage aan stoel");
+  await expect(page.getByRole("button", { name: "Zelf brengen", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Geen gebreken" })).toBeHidden();
+  await page.getByText("Extra technische gegevens (optioneel)", { exact: true }).click();
   await page.getByRole("button", { name: "Geen gebreken" }).click();
   await page.getByRole("button", { name: "Vakgarage" }).click();
   await page.getByRole("button", { name: "Zelf brengen", exact: true }).click();
@@ -200,28 +207,30 @@ test("het aangeleverde portret is zichtbaar op de bedankpagina en Over ons", asy
       await expect.poll(() => portrait.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       if (url.includes("bedankt")) {
-        await expect(page.getByRole("heading", { name: "Thijs wil u persoonlijk bedanken." })).toBeVisible();
+        await expect(page.getByRole("heading", { name: /Thijs .*persoonlijk bedanken/ })).toBeVisible();
       }
     }
   }
 });
 
-test("verkoopteller toont hele cijfers en een gedateerde wekelijkse stand op mobiel", async ({ page }) => {
+test("verkoopteller toont hele cijfers en een gedateerde stand op mobiel", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T12:00:00Z"));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/api/public/sales-count", route => route.fulfill({ json: { total: 4298, asOf: "2026-12-08T10:28:00.000Z" } }));
+  await page.route("**/api/public/sales-count", route => route.fulfill({ json: { total: 4298, asOf: "2026-12-08T23:00:00.000Z" } }));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Al 15 jaar een betrouwbaar adres voor uw auto." })).toBeVisible();
   await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.298 verkochte auto’s");
   expect(await page.getByTestId("sales-odometer-digit").evaluateAll(digits => digits.map(digit => digit.getAttribute("data-digit")))).toEqual(["0", "0", "4", "2", "9", "8"]);
   await expect(page.getByTestId("sales-odometer-digit").last()).toHaveAttribute("data-wheel", "white");
-  await expect(page.getByTestId("sales-odometer")).toHaveAttribute("title", "Stand per 8 december 2026");
+  await expect(page.getByTestId("sales-odometer")).toHaveAttribute("title", "Stand per 9 december 2026");
   await expect(page.getByRole("heading", { name: "Auto’s verkocht", exact: true })).toBeVisible();
   await expect(page.getByText("Ben jij de volgende?", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("verkoopteller behoudt een gedateerde startstand als het aggregaat niet bereikbaar is", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T12:00:00Z"));
   await page.route("**/api/public/sales-count", route => route.fulfill({ status: 503, json: { error: "sales_count_unavailable" } }));
   await page.goto("/");
   await expect(page.getByTestId("sales-odometer")).toHaveAttribute("aria-label", "4.292 verkochte auto’s");
@@ -293,6 +302,7 @@ test("mobiele voordelen wisselen zonder pijl, play- of pauzeknop en zijn handmat
 });
 
 test("mechanische teller komt na de rolbeweging uit op het hele eindcijfer", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T12:00:00Z"));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.route("**/api/public/sales-count", route => route.fulfill({ json: { total: 4292, asOf: "2026-12-01T10:28:00.000Z" } }));

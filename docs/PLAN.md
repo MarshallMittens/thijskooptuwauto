@@ -545,3 +545,9 @@ Beheer → Faillissementen opent met de gratis Nederlandse meldingen uit Geveild
 De dagelijkse controle van de gratis bron en de selectie bij het openen werken zonder betaalde sleutel. Eventuele betaalde verslagimport en de optionele dagmail hebben afzonderlijke instellingen. Zie [Faillissementstracker](FAILLISSEMENTEN.md).
 
 De voertuigfilter en de dagmail nemen ook afzonderlijk gekoppelde voertuigkavels uit gemengde veilingen mee. Beheerders kunnen een kavellink toevoegen en een onjuiste koppeling verbergen.
+
+## 22 december 2026 – Aanmelden op twee apparaten
+
+De homepage zet de voordelen boven het kenteken en de klantervaringen direct onder het aanmeldblok. De verplichte vragen bij Staat blijven zichtbaar. De overige technische vragen staan onder Extra technische gegevens. Op desktop verschijnt bij Foto’s vanzelf een QR-code zolang er nog geen foto is gekozen. Op mobiel en tablet staan de camera en fotokiezer meteen bovenaan. De verkoper rondt de aanvraag op het gekozen apparaat af.
+
+Test met twee gescheiden browsers, een fictief kenteken en de normale aanmeldroute. Controleer de overgenomen antwoorden, de bevestiging op desktop, de afwijzing van een tweede scan en het verplichte akkoord bij de eindcontrole. Test vóór publicatie ook het vervallen van een concept en het gewone pad zonder QR-code.

@@ -264,3 +264,11 @@ De geplande servertaak gebruikt een apart gecontroleerd Bearer-geheim en vaste A
 Alleen na de beheerderscontrole leest de pagina de openbare JSON-feed van Geveild.com. De geplande servertaak bewaart één Nederlandse momentopname voor storingen, uitsluitend leesbaar door beheer. De client kiest een bronlink. De server zoekt die opnieuw op in de vaste feed en controleert status, datum en herkomst. Alleen deze dossiers mogen een ontbrekend nummer of een ontbrekende uitspraakdatum hebben. Deze gegevens zijn eenmalig aan te vullen. Verslagcontrole in zo’n dossier blijft in de browser.
 
 De tabel insolvency_vehicle_lots is afgeschermd voor actieve admins en de interne verwerking. De server controleert bij invoer het bedrijf en de veilingdatum in de feed. Alleen toegestane HTTPS-kavelpaden zijn geldig. Ingevoerde links worden niet door de server opgevraagd. De verwerking bewaart geen losse titel, foto of biedinformatie. Verborgen links tellen niet mee. De dagtaak ruimt koppelingen 35 dagen na de veiling op.
+
+## 22 december 2026 – Beveiliging van de fotostap
+
+De browser maakt de QR-afbeelding zelf. De link draagt alleen een willekeurig geheim van 32 bytes in het URL-fragment. De ontvangstpagina draait zonder externe scripts, verwijdert het fragment uit de adresbalk en wisselt de code via een POST op hetzelfde domein in. Antwoorden en tokens horen niet thuis in logging, analytics of caches.
+
+De server valideert de toegestane velden en lengtes. Alleen de serverrol mag de afgeschermde functie aanroepen. De privétabel heeft RLS en geen directe leesrechten voor browsers. Ze bevat alleen de hash van de code, een gehashte afzender voor de limiet, de aanvraagsleutel, een eindtijd en de tijdelijke antwoorden. Per afzender mogen maximaal 30 verschillende pogingen tegelijk in het venster bestaan. Een rijslot voorkomt dubbel inwisselen. Na ophalen of annuleren verdwijnt de inhoud direct. Een nieuwe code vervangt de vorige voor dezelfde poging. Vanaf minuut 15 is de code ongeldig. Een opruimtaak verwijdert verlopen rijen elke vijf minuten.
+
+Het concept geeft geen upload- of accountrechten. Statuscontrole op de computer vereist code én aanvraagsleutel en levert uitsluitend een status terug. De bestaande validatie, voorwaarden en eenmalige definitieve verwerking blijven verplicht.

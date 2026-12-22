@@ -35,7 +35,7 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
   await page.route("**/api/rdw", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ found: true, vehicle: { make: "VOORBEELD", model: "Testauto", year: "2008", fuelType: "Benzine", color: "Grijs" } }) }));
   await page.route("**/api/applications/**", route => { submissions++; return route.abort(); });
   await page.goto("/auto-aanmelden");
-  await expect(page.getByText("Nog slechts 5 stappen voor een volledige aanvraag.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Stap 1 van 6", { exact: true })).toBeVisible();
   await page.locator("#registration").fill("AA11BB");
   await page.getByRole("button", { name: "Gegevens ophalen" }).click();
   await expect(page.getByText("Stap 2 van 6", { exact: true })).toBeVisible();
@@ -47,13 +47,14 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
   await page.getByRole("group", { name: "Staat buitenkant", exact: true }).getByRole("button", { name: "Normale gebruikssporen", exact: true }).click();
   await page.getByRole("group", { name: "Staat interieur", exact: true }).getByRole("button", { name: "Zo goed als nieuw", exact: true }).click();
   await page.getByRole("button", { name: "Volgende", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText("Maak een keuze bij ophalen of brengen.");
+  await expect(page.locator(".application-wizard").getByRole("alert")).toHaveText("Maak een keuze bij ophalen of brengen.");
   await expect(page.getByText("Stap 3 van 6", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Transport regelen (kosten in overleg)", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator(".application-wizard").getByRole("alert")).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
   await page.getByRole("button", { name: "Volgende", exact: true }).click();
   await expect(page.getByText("Nog slechts 2 stappen voor een volledige aanvraag.", { exact: false })).toBeVisible();
+  await expect(page.locator("#handoff-title")).toHaveCount(0);
   await expect(page.locator("#camera-photo")).toHaveAttribute("capture", "environment");
   await page.locator("#camera-photo").setInputFiles(path.resolve("public/photo-angles/front-left.png"));
   await expect(page.getByRole("img", { name: /^Geselecteerde foto:/ })).toBeVisible();
@@ -73,10 +74,11 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
   await expect.poll(() => page.evaluate(() => {
     const header = document.querySelector("header")!.getBoundingClientRect();
     const wizard = document.querySelector(".application-wizard")!.getBoundingClientRect();
-    return wizard.top >= header.bottom - 1 && wizard.top <= header.bottom + 24;
+    const decoration = document.querySelector("header [data-header-decoration]")?.getBoundingClientRect().height ?? 0;
+    return wizard.top >= header.bottom - 1 && wizard.top <= header.bottom + Math.max(24, decoration);
   })).toBe(true);
 
-  const terms = page.getByRole("checkbox", { name: /Ik ga akkoord met de conceptvoorwaarden/ });
+  const terms = page.getByRole("checkbox", { name: /Ik ga akkoord met de algemene voorwaarden/ });
   const submit = page.getByRole("button", { name: "Aanvraag versturen", exact: true });
   await expect(terms).not.toBeChecked();
   await expect(submit).toBeDisabled();

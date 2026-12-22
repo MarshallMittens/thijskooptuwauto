@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, ShieldCheck, UserRoundPlus } from "lucide-react";
+import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, UserRoundPlus } from "lucide-react";
 
 import { LicensePlateStart } from "@/components/public/license-plate-start";
 import { CustomerReviews } from "@/components/public/customer-reviews";
@@ -32,28 +32,34 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-[#111111]">
       <SiteHeader inverse />
-      <section className="relative isolate overflow-hidden bg-[#080b10] text-white lg:grid lg:grid-cols-[minmax(40px,1fr)_minmax(0,1160px)_minmax(40px,1fr)] lg:grid-rows-[minmax(var(--hero-photo-height),auto)_auto_auto] lg:bg-white lg:pb-4 lg:[--hero-photo-height:clamp(18rem,min(36vw,calc(100svh-20rem)),42.5rem)]">
+      <section className="relative isolate overflow-hidden bg-[#080b10] text-white lg:grid lg:grid-cols-[minmax(40px,1fr)_minmax(0,1160px)_minmax(40px,1fr)] lg:grid-rows-[minmax(var(--hero-photo-height),auto)_auto] lg:bg-white lg:pb-4 lg:[--hero-photo-height:clamp(18rem,min(36vw,calc(100svh-20rem)),42.5rem)]">
         <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden lg:relative lg:col-span-3 lg:col-start-1 lg:row-start-1 lg:bg-[#080b10]" aria-hidden="true">
           <div className="absolute inset-0 lg:left-auto lg:w-[min(100%,calc(var(--hero-photo-height)*2.9))]">
             <Image src="/thijs-header-expanded.webp" alt="" fill preload sizes="(max-width: 639px) 300vw, (max-width: 1023px) 160vw, 100vw" className="object-cover object-[70%_center] sm:object-right lg:object-[right_90%]" />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,11,16,.78)_0%,rgba(8,11,16,.68)_38%,rgba(8,11,16,.5)_65%,rgba(8,11,16,.9)_100%)] lg:bg-[linear-gradient(90deg,rgba(8,11,16,1)_0%,rgba(8,11,16,.9)_25%,rgba(8,11,16,.7)_43%,rgba(8,11,16,.28)_56%,rgba(8,11,16,.04)_70%,transparent_78%)]" />
           </div>
         </div>
-        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-20 pb-12 sm:px-8 sm:pb-16 lg:contents">
+        <div className="relative z-10 mx-auto max-w-[1240px] px-5 pt-16 pb-10 sm:px-8 sm:pt-20 sm:pb-16 lg:contents">
           <div className="max-w-[660px] lg:contents">
-            <h1 className="text-[clamp(2.5rem,7vw,5.8rem)] font-black leading-[.9] tracking-[-0.065em] text-balance lg:col-start-2 lg:row-start-1 lg:w-full lg:max-w-[620px] lg:self-end lg:pb-[120px] lg:text-[clamp(3.25rem,8svh,4.5rem)]">Benieuwd wat uw auto oplevert?</h1>
+            <div className="lg:col-start-2 lg:row-start-1 lg:max-w-[620px] lg:self-end lg:pt-14 lg:pb-[124px]">
+              <h1 className="text-[clamp(2rem,8vw,3rem)] sm:text-[clamp(2.4rem,7vw,5.8rem)] font-black leading-[.97] tracking-[-0.055em] text-balance lg:text-[clamp(3.25rem,7.5svh,4.5rem)]">Wat bieden garages voor jouw auto?</h1>
+              <p className="mt-3 max-w-[540px] text-base leading-snug sm:mt-4 sm:leading-relaxed text-white/95 sm:text-lg">Meld je auto gratis aan en laat goedgekeurde garages 24 uur bieden na publicatie. Jij beslist of je verkoopt.</p>
+            </div>
             <div className="seasonal-santa-card relative max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] lg:col-start-2 lg:row-start-2 lg:w-full lg:max-w-[620px] lg:p-5 lg:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
+              <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-sm font-semibold text-slate-800">
+                {["Gratis en vrijblijvend", "Geen account nodig", "Persoonlijk contact met Thijs"].map((benefit) => (
+                  <li key={benefit} className="flex items-center gap-1.5"><Check aria-hidden="true" className="size-4 shrink-0 text-[#ad5100]" strokeWidth={3} />{benefit}</li>
+                ))}
+              </ul>
               <LicensePlateStart />
               <SeasonalSanta variant="mobile" />
               <SeasonalSanta variant="desktop" />
             </div>
-            <ul className="mt-7 flex flex-wrap gap-x-7 gap-y-3 text-sm text-white/80 lg:col-start-2 lg:row-start-3 lg:mt-6 lg:w-full lg:max-w-[620px] lg:gap-x-5 lg:text-slate-600">
-              <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Gratis en vrijblijvend</li>
-              <li className="flex items-center gap-2"><Check className="size-4 text-[#f7941e]" /> Geen gegarandeerde verkoop</li>
-              <li className="flex items-center gap-2"><ShieldCheck className="size-4 text-[#f7941e]" /> Gegevens afgeschermd</li>
-            </ul>
           </div>
         </div>
+      </section>
+      <section className="bg-white px-5 py-10 sm:px-8 lg:px-10 lg:pt-8 lg:pb-16">
+        <div className="mx-auto max-w-[1240px]"><CustomerReviews /></div>
       </section>
       <SalesExperienceSection />
       <section className="bg-[#f8f6f2] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
@@ -93,9 +99,6 @@ export default function Home() {
             ))}
           </ol>
         </div>
-      </section>
-      <section className="border-t border-slate-200 bg-white px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto max-w-[1240px]"><CustomerReviews /></div>
       </section>
       <SiteFooter />
     </div>

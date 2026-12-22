@@ -40,7 +40,7 @@ type LightStyle = CSSProperties & {
 
 export function ChristmasLights() {
   return (
-    <div className={styles.string} aria-hidden="true">
+    <div data-header-decoration="" className={styles.string} aria-hidden="true">
       {Array.from({ length: 48 }, (_, index) => {
         const color = palette[index % palette.length];
         const position = positions[index % positions.length];

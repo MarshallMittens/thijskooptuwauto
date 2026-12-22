@@ -96,7 +96,7 @@ input {
   font-family: Arial, "Helvetica Neue", sans-serif;
   font-size: 0.95rem;
   font-weight: 700;
-  white-space: nowrap;
+  white-space: normal;
   transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
 }
 
@@ -213,7 +213,7 @@ input {
 
 /* Reserve space from the same dimensions used by the top illustration. */
 .seasonal-santa-card {
-  --santa-top-size: 120px;
+  --santa-top-size: 92px;
   --santa-top-overlap: calc(var(--santa-top-size) * 129 / 1254);
   margin-top: calc(var(--santa-top-size) - var(--santa-top-overlap) + 1rem);
 }

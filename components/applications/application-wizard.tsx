@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle, MessageSquare, Plus, ShieldCheck, Star, Wrench, X } from "lucide-react";
@@ -19,9 +20,9 @@ import { kentekenFont } from "@/lib/fonts";
 import { createClient } from "@/lib/supabase/browser";
 import { CAMERA_PHOTO_ACCEPT, LIBRARY_PHOTO_ACCEPT, normalizePhotoInBrowser } from "@/lib/uploads/browser-image";
 import { trackTaxatieComplete, trackTaxatieError, trackTaxatieStart, trackTaxatieStep, type TaxatieErrorStage } from "@/lib/analytics/events";
+import { STORAGE_KEY, IDEMPOTENCY_KEY, RESUMED_KEY } from "@/lib/applications/session";
 
-const STORAGE_KEY = "thijskooptuauto.application.v1";
-const IDEMPOTENCY_KEY = "thijskooptuauto.application.idempotency.v1";
+const PhotoHandoff = dynamic(() => import("@/components/applications/photo-handoff").then((m) => m.PhotoHandoff), { ssr: false });
 const stepLabels = ["Kenteken", "Voertuig", "Staat", "Foto’s", "Contact", "Bevestigen"];
 const transportChoices = [{ label: "Zelf brengen", value: "zelf brengen" }, { label: "Transport regelen (kosten in overleg)", value: "transport regelen (kosten in overleg)" }, { label: "In overleg", value: "in overleg" }];
 const transportRequiredMessage = "Maak een keuze bij ophalen of brengen.";
@@ -56,6 +57,12 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   const [condition, setCondition] = useState<ConditionState>(emptyCondition);
   const [seller, setSeller] = useState<SellerState>(emptySeller);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [transferred, setTransferred] = useState(false);
+  const onClaimed = useCallback(() => {
+    setTransferred(true);
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(IDEMPOTENCY_KEY);
+  }, []);
   const [photos, setPhotos] = useState<File[]>([]);
   const [rdwMessage, setRdwMessage] = useState(autoLookup ? "Voertuiggegevens worden opgehaald…" : "");
   const [error, setError] = useState("");
@@ -64,9 +71,13 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   const [photoPreparation, setPhotoPreparation] = useState("");
   const [website, setWebsite] = useState("");
   const [idempotencyKey] = useState(getIdempotencyKey);
+  const trackStart = useCallback(() => {
+    if (sessionStorage.getItem(RESUMED_KEY) !== idempotencyKey) trackTaxatieStart(idempotencyKey);
+  }, [idempotencyKey]);
   const autoLookupStarted = useRef(false);
   const photoSelectionBusy = useRef(false);
   const photoFeedback = useRef<HTMLDivElement>(null);
+  const extraDetails = useRef<HTMLDetailsElement>(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const previousStep = useRef(step);
   const preparingPhotos = photoPreparation !== "";
@@ -77,6 +88,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
   useEffect(() => {
     if (autoLookup) {
+      sessionStorage.removeItem(RESUMED_KEY);
       sessionStorage.removeItem(STORAGE_KEY);
       return;
     }
@@ -111,25 +123,26 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       heading.focus({ preventScroll: true });
       const wizard = heading.closest(".application-wizard");
       const headerHeight = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
-      const top = (wizard ?? heading).getBoundingClientRect().top + window.scrollY - headerHeight - 12;
+      const decoration = document.querySelector("header [data-header-decoration]")?.getBoundingClientRect().height ?? 0;
+      const top = (wizard ?? heading).getBoundingClientRect().top + window.scrollY - headerHeight - Math.max(12, decoration - 12);
       window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [ready, step]);
 
   const move = useCallback((nextStep: number) => {
-    trackTaxatieStart(idempotencyKey);
+    trackStart();
     trackTaxatieStep(idempotencyKey, nextStep);
     setError("");
     setTermsAccepted(false);
     setStep(nextStep);
     persist(nextStep);
-  }, [idempotencyKey, persist]);
+  }, [idempotencyKey, persist, trackStart]);
 
   const lookupRegistration = useCallback(async (registrationInput?: string) => {
     const registration = normalizeRegistration(registrationInput ?? vehicle.registration);
     if (!/^[A-Z0-9]{6,8}$/.test(registration)) { setError("Vul een volledig Nederlands kenteken in."); return; }
-    trackTaxatieStart(idempotencyKey);
+    trackStart();
     trackTaxatieStep(idempotencyKey, 1);
     setBusy(true); setError(""); setRdwMessage("");
     try {
@@ -137,7 +150,14 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       const response = await fetch("/api/rdw", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kenteken: registration }) });
       const result = await response.json() as { found?: boolean; unavailable?: boolean; vehicle?: Partial<VehicleState> };
       if (result.found && result.vehicle) {
-        setVehicle((current) => ({ ...current, ...result.vehicle, registration, year: result.vehicle?.year ? String(result.vehicle.year) : current.year }));
+        // Keep only editable fields. Raw RDW records and fetch metadata do not belong in a handoff.
+        const { make, model, variant, year, fuelType, color, vehicleType } = result.vehicle;
+        setVehicle((current) => ({
+          registration, make: make ?? current.make, model: model ?? current.model,
+          variant: variant ?? current.variant, year: year ? String(year) : current.year,
+          fuelType: fuelType ?? current.fuelType, color: color ?? current.color,
+          vehicleType: vehicleType ?? current.vehicleType,
+        }));
         setRdwMessage("Beschikbare RDW-gegevens zijn opgehaald. Controleer ze in de volgende stap.");
       } else {
         setVehicle((current) => ({ ...current, registration }));
@@ -149,7 +169,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       setRdwMessage("RDW is tijdelijk niet bereikbaar. Vul de gegevens handmatig in.");
       move(2);
     } finally { setBusy(false); }
-  }, [idempotencyKey, move, vehicle.registration, website]);
+  }, [idempotencyKey, move, vehicle.registration, website, trackStart]);
 
   useEffect(() => {
     if (!autoLookup || autoLookupStarted.current) return;
@@ -179,13 +199,20 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
   function next() {
     const validationError = validateStep();
-    if (validationError) { setError(validationError); return; }
+    if (validationError) {
+      if (extraDetails.current && /accucapaciteit|bandenprofiel/.test(validationError)) {
+        extraDetails.current.open = true;
+        extraDetails.current.querySelector<HTMLInputElement>(validationError.includes("accucapaciteit") ? "#battery-capacity" : "#tire-depth")?.focus();
+      }
+      setError(validationError);
+      return;
+    }
     move(Math.min(6, step + 1));
   }
 
   async function addPhotos(chosen: File[], prefix?: string) {
     if (!chosen.length || photoSelectionBusy.current) return;
-    trackTaxatieStart(idempotencyKey);
+    trackStart();
     trackTaxatieStep(idempotencyKey, 4);
     const retained = prefix ? photos.filter((photo) => !photo.name.startsWith(prefix)) : photos;
     if (retained.length + chosen.length > MAX_PHOTOS) { setError(`Selecteer maximaal ${MAX_PHOTOS} foto’s.`); return; }
@@ -216,7 +243,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
   }
 
   function trackInteraction() {
-    trackTaxatieStart(idempotencyKey);
+    trackStart();
     trackTaxatieStep(idempotencyKey, step);
   }
 
@@ -225,6 +252,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
     try {
       sessionStorage.removeItem(STORAGE_KEY);
       sessionStorage.removeItem(IDEMPOTENCY_KEY);
+      sessionStorage.removeItem(RESUMED_KEY);
     } catch {
       // The application is already saved; storage failure must not hide success.
     }
@@ -287,6 +315,14 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       setSubmitStatus("");
     } finally { setBusy(false); }
   }
+
+  if (transferred) return (
+    <section className="rounded-3xl border border-orange-200 bg-white p-8" role="status">
+      <Check className="mb-4 size-9 text-[#a64b00]" aria-hidden="true" />
+      <h2 className="text-2xl font-black">Je gegevens zijn overgenomen</h2>
+      <p className="mt-3 text-slate-700">Ga verder op je mobiel of tablet om foto’s toe te voegen en je aanvraag af te ronden. Je kunt dit venster sluiten.</p>
+    </section>
+  );
 
   return (
     <form onSubmit={submit} onChangeCapture={trackInteraction} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest("button")) trackInteraction(); }} aria-busy={!ready || busy || preparingPhotos} className={`${kentekenFont.variable} application-wizard min-w-0 rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_70px_rgba(7,19,39,.08)] sm:p-8`} noValidate>
@@ -355,37 +391,6 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
 
-            <QuestionCard icon={<Wrench />} title="Zijn er technische gebreken?" description="Denk aan storingslampjes, motor of versnellingsbak">
-              <ChoiceButtons label="Snelle keuze voor technische staat" value={condition.technicalIssues} choices={[{ label: "Geen gebreken", value: "Geen bekende technische gebreken" }, { label: "Start en rijdt", value: "Start en rijdt" }, { label: "Gebrek aanwezig", value: "Technisch gebrek aanwezig" }]} onChange={(value) => setCondition({ ...condition, technicalIssues: value })} />
-              <TextField label="Toelichting (optioneel)" id="technical" value={condition.technicalNotes} placeholder="Bijvoorbeeld: motorlampje brandt" onChange={(value) => setCondition({ ...condition, technicalNotes: value })} />
-            </QuestionCard>
-
-            <QuestionCard icon={<Gauge />} title="Accucapaciteit" description="Resterende capaciteit van de aandrijfaccu (State of Health), indien bekend.">
-              <label className="mt-4 flex items-center gap-2"><input type="checkbox" checked={condition.batteryCapacity === "n.v.t."} onChange={(event) => setCondition({ ...condition, batteryCapacity: event.target.checked ? "n.v.t." : "" })} /> Niet van toepassing</label>
-              <div className="mt-3"><Label htmlFor="battery-capacity">Accucapaciteit (%)</Label><Input id="battery-capacity" type="number" min={0} max={100} step={1} disabled={condition.batteryCapacity === "n.v.t."} value={condition.batteryCapacity === "n.v.t." ? "" : condition.batteryCapacity} onChange={(event) => setCondition({ ...condition, batteryCapacity: event.target.value })} placeholder="Onbekend" className="mt-2 h-12" /></div>
-            </QuestionCard>
-            <QuestionCard icon={<Gauge />} title="Bandenprofiel" description="Vul de laagste bekende profieldiepte in millimeters in.">
-              <div className="mt-4"><Label htmlFor="tire-depth">Bandenprofiel (mm)</Label><Input id="tire-depth" type="number" min={0} max={30} step="0.1" value={condition.tireDepth} onChange={(event) => setCondition({ ...condition, tireDepth: event.target.value })} placeholder="Onbekend" className="mt-2 h-12" /></div>
-            </QuestionCard>
-            <QuestionCard icon={<Wrench />} title="Staat van de remmen" description="Kies de bekende staat van de remmen.">
-              <ChoiceButtons label="Remmen" value={condition.brakeCondition} choices={[{ label: "Goed", value: "goed" }, { label: "Matig", value: "matig" }, { label: "Versleten", value: "versleten" }, { label: "Onbekend", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, brakeCondition: value })} />
-            </QuestionCard>
-            <QuestionCard icon={<ShieldCheck />} title="Schadeverleden" description="Heeft de auto voor zover bekend eerder schade gehad?">
-              <ChoiceButtons label="Schadeverleden" value={condition.damageHistory} choices={[{ label: "Ja", value: "ja" }, { label: "Nee", value: "nee" }, { label: "Onbekend", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, damageHistory: value })} />
-            </QuestionCard>
-            <QuestionCard icon={<ShieldCheck />} title="Hoe is de auto onderhouden?" description="Kies de optie die het beste past">
-              <ChoiceButtons label="Onderhoudshistorie" value={condition.maintenanceDescription} choices={[{ label: "Dealer", value: "Dealeronderhouden" }, { label: "Vakgarage", value: "Onderhouden door vakgarage" }, { label: "Zelf/anders", value: "Zelf of anders onderhouden" }, { label: "Onbekend", value: "Onderhoudshistorie onbekend" }]} onChange={(value) => setCondition({ ...condition, maintenanceDescription: value })} />
-              <TextField label="Toelichting (optioneel)" id="maintenance" value={condition.maintenanceNotes} placeholder="Bijvoorbeeld: laatste beurt uitgevoerd in mei" onChange={(value) => setCondition({ ...condition, maintenanceNotes: value })} />
-            </QuestionCard>
-
-            <QuestionCard icon={<ShieldCheck />} title="Zijn de onderhoudsboekjes aanwezig?" description="Een digitale registratie is net zo waardevol om te vermelden">
-              <ChoiceButtons label="Onderhoudsboekjes" value={condition.maintenanceRecords} choices={[{ label: "Fysiek", value: "fysiek aanwezig" }, { label: "Digitaal", value: "digitaal aanwezig" }, { label: "Beide", value: "fysiek en digitaal aanwezig" }, { label: "Niet aanwezig", value: "niet aanwezig" }]} onChange={(value) => setCondition({ ...condition, maintenanceRecords: value })} />
-            </QuestionCard>
-
-            <QuestionCard icon={<MessageSquare />} title="Is er rook- of dierenlucht aanwezig?" description="Geuren zijn lastig op foto’s te beoordelen en daarom belangrijk om apart te noemen">
-              <ChoiceButtons label="Rook- of dierenlucht" value={condition.smokeOrPets} choices={[{ label: "Nee", value: "niet aanwezig" }, { label: "Rooklucht", value: "rooklucht aanwezig" }, { label: "Dierenlucht", value: "dierenlucht aanwezig" }, { label: "Beide", value: "rook- en dierenlucht aanwezig" }]} onChange={(value) => setCondition({ ...condition, smokeOrPets: value })} />
-            </QuestionCard>
-
             <QuestionCard icon={<ChevronRight />} title="Ophalen of brengen? *" description="Kies één van de onderstaande opties (verplicht). We stemmen de afspraak en eventuele transportkosten vooraf met je af.">
               <ChoiceButtons label="Ophalen of brengen" value={condition.transport ?? ""} choices={transportChoices} onChange={(value) => { setCondition({ ...condition, transport: value }); if (error === transportRequiredMessage) setError(""); }} />
             </QuestionCard>
@@ -393,20 +398,49 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
               <TextField label="Overige opmerkingen (optioneel)" id="remarks" value={condition.remarks} placeholder="Typ hier je aanvullende informatie" onChange={(value) => setCondition({ ...condition, remarks: value })} />
             </QuestionCard>
           </div>
+          <details ref={extraDetails} className="mt-5 rounded-2xl border border-slate-200 bg-slate-50">
+            <summary className="cursor-pointer rounded-2xl px-5 py-4 font-bold text-slate-700 focus-visible:outline-orange-500">Extra technische gegevens (optioneel)</summary>
+            <div className="grid gap-5 p-4 pt-1 lg:grid-cols-2">
+              <QuestionCard icon={<Wrench />} title="Zijn er technische gebreken?" description="Denk aan storingslampjes, motor of versnellingsbak">
+                <ChoiceButtons label="Snelle keuze voor technische staat" value={condition.technicalIssues} choices={[{ label: "Geen gebreken", value: "Geen bekende technische gebreken" }, { label: "Start en rijdt", value: "Start en rijdt" }, { label: "Gebrek aanwezig", value: "Technisch gebrek aanwezig" }]} onChange={(value) => setCondition({ ...condition, technicalIssues: value })} />
+                <TextField label="Toelichting (optioneel)" id="technical" value={condition.technicalNotes} placeholder="Bijvoorbeeld: motorlampje brandt" onChange={(value) => setCondition({ ...condition, technicalNotes: value })} />
+              </QuestionCard>
+
+              <QuestionCard icon={<Gauge />} title="Accucapaciteit" description="Resterende capaciteit van de aandrijfaccu (State of Health), indien bekend.">
+                <label className="mt-4 flex items-center gap-2"><input type="checkbox" checked={condition.batteryCapacity === "n.v.t."} onChange={(event) => setCondition({ ...condition, batteryCapacity: event.target.checked ? "n.v.t." : "" })} /> Niet van toepassing</label>
+                <div className="mt-3"><Label htmlFor="battery-capacity">Accucapaciteit (%)</Label><Input id="battery-capacity" type="number" min={0} max={100} step={1} disabled={condition.batteryCapacity === "n.v.t."} value={condition.batteryCapacity === "n.v.t." ? "" : condition.batteryCapacity} onChange={(event) => setCondition({ ...condition, batteryCapacity: event.target.value })} placeholder="Onbekend" className="mt-2 h-12" /></div>
+              </QuestionCard>
+              <QuestionCard icon={<Gauge />} title="Bandenprofiel" description="Vul de laagste bekende profieldiepte in millimeters in.">
+                <div className="mt-4"><Label htmlFor="tire-depth">Bandenprofiel (mm)</Label><Input id="tire-depth" type="number" min={0} max={30} step="0.1" value={condition.tireDepth} onChange={(event) => setCondition({ ...condition, tireDepth: event.target.value })} placeholder="Onbekend" className="mt-2 h-12" /></div>
+              </QuestionCard>
+              <QuestionCard icon={<Wrench />} title="Staat van de remmen" description="Kies de bekende staat van de remmen.">
+                <ChoiceButtons label="Remmen" value={condition.brakeCondition} choices={[{ label: "Goed", value: "goed" }, { label: "Matig", value: "matig" }, { label: "Versleten", value: "versleten" }, { label: "Onbekend", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, brakeCondition: value })} />
+              </QuestionCard>
+              <QuestionCard icon={<ShieldCheck />} title="Schadeverleden" description="Heeft de auto voor zover bekend eerder schade gehad?">
+                <ChoiceButtons label="Schadeverleden" value={condition.damageHistory} choices={[{ label: "Ja", value: "ja" }, { label: "Nee", value: "nee" }, { label: "Onbekend", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, damageHistory: value })} />
+              </QuestionCard>
+              <QuestionCard icon={<ShieldCheck />} title="Hoe is de auto onderhouden?" description="Kies de optie die het beste past">
+                <ChoiceButtons label="Onderhoudshistorie" value={condition.maintenanceDescription} choices={[{ label: "Dealer", value: "Dealeronderhouden" }, { label: "Vakgarage", value: "Onderhouden door vakgarage" }, { label: "Zelf/anders", value: "Zelf of anders onderhouden" }, { label: "Onbekend", value: "Onderhoudshistorie onbekend" }]} onChange={(value) => setCondition({ ...condition, maintenanceDescription: value })} />
+                <TextField label="Toelichting (optioneel)" id="maintenance" value={condition.maintenanceNotes} placeholder="Bijvoorbeeld: laatste beurt uitgevoerd in mei" onChange={(value) => setCondition({ ...condition, maintenanceNotes: value })} />
+              </QuestionCard>
+
+              <QuestionCard icon={<ShieldCheck />} title="Zijn de onderhoudsboekjes aanwezig?" description="Een digitale registratie is net zo waardevol om te vermelden">
+                <ChoiceButtons label="Onderhoudsboekjes" value={condition.maintenanceRecords} choices={[{ label: "Fysiek", value: "fysiek aanwezig" }, { label: "Digitaal", value: "digitaal aanwezig" }, { label: "Beide", value: "fysiek en digitaal aanwezig" }, { label: "Niet aanwezig", value: "niet aanwezig" }]} onChange={(value) => setCondition({ ...condition, maintenanceRecords: value })} />
+              </QuestionCard>
+
+              <QuestionCard icon={<MessageSquare />} title="Is er rook- of dierenlucht aanwezig?" description="Geuren zijn lastig op foto’s te beoordelen en daarom belangrijk om apart te noemen">
+                <ChoiceButtons label="Rook- of dierenlucht" value={condition.smokeOrPets} choices={[{ label: "Nee", value: "niet aanwezig" }, { label: "Rooklucht", value: "rooklucht aanwezig" }, { label: "Dierenlucht", value: "dierenlucht aanwezig" }, { label: "Beide", value: "rook- en dierenlucht aanwezig" }]} onChange={(value) => setCondition({ ...condition, smokeOrPets: value })} />
+              </QuestionCard>
+            </div>
+          </details>
         </section>}
 
         {step === 4 && <section aria-labelledby="step-4">
+          {photos.length === 0 && <PhotoHandoff attempt={idempotencyKey} vehicle={vehicle} condition={condition} onClaimed={onClaimed} />}
           <h3 id="step-4" className="text-xl font-bold">Laat je auto duidelijk zien</h3>
-          <p className="mt-2 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen aangesloten garages je auto beter beoordelen. Maak bij voorkeur de onderstaande beelden en voeg aparte detailfoto’s toe van schade.</p>
-          <p className="mt-4 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]">Wees zo zorgvuldig mogelijk om misverstanden te voorkomen. Controleer je gegevens en voeg duidelijke foto’s toe die de huidige staat van je auto laten zien.</p>
           <div ref={photoFeedback} aria-live="polite">
             {photoPreparation && <p className="mt-4 flex items-center gap-2 rounded-xl bg-orange-50 p-4 font-semibold text-[#854000]" role="status"><LoaderCircle className="size-4 animate-spin" />{photoPreparation}</p>}
             {error && <p className="mt-4 rounded-xl bg-red-50 p-4 font-semibold text-red-800" role="alert">{error}</p>}
-          </div>
-          <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
-          <div className="mt-6">
-            <h4 className="text-lg font-bold">Wat wilt u zelf nog laten zien van de auto?</h4>
-            <p className="mt-1 text-sm text-slate-600">Voeg eventueel extra foto’s toe van bijzondere opties, accessoires of andere details.</p>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label htmlFor="camera-photo" className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-[#ff9418] bg-orange-50 p-5 text-center transition-colors hover:bg-orange-100 active:bg-orange-200"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Maak een foto</span><span className="mt-1 text-xs text-slate-600">Op telefoon of tablet opent dit de camera</span><input id="camera-photo" disabled={preparingPhotos} aria-label="Maak een extra autofoto" type="file" accept={CAMERA_PHOTO_ACCEPT} capture="environment" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => void selectPhotos(event)} /></label>
@@ -414,6 +448,8 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
             <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Camera className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold">Kies foto’s uit je apparaat</span><span className="mt-1 text-xs text-slate-500">JPEG, PNG of WebP · grote foto’s worden automatisch verkleind</span></label>
             <input id="photos" disabled={preparingPhotos} type="file" accept={LIBRARY_PHOTO_ACCEPT} multiple className="sr-only" onChange={(event) => void selectPhotos(event)} />
           </div>
+          <p className="mt-5 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen garages je auto beter beoordelen. Gebruik de voorbeelden hieronder en laat eventuele schade van dichtbij zien.</p>
+          <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
           <p className="mt-4 text-sm text-slate-600">Let erop dat gezichten, documenten, huisnummers en andere persoonsgegevens niet zichtbaar zijn.</p>
           <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg bg-slate-50 p-3 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="row-span-2 h-16 w-20 rounded-lg object-cover" /><span className="min-w-0 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="justify-self-start font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
           <p className="mt-3 text-sm text-slate-500">Geselecteerd: {photos.length} van {MAX_PHOTOS}. Na vernieuwen moet je foto’s opnieuw kiezen.</p>

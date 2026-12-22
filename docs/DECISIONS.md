@@ -358,3 +358,7 @@ De acht prioriteitsbranches worden herkend via SBI of tekst. Ook een bedrijf daa
 Geveild.com is de standaardbron voor de Nederlandse meldingen. Het portaal vermeldt de bron met link en maakt onderscheid tussen een uitspraak en een veiling. De selectie op naam en rubriek is indicatief. Een dossier ontstaat pas bij Volgen. Bij het ontbreken van de curator vult beheer die zelf aan. De gratis bron geeft geen garantie dat alle Nederlandse faillissementen zijn opgenomen. De andere import en dagmail blijven opties.
 
 Een voertuigkavel kan een lopende veiling uit elke hoofdrubriek laten meetellen. Eén melding per veiling en datum blijft het uitgangspunt. De gratis feed levert geen volledige kavelinventaris. Het portaal koppelt daarom losse kavellinks aan een specifieke veiling en herkent modellen uit de titel in de link.
+
+## 22 december 2026 – Eenmalige overstap bij Foto’s
+
+Een QR-code brengt de verkoper vanaf desktop rechtstreeks naar stap 4 op een ander apparaat. De code verschijnt bij een groot scherm met een nauwkeurige aanwijzer en hover, met uitsluiting van bekende telefoons en tablets. Een hervat formulier toont geen nieuwe code. De overdracht duurt maximaal 15 minuten en bewaart de bewerkbare voertuigvelden, opties en antwoorden over de staat. Dezelfde aanvraagsleutel voorkomt een tweede aanvraag. Contactgegevens, akkoord, ruwe RDW-brongegevens en fotobestanden gaan niet mee. De reguliere foto-upload en eindcontrole blijven leidend. Bij een storing kan de verkoper op de computer doorgaan.
