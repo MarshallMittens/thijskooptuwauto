@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test("camera capture shows an oriented JPEG, preserves it on failure and replaces it", async ({ page }) => {
   const tile = page.locator('div[aria-label="Foto’s per autohoek"] > div').first();
-  await tile.getByRole("button", { name: /^Schuin van voren/ }).click();
+  await tile.getByRole("button", { name: /^Schuin linksvoor/ }).click();
   const input = page.getByLabel("Maak foto: Schuin van voren (linksvoor)", { exact: true });
   await expect(input).toHaveAttribute("accept", "image/jpeg");
   await expect(input).toHaveAttribute("capture", "environment");

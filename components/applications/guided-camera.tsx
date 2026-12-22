@@ -150,7 +150,6 @@ export function GuidedCamera({ photos, replace, onPhoto, onClose }: Props) {
         <div className={styles.guide}>
           <div className={styles.image}>
             {current ? <PhotoAngleIllustration angle={angle} compact /> : <Camera aria-hidden="true" size={40} />}
-            <span className={styles.plus}><Plus size={16} aria-hidden="true" /></span>
           </div>
           <h2 id="camera-angle" aria-live="polite">{title}</h2>
         </div>

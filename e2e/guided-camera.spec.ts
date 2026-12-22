@@ -168,6 +168,30 @@ test.describe("begeleide fotostap", () => {
     await expect(page.locator("#fullName")).toBeVisible();
   });
 
+  test("lange hoeknamen blijven leesbaar zonder pictogram over het voorbeeld", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await start(page);
+    await button(page, "Foto’s maken").click();
+    await shutter(page).click();
+    await expect(heading(page)).toHaveText("Schuin rechtsachter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator('img[src*="rear-right"]')).toBeVisible();
+    await expect(dialog.locator("svg.lucide-plus")).toHaveCount(0);
+    for (const [width, height, lines] of [[320, 568, 1], [568, 320, 2]]) {
+      await page.setViewportSize({ width, height });
+      const layout = await heading(page).evaluate((title) => {
+        const rect = title.getBoundingClientRect();
+        const close = title.closest("dialog")!.querySelector("button")!.getBoundingClientRect();
+        return {
+          lines: Math.round(rect.height / parseFloat(getComputedStyle(title).lineHeight)),
+          belowControls: rect.top > close.bottom,
+          fits: title.scrollWidth <= title.clientWidth,
+        };
+      });
+      expect(layout).toEqual({ lines, belowControls: true, fits: true });
+    }
+  });
+
   test("een verborgen pagina sluit de camera en behoudt de eerste foto", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await start(page);
@@ -223,7 +247,10 @@ test("alleen het aanmelddocument staat camera toe en desktop houdt de bestaande 
   const response = page.waitForResponse((response) => response.request().isNavigationRequest() && response.url().endsWith("/auto-aanmelden"));
   await page.getByRole("link", { name: "Meld je auto aan", exact: true }).first().click();
   expect((await response).headers()["permissions-policy"]).toBe("camera=(self), microphone=(), geolocation=()");
-  await expect(page.getByLabel("Foto’s per autohoek")).toBeVisible();
+  const tiles = page.getByLabel("Foto’s per autohoek");
+  await expect(tiles.getByText("Foto toevoegen", { exact: true })).toHaveCount(6);
+  await expect(tiles.locator("img")).toHaveCount(6);
+  await expect(tiles.locator("svg.lucide-plus")).toHaveCount(0);
   await expect(button(page, "Foto’s maken")).toHaveCount(0);
   expect(await allowsCamera()).toBe(true);
   await page.getByRole("link", { name: "Thijs koopt uw auto — startpagina" }).first().click();
