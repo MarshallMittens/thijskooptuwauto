@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { photoAngles } from "@/lib/applications/photo-angles";
-import artwork from "./photo-angles-cartoon.webp";
+import artwork from "./photo-angles-golf-8.webp";
 
 export function PhotoAngleIllustration({ angle, compact = false }: { angle: number; compact?: boolean }) {
   const illustration = photoAngles[angle];
@@ -12,6 +12,7 @@ export function PhotoAngleIllustration({ angle, compact = false }: { angle: numb
   return (
     <span
       className={`relative block aspect-[4/3] shrink-0 overflow-hidden ${compact ? "h-full" : "h-28"}`}
+      style={angle >= 2 ? { clipPath: "inset(14% 7% 9% round 8px)" } : undefined}
       data-angle={illustration.image}
       aria-hidden="true"
     >

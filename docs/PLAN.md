@@ -568,6 +568,6 @@ Validatie: lint, typecheck, 734 unit-tests, productiebuild en 13 camera-/fotosel
 
 De begeleide camera toont per hoek de blauwe aanwijzing bij het voorbeeld. Opnieuw en Overslaan hebben herkenbare knopvlakken met ruimte voor de schermranden in beide standen.
 
-## Cartoonillustraties bij de fotostap — 24 december 2026
+## Fotovoorbeelden bij de aanmelding — 24 december 2026
 
-De desktopvakken en de begeleide camera tonen dezelfde zes illustraties van een oranje auto. De eerste gekozen serie staat in één transparant WebP-bestand met drie kolommen en twee rijen. De volgorde volgt photoAngles. Controleer bij wijzigingen ook de tweede rij en de liggende camera.
+De fotovakken en de begeleide camera tonen dezelfde zes fotorealistische voorbeelden van een koperoranje Volkswagen Golf 8. De twee buitenaanzichten zijn vrijstaand. De vier detailbeelden hebben afgeronde hoeken. De volgorde in het transparante WebP-bestand met drie kolommen en twee rijen volgt photoAngles. Controleer bij wijzigingen ook de tweede rij en de liggende camera.
