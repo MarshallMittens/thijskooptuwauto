@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Camera, Images, Check, ChevronLeft, ChevronRight, Gauge, KeyRound, LoaderCircle, MessageSquare, Plus, ShieldCheck, Star, Wrench, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { RegistrationField } from "@/components/applications/registration-field";
 import { PhotoChoicePanel } from "@/components/applications/photo-choice-panel";
 import { PhotoAnglePicker } from "@/components/applications/photo-angle-picker";
 import { useMobilePhotoDevice } from "./use-mobile-photo-device";
@@ -15,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { applicationPayloadSchema, formatRegistration, MAX_PHOTOS, normalizeRegistration, sellerPayloadSchema } from "@/lib/applications/schema";
+import { applicationPayloadSchema, MAX_PHOTOS, normalizeRegistration, sellerPayloadSchema } from "@/lib/applications/schema";
 import { collectVehicleOptions, MAX_CUSTOM_OPTIONS, MAX_CUSTOM_OPTION_LENGTH } from "@/lib/applications/vehicle-options";
 import { LEGAL_DOWNLOAD, LEGAL_VERSION } from "@/lib/legal/documents";
 import { kentekenFont } from "@/lib/fonts";
@@ -348,7 +349,16 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
       <ol className="mt-5 hidden grid-cols-6 gap-2 text-center text-xs sm:grid">{stepLabels.map((label, index) => { const stepNumber = index + 1; const completed = stepNumber < step; const active = stepNumber === step; return <li key={label} className={active ? "font-bold text-[#a64b00]" : completed ? "font-semibold text-slate-700" : "text-slate-400"}><span className={`mx-auto mb-2 grid size-7 place-items-center rounded-full border transition-colors ${active ? "border-[#ff9418] bg-[#ff9418] text-black" : completed ? "border-[#a64b00] bg-[#a64b00] text-white" : "border-slate-200 bg-slate-50"}`}>{completed ? <Check className="size-4" aria-hidden="true" /> : stepNumber}</span>{label}</li>; })}</ol>
 
       <div className="mt-8">
-        {step === 1 && <section aria-labelledby="step-1"><h3 id="step-1" className="text-xl font-bold">Wat is het kenteken?</h3><p className="mt-2 text-slate-600">We vragen alleen openbare technische voertuiggegevens op.</p><div className="mt-6 max-w-sm"><Label htmlFor="registration">Kenteken</Label><Input id="registration" className="license-plate-text mt-2 h-14 border-2 border-[#111111] bg-[#ffd400] text-center uppercase placeholder:text-black/20" value={formatRegistration(vehicle.registration)} placeholder="12-AB-34" maxLength={8} onChange={(event) => setVehicle({ ...vehicle, registration: normalizeRegistration(event.target.value).slice(0, 6) })} autoComplete="off" autoCapitalize="characters" spellCheck={false} /></div><Button type="button" className="mt-6" onClick={() => void lookupRegistration()} disabled={busy}>{busy && <LoaderCircle className="animate-spin" />}Gegevens ophalen</Button></section>}
+        {step === 1 && (
+          <section aria-labelledby="step-1">
+            <h3 id="step-1" className="text-xl font-bold">Wat is het kenteken?</h3>
+            <p className="mt-2 text-slate-600">We vragen alleen openbare technische voertuiggegevens op.</p>
+            <RegistrationField registration={vehicle.registration} onChange={(registration) => setVehicle({ ...vehicle, registration })} />
+            <Button type="button" className="mt-6" onClick={() => void lookupRegistration()} disabled={busy}>
+              {busy && <LoaderCircle className="animate-spin" />}Gegevens ophalen
+            </Button>
+          </section>
+        )}
 
         {step === 2 && <section aria-labelledby="step-2"><h3 id="step-2" className="text-xl font-bold">Controleer de voertuiggegevens</h3>{rdwMessage && <p className="mt-3 rounded-xl bg-orange-50 p-4 text-sm text-orange-950" role="status">{rdwMessage}</p>}<div className="mt-6 grid gap-5 sm:grid-cols-2"><Field label="Merk" id="make" value={vehicle.make} required onChange={(value) => setVehicle({ ...vehicle, make: value })} /><Field label="Model/handelsbenaming" id="model" value={vehicle.model} required onChange={(value) => setVehicle({ ...vehicle, model: value })} /><Field label="Uitvoering" id="variant" value={vehicle.variant} onChange={(value) => setVehicle({ ...vehicle, variant: value })} /><Field label="Voertuigtype" id="vehicleType" value={vehicle.vehicleType} onChange={(value) => setVehicle({ ...vehicle, vehicleType: value })} /><Field label="Bouwjaar" id="year" type="number" value={vehicle.year} onChange={(value) => setVehicle({ ...vehicle, year: value })} /><Field label="Brandstof" id="fuel" value={vehicle.fuelType} onChange={(value) => setVehicle({ ...vehicle, fuelType: value })} /><Field label="Kleur" id="color" value={vehicle.color} onChange={(value) => setVehicle({ ...vehicle, color: value })} /></div><div className="mt-6 grid gap-5 lg:grid-cols-2"><QuestionCard icon={<ShieldCheck />} title="Is er btw te berekenen over de verkoopprijs?" description="Kies ja als de auto met afzonderlijk vermelde btw wordt verkocht. Weet je het niet? Controleer dit bij je boekhouder."><ChoiceButtons label="Btw te berekenen" value={condition.vatStatus} choices={[{ label: "Ja, btw-auto", value: "btw-auto" }, { label: "Nee, marge-auto", value: "marge-auto" }, { label: "Weet ik niet", value: "onbekend" }]} onChange={(value) => setCondition({ ...condition, vatStatus: value })} /></QuestionCard><QuestionCard icon={<Gauge />} title="Is de auto particulier gereden?" description="Kies wat het beste bij het recente gebruik past."><ChoiceButtons label="Particulier gereden" value={condition.privatelyDriven} choices={[{ label: "Ja", value: "ja" }, { label: "Nee", value: "nee" }]} onChange={(value) => setCondition({ ...condition, privatelyDriven: value })} /></QuestionCard></div></section>}
 
@@ -469,7 +479,7 @@ export function ApplicationWizard({ initialRegistration, autoLookup = false }: {
               <label htmlFor="photos" className="flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-slate-200 bg-white p-5 text-center transition-colors hover:border-[#a64b00] hover:bg-orange-50 active:bg-orange-100"><Images className="size-7 text-[#a64b00]" /><span className="mt-2 font-bold text-black">Foto’s kiezen</span></label>
               <input id="photos" disabled={preparingPhotos} type="file" accept={LIBRARY_PHOTO_ACCEPT} multiple className="sr-only" onChange={(event) => void selectPhotos(event)} />
             </div></PhotoChoicePanel>
-            <p className="mt-5 max-w-3xl leading-7 text-slate-600">Met duidelijke foto’s kunnen garages je auto beter beoordelen. Gebruik de voorbeelden hieronder en laat eventuele schade van dichtbij zien.</p>
+            <p className="mt-5 max-w-3xl leading-7 text-slate-600">Gebruik de voorbeelden hieronder en laat eventuele schade van dichtbij zien.</p>
             <PhotoAnglePicker photos={photos} disabled={preparingPhotos} onRemove={(file) => setPhotos((current) => current.filter((photo) => photo !== file))} onSelect={(file, prefix) => addPhotos([file], prefix)} />
             <ul className="mt-4 space-y-2">{photos.map((photo, index) => <li key={`${photo.name}-${photo.size}-${index}`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-lg bg-slate-50 p-3 text-sm"><PhotoPreview file={photo} alt={`Geselecteerde foto: ${photo.name}`} className="row-span-2 h-16 w-20 rounded-lg object-cover" /><span className="min-w-0 truncate">{photo.name}</span><button type="button" disabled={preparingPhotos} className="justify-self-start font-bold text-[#a64b00] underline disabled:opacity-60" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Verwijderen</button></li>)}</ul>
           </>}

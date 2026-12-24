@@ -85,7 +85,8 @@ input {
 }
 
 .application-wizard .license-plate-text {
-  font-size: 1.8rem;
+  /* Scale all eight characters with the plate, including on narrow screens. */
+  font-size: 14.2cqw;
 }
 
 .license-plate-submit {

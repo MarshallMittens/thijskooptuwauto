@@ -36,7 +36,15 @@ test("mobiele aanmelding past in alle zes stappen en toont de geselecteerde foto
   await page.route("**/api/applications/**", route => { submissions++; return route.abort(); });
   await page.goto("/auto-aanmelden");
   await expect(page.getByText("Stap 1 van 6", { exact: true })).toBeVisible();
-  await page.locator("#registration").fill("AA11BB");
+  const registration = page.getByRole("textbox", { name: "Kenteken", exact: true });
+  const plate = registration.locator("..");
+  await expect(plate.getByText("NL", { exact: true })).toBeVisible();
+  const bounds = (await plate.boundingBox())!;
+  expect(bounds.height).toBeCloseTo(bounds.width * 11 / 52, 1);
+  await registration.fill("aa11bb");
+  await expect(registration).toHaveValue("AA-11-BB");
+  await page.evaluate(() => document.fonts.ready);
+  expect(await registration.evaluate(input => input.scrollWidth <= input.clientWidth)).toBe(true);
   await page.getByRole("button", { name: "Gegevens ophalen" }).click();
   await expect(page.getByText("Stap 2 van 6", { exact: true })).toBeVisible();
   await expect(page.getByText("Nog slechts 4 stappen voor een volledige aanvraag.", { exact: false })).toBeVisible();

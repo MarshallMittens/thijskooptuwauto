@@ -571,3 +571,7 @@ De begeleide camera toont per hoek de blauwe aanwijzing bij het voorbeeld. Opnie
 ## Fotovoorbeelden bij de aanmelding — 24 december 2026
 
 De fotovakken en de begeleide camera tonen dezelfde zes fotorealistische voorbeelden van een koperoranje Volkswagen Golf 8. De twee buitenaanzichten zijn vrijstaand. De vier detailbeelden hebben afgeronde hoeken. De volgorde in het transparante WebP-bestand met drie kolommen en twee rijen volgt photoAngles. Controleer bij wijzigingen ook de tweede rij en de liggende camera.
+
+## Kenteken en fototip bij de aanmelding — 24 december 2026
+
+Het invoerveld in stap 1 volgt de verhouding 52 bij 11 van een langwerpige Nederlandse kentekenplaat. De EU-strook en de letters schalen mee. Stap 4 toont boven de fotoknoppen een tip over de kans op een goed bod zolang er ruimte is voor extra foto’s.

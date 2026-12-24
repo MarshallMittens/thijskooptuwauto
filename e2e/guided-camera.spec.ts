@@ -226,6 +226,8 @@ test.describe("begeleide fotostap", () => {
 
   test("de twaalfde foto sluit de sessie en vervangen kan nog", async ({ page }) => {
     await start(page);
+    const tip = page.getByText("Hoe meer duidelijke foto’s je toevoegt, hoe groter de kans op een goed bod.", { exact: true });
+    await expect(tip).toBeVisible();
     await page.locator("#photos").setInputFiles(Array.from({ length: 11 }, () => sample));
     await count(page, 5);
     await expect(page.getByRole("button", { name: /^Bekijk foto / })).toHaveCount(11);
@@ -235,6 +237,7 @@ test.describe("begeleide fotostap", () => {
     await count(page, 5);
     await expect(page.getByRole("button", { name: /^Bekijk foto / })).toHaveCount(12);
     await expect(button(page, "Foto’s maken")).toHaveCount(0);
+    await expect(tip).toHaveCount(0);
     await button(page, "Bekijk foto 1, Foto 1").click();
     await button(page, "Opnieuw maken").click();
     await shutter(page).click();
@@ -255,6 +258,7 @@ test("alleen het aanmelddocument staat camera toe en desktop houdt de bestaande 
   const response = page.waitForResponse((response) => response.request().isNavigationRequest() && response.url().endsWith("/auto-aanmelden"));
   await page.getByRole("link", { name: "Meld je auto aan", exact: true }).first().click();
   expect((await response).headers()["permissions-policy"]).toBe("camera=(self), microphone=(), geolocation=()");
+  await expect(page.getByText("Hoe meer duidelijke foto’s je toevoegt, hoe groter de kans op een goed bod.", { exact: true })).toBeVisible();
   const tiles = page.getByLabel("Foto’s per autohoek");
   await expect(tiles.getByText("Foto toevoegen", { exact: true })).toHaveCount(6);
   await expect(tiles.locator("img")).toHaveCount(6);
