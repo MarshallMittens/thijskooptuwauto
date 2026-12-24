@@ -567,3 +567,7 @@ Stap 4 gebruikt een gedeeld blauw fotokeuzepaneel met twee knoppen, privacytekst
 Validatie: lint, typecheck, 734 unit-tests, productiebuild en 13 camera-/fotoselectiecontroles geslaagd. Visueel gecontroleerd op 320 px, iPhone WebKit en desktop. Docker-databasetests overgeslagen: Docker-engine niet actief. Geen databasewijzigingen.
 
 De begeleide camera toont per hoek de blauwe aanwijzing bij het voorbeeld. Opnieuw en Overslaan hebben herkenbare knopvlakken met ruimte voor de schermranden in beide standen.
+
+## Cartoonillustraties bij de fotostap — 24 december 2026
+
+De desktopvakken en de begeleide camera tonen dezelfde zes illustraties van een oranje auto. De eerste gekozen serie staat in één transparant WebP-bestand met drie kolommen en twee rijen. De volgorde volgt photoAngles. Controleer bij wijzigingen ook de tweede rij en de liggende camera.

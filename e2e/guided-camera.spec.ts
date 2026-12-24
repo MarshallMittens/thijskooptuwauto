@@ -178,7 +178,7 @@ test.describe("begeleide fotostap", () => {
     await expect(heading(page)).toHaveText("Schuin rechtsachter");
     const dialog = page.getByRole("dialog");
     await expect(page.locator("#camera-hint")).toHaveText("Hele auto en leesbaar kenteken");
-    await expect(dialog.locator('img[src*="rear-right"]')).toBeVisible();
+    await expect(dialog.locator('[data-angle="rear-right"] img')).toBeVisible();
     await expect(dialog.locator("svg.lucide-plus")).toHaveCount(0);
     for (const [width, height, lines] of [[320, 568, 1], [568, 320, 2]]) {
       await page.setViewportSize({ width, height });
@@ -258,6 +258,15 @@ test("alleen het aanmelddocument staat camera toe en desktop houdt de bestaande 
   const tiles = page.getByLabel("Foto’s per autohoek");
   await expect(tiles.getByText("Foto toevoegen", { exact: true })).toHaveCount(6);
   await expect(tiles.locator("img")).toHaveCount(6);
+  const pictures = await tiles.locator("[data-angle] img").evaluateAll((images) => images.map((image) => {
+    const frame = image.parentElement!.getBoundingClientRect();
+    const sheet = image.getBoundingClientRect();
+    return [image.parentElement!.dataset.angle, Math.round((frame.left - sheet.left) / frame.width), Math.round((frame.top - sheet.top) / frame.height)];
+  }));
+  expect(pictures).toEqual([
+    ["front-left", 0, 0], ["rear-right", 1, 0], ["interior", 2, 0],
+    ["dashboard", 0, 1], ["instruments", 1, 1], ["damage-close-up", 2, 1],
+  ]);
   await expect(tiles.locator("svg.lucide-plus")).toHaveCount(0);
   await expect(button(page, "Foto’s maken")).toHaveCount(0);
   expect(await allowsCamera()).toBe(true);
