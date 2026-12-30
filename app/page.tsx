@@ -6,7 +6,6 @@ import { ArrowRight, BadgeCheck, Building2, Camera, CarFront, Check, MailCheck, 
 import { LicensePlateStart } from "@/components/public/license-plate-start";
 import { CustomerReviews } from "@/components/public/customer-reviews";
 import { SalesExperienceSection } from "@/components/public/sales-experience-section";
-import { SeasonalSanta } from "@/components/public/seasonal-santa";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 
@@ -45,15 +44,13 @@ export default function Home() {
               <h1 className="text-[clamp(2rem,8vw,3rem)] sm:text-[clamp(2.4rem,7vw,5.8rem)] font-black leading-[.97] tracking-[-0.055em] text-balance lg:text-[clamp(3.25rem,7.5svh,4.5rem)]">Wat bieden garages voor jouw auto?</h1>
               <p className="mt-3 max-w-[540px] text-base leading-snug sm:mt-4 sm:leading-relaxed text-white/95 sm:text-lg">Meld je auto gratis aan en laat goedgekeurde garages 24 uur bieden na publicatie. Jij beslist of je verkoopt.</p>
             </div>
-            <div className="seasonal-santa-card relative max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] lg:col-start-2 lg:row-start-2 lg:w-full lg:max-w-[620px] lg:p-5 lg:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
+            <div className="relative mt-6 max-w-[600px] rounded-[1.5rem] bg-white p-4 text-[#111111] shadow-[0_24px_80px_rgba(0,0,0,.24)] sm:mt-8 lg:col-start-2 lg:row-start-2 lg:-mt-24 lg:w-full lg:max-w-[620px] lg:p-5 lg:shadow-[0_18px_45px_rgba(8,11,16,.14)]">
               <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1.5 px-1 text-sm font-semibold text-slate-800">
                 {["Gratis en vrijblijvend", "Geen account nodig", "Persoonlijk contact met Thijs"].map((benefit) => (
                   <li key={benefit} className="flex items-center gap-1.5"><Check aria-hidden="true" className="size-4 shrink-0 text-[#ad5100]" strokeWidth={3} />{benefit}</li>
                 ))}
               </ul>
               <LicensePlateStart />
-              <SeasonalSanta variant="mobile" />
-              <SeasonalSanta variant="desktop" />
             </div>
           </div>
         </div>

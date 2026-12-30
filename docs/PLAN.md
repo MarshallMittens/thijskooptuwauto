@@ -1,5 +1,9 @@
 # Bouwplan en voortgang
 
+## Kerstversiering verwijderd — 30 december 2026
+
+De lichtslinger is uit de navigatie gehaald. Op de homepage is de kerstman verwijderd en sluit het kentekenformulier weer aan op de introductie.
+
 ## Dealeractiviteit uitsluitend in beheer — 16 december 2026
 
 Het dealeroverzicht toont Online/Offline en de laatst gemeten activiteit in Nederlandse tijd. Een zichtbaar dealerportaal registreert maximaal eens per 30 seconden; verborgen tabbladen en vijf minuten zonder interactie pauzeren registratie. Online is een benadering met een grens van twee minuten. Beheer ververst elke 30 seconden. Bestaande accounts zonder meting tonen eerlijk dat er nog geen activiteit is gemeten. Geen historische aanwezigheid wordt verzonnen. 654 unit-tests en 86 geïsoleerde SQL-controles slagen; vier Chrome/WebKit-weergaven op 320 en 1280 pixels zijn zonder overflow gecontroleerd. De volledige Docker/Auth-ketentest is overgeslagen omdat Docker niet actief is.

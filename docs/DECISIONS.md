@@ -1,5 +1,9 @@
 # Ontwerpkeuzes en open punten
 
+## Homepage na de kerstperiode — 30 december 2026
+
+Op mobiel en tablet vervalt de extra ruimte voor de kerstman. Op desktop behoudt het formulier zijn positie over de onderrand van de foto.
+
 ## Online en laatst actief per dealerbedrijf — 16 december 2026
 
 De gebruiker vraagt deze gegevens uitsluitend voor beheer. Een bedrijf is online wanneer ten minste één nog bevoegd actief lid recent vanuit een zichtbaar dealerportaal heeft geregistreerd. De database bepaalt gebruiker, bedrijf en tijd; de browser levert geen identificatie of tijdstip aan. Alleen de laatste meting per gebruiker/bedrijf wordt opgeslagen, geen bezochte pagina’s, IP-adressen of volledige activiteitshistorie. De bestaande expliciet toegelaten beheer/dealercombinatie blijft ondersteund. Een tijdelijk mislukte statusopvraag toont onbekend in plaats van onterecht offline.
